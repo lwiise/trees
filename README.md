@@ -39,6 +39,9 @@ Then open http://localhost:3000. For live editing use `npm run dev` instead of t
   is a small change, described at `createMap` in `MapSection.tsx`.
 - `src/data/image-credits.json`: source and licence of every placeholder photograph.
 - `/lab`: a bare stage for tuning the sapling and re-rendering the fallback frames (`public/plant/frames`).
+- `scripts/`: the two commands that re-render those frames. Run them again whenever the sapling or its
+  camera changes, otherwise the fallback no longer matches the live plant. Usage is at the top of
+  `scripts/capture-frames.cjs`.
 
 ## Placeholders to replace before launch
 
