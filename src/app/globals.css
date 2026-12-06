@@ -138,7 +138,8 @@ html.lenis body {
 
 /* Pointed arch used for photographs: a quiet nod to the mihrab. */
 .arch {
-  border-radius: 999px 999px 18px 18px / 46% 46% 18px 18px;
+  /* A true round arch: oversized radii are scaled down to half the width. */
+  border-radius: 999px 999px 0 0;
 }
 
 .btn {

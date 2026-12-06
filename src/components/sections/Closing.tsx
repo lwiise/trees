@@ -20,13 +20,13 @@ export default function Closing() {
         <img
           src="/images/closing/closing-1.jpg"
           alt="A lone old tree in an open field at sunrise, its long shadow reaching toward us"
-          className="h-full w-full object-cover object-[50%_80%] lg:origin-bottom lg:translate-x-[21%] lg:scale-[1.3]"
+          className="h-full w-full object-cover object-[50%_80%] lg:origin-bottom lg:translate-x-[20%] lg:scale-[1.42]"
           loading="lazy"
           decoding="async"
         />
         <div
           className="absolute inset-0"
-          style={{ background: "linear-gradient(90deg, rgb(246 240 228 / 0.97) 0%, rgb(246 240 228 / 0.9) 26%, rgb(246 240 228 / 0.35) 46%, rgb(246 240 228 / 0) 62%)" }}
+          style={{ background: "linear-gradient(90deg, rgb(246 240 228 / 0.97) 0%, rgb(246 240 228 / 0.94) 30%, rgb(246 240 228 / 0.64) 44%, rgb(246 240 228 / 0.14) 58%, rgb(246 240 228 / 0) 66%)" }}
         />
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ivory to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-forest/45 to-transparent" />
