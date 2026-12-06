@@ -25,7 +25,11 @@ export default function Closing() {
           decoding="async"
         />
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 lg:hidden"
+          style={{ background: "linear-gradient(180deg, rgb(246 240 228 / 0.95) 0%, rgb(246 240 228 / 0.88) 42%, rgb(246 240 228 / 0.55) 100%)" }}
+        />
+        <div
+          className="absolute inset-0 hidden lg:block"
           style={{ background: "linear-gradient(90deg, rgb(246 240 228 / 0.97) 0%, rgb(246 240 228 / 0.94) 30%, rgb(246 240 228 / 0.64) 44%, rgb(246 240 228 / 0.14) 58%, rgb(246 240 228 / 0) 66%)" }}
         />
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ivory to-transparent" />

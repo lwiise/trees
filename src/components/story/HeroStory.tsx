@@ -231,7 +231,13 @@ export default function HeroStory() {
         if (tag === "INPUT" || tag === "TEXTAREA") return;
         if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true });
         else window.scrollTo(0, 0);
-        heroTl?.timeScale(1).restart();
+        if (!heroTl) return;
+        heroTl.timeScale(1).restart();
+        // Back to bare earth at once, so the land is empty before the first word.
+        growth.v = 0;
+        applyGrowth();
+        heroDone = false;
+        syncCue();
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
@@ -249,14 +255,14 @@ export default function HeroStory() {
     <section ref={wrap} id="top" className="relative" style={{ height: `${(1 + TOTAL) * 100}vh` }}>
       <div className="sticky top-0 h-screen overflow-hidden bg-ivory">
         {/* ---------- the sapling ---------- */}
-        <div data-plant className="absolute inset-x-0 bottom-0 top-[36%] lg:top-0">
+        <div data-plant className="absolute inset-x-0 bottom-0 top-[47%] lg:top-0">
           <PlantCanvas ref={plant} className="absolute inset-0" />
         </div>
 
         {/* ---------- the hadith ---------- */}
         <div
           data-hero-copy
-          className="absolute inset-x-0 top-0 z-10 flex h-[50%] items-start justify-center px-6 pt-[5.75rem] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-[60%] lg:items-start lg:px-0 lg:pr-[5vw] lg:pt-[clamp(5.5rem,13vh,9rem)]"
+          className="absolute inset-x-0 top-0 z-10 flex h-[50%] items-start justify-center px-6 pt-[5rem] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-[60%] lg:items-start lg:px-0 lg:pr-[5vw] lg:pt-[clamp(4.9rem,12vh,9rem)]"
         >
           <div className="relative w-full max-w-[50rem] text-center">
             {/* A breath of page colour behind the words, where they meet the land. */}
@@ -274,8 +280,8 @@ export default function HeroStory() {
             <p
               lang="ar"
               dir="rtl"
-              className="hadith mt-[clamp(0.4rem,1.6vh,1.2rem)] text-forest"
-              style={{ fontSize: "clamp(1.55rem, min(3.35vw, 5.3vh), 3.6rem)", lineHeight: 1.82 }}
+              className="hadith mt-[clamp(0.4rem,1.6vh,1.2rem)] text-[clamp(1.3rem,5.9vw,2.6rem)] text-forest lg:text-[clamp(1.55rem,min(3.35vw,5.3vh),3.6rem)]"
+              style={{ lineHeight: 1.82 }}
             >
               {LINES.map((line, li) => (
                 <span key={li} className="block">
@@ -300,13 +306,13 @@ export default function HeroStory() {
               <span lang="ar" dir="rtl" className="font-arabic text-[1.12rem] leading-none text-moss">
                 {hadith.narrators}
               </span>
-              <span aria-hidden className="h-3 w-px bg-forest/25" />
+              <span aria-hidden className="hidden h-3 w-px bg-forest/25 sm:block" />
               <span className="tracking-[0.08em]">{hadith.references.join(" · ")}</span>
             </div>
 
             <p
               data-h="meaning"
-              className="mx-auto mt-[clamp(0.7rem,2.2vh,1.5rem)] max-w-[34rem] font-display text-[clamp(1.1rem,1.5vw,1.42rem)] italic leading-[1.42] text-forest/80"
+              className="mx-auto mt-[clamp(0.7rem,2.2vh,1.5rem)] max-w-[34rem] font-display text-[1.05rem] italic leading-[1.42] text-forest/80 max-lg:[@media(max-height:690px)]:hidden lg:text-[clamp(1.05rem,min(1.5vw,2.5vh),1.42rem)]"
               style={{ opacity: 0, transform: "translateY(10px)", filter: "blur(4px)" }}
             >
               {hadith.meaning}
@@ -317,7 +323,7 @@ export default function HeroStory() {
         {/* ---------- scroll cue ---------- */}
         <div
           data-cue
-          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-forest/80 lg:left-auto lg:right-[4vw] lg:translate-x-0 lg:flex-row lg:gap-3 lg:rounded-full lg:bg-cream/80 lg:px-5 lg:py-2.5 lg:shadow-[0_10px_30px_-18px_rgb(28_47_36/0.5)] lg:backdrop-blur-sm"
+          className="absolute bottom-6 right-5 z-10 flex items-center gap-3 rounded-full bg-cream/80 px-5 py-2.5 text-forest/80 shadow-[0_10px_30px_-18px_rgb(28_47_36/0.5)] backdrop-blur-sm lg:right-[4vw]"
           style={{ opacity: 0, visibility: "hidden" }}
         >
           <span className="eyebrow !text-[0.66rem]">Scroll</span>
@@ -354,7 +360,7 @@ export default function HeroStory() {
         </div>
 
         {/* ---------- story: the messages (right) ---------- */}
-        <div className="absolute inset-x-0 bottom-0 top-[52vh] z-10 px-7 lg:inset-y-0 lg:left-[45.5%] lg:right-[4vw] lg:top-0 lg:px-0">
+        <div className="absolute inset-x-7 bottom-0 top-[52vh] z-10 lg:inset-y-0 lg:left-[45.5%] lg:right-[4vw] lg:top-0">
           {story.map((s, i) => (
             <article
               key={s.id}
@@ -373,8 +379,8 @@ export default function HeroStory() {
                 className={[
                   "display mt-5 text-forest",
                   Math.max(...s.lines.map((l) => l.length)) > 30
-                    ? "text-[clamp(1.75rem,2.95vw,3.1rem)] leading-[1.12]"
-                    : "text-[clamp(2.1rem,3.75vw,4rem)]",
+                    ? "text-[clamp(1.3rem,6.2vw,1.75rem)] leading-[1.12] lg:text-[clamp(1.75rem,2.95vw,3.1rem)]"
+                    : "text-[clamp(1.6rem,7.4vw,2.1rem)] lg:text-[clamp(2.1rem,3.75vw,4rem)]",
                 ].join(" ")}
               >
                 {s.lines.map((l) => (

@@ -13,7 +13,7 @@ export default function HowItWorks() {
   return (
     <section
       id="how"
-      className="relative z-30 -mt-[9vh] rounded-t-[2.5rem] bg-cream px-6 pb-28 pt-24 shadow-[0_-30px_60px_-40px_rgb(28_47_36/0.35)] sm:px-10 lg:rounded-t-[3.5rem] lg:pb-36 lg:pt-32"
+      className="relative z-30 -mt-[9vh] rounded-t-[2.5rem] bg-cream px-6 pb-36 pt-24 shadow-[0_-30px_60px_-40px_rgb(28_47_36/0.35)] sm:px-10 lg:rounded-t-[3.5rem] lg:pb-48 lg:pt-32"
     >
       <div className="mx-auto max-w-[78rem]">
         <header className="mx-auto max-w-[44rem] text-center">

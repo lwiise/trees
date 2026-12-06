@@ -187,8 +187,8 @@ html.lenis body {
 .cue-line {
   position: relative;
   display: block;
-  width: 1px;
-  height: 2.2rem;
+  width: 2.2rem;
+  height: 1px;
   background: rgb(28 47 36 / 0.18);
   overflow: hidden;
 }
@@ -197,24 +197,11 @@ html.lenis body {
   position: absolute;
   inset: 0;
   background: var(--color-forest);
-  animation: cue 2.4s var(--ease-soft) infinite;
+  animation: cue-x 2.4s var(--ease-soft) infinite;
 }
 @media (min-width: 1024px) {
   .cue-line {
     width: 2.6rem;
-    height: 1px;
-  }
-  .cue-line::after {
-    animation-name: cue-x;
-  }
-}
-@keyframes cue {
-  0% {
-    transform: translateY(-100%);
-  }
-  60%,
-  100% {
-    transform: translateY(100%);
   }
 }
 @keyframes cue-x {
@@ -315,5 +302,19 @@ html.lenis body {
   .hadith-word {
     -webkit-mask-image: none;
     mask-image: none;
+  }
+}
+
+/* ---------- The map section: a dark sheet laid over its neighbours ---------- */
+
+#impact {
+  z-index: 31;
+  margin-block: -2.5rem;
+  border-radius: 2.5rem;
+}
+@media (min-width: 1024px) {
+  #impact {
+    margin-block: -3.5rem;
+    border-radius: 3.5rem;
   }
 }

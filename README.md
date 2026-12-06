@@ -25,13 +25,18 @@ Then open http://localhost:3000. For live editing use `npm run dev` instead of t
 - The sapling is real-time 3D. If the machine cannot keep up, or has no WebGL, it switches by itself to a
   pre-rendered sequence of the same scene. To force one or the other, add `?plant=video` or `?plant=live` to the address.
 - The map needs a connection for its detail tiles. Without one it still shows the continents, pins, stories and photos.
+  On the map: click a pin for its story, use the arrows in the panel (or the left and right keys) to move between
+  plantings, hold Ctrl or Cmd while scrolling to zoom.
+- Open the page once before the meeting so every image and texture is already cached.
 
 ## Where things live
 
 - `src/lib/site.ts`: all copy, the hadith and the only references the site may cite. The Arabic must not be edited.
 - `src/components/story/HeroStory.tsx`: the opening and the pinned scroll story.
 - `src/components/plant/sapling.ts`: the procedural sapling (three.js). `PlantCanvas.tsx` wraps it and handles the fallback.
-- `src/components/map/`: the case-study map (MapLibre GL). `src/data/caseStudies.ts` holds its sample data.
+- `src/components/map/`: the case-study map. `src/data/caseStudies.ts` holds its sample data.
+  It runs on MapLibre GL with free OpenFreeMap tiles, so no account or key is needed. Moving to Mapbox later
+  is a small change, described at `createMap` in `MapSection.tsx`.
 - `src/data/image-credits.json`: source and licence of every placeholder photograph.
 - `/lab`: a bare stage for tuning the sapling and re-rendering the fallback frames (`public/plant/frames`).
 

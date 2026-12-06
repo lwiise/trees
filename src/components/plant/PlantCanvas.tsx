@@ -23,8 +23,14 @@ export type PlantApi = {
 };
 
 const FRAMES = 96;
-const FRAME_W = 1600;
-const FRAME_H = 1000;
+const FRAME_W = 2304;
+const FRAME_H = 1200;
+/** The live camera's lens shift, in stage heights (see resize() in sapling.ts). */
+const LENS = 0.205 / (2 * Math.tan((27 * Math.PI) / 360));
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 const frameUrl = (i: number) => `/plant/frames/f${String(i).padStart(3, "0")}.webp`;
 
 type Mode = "pending" | "live" | "frames";
@@ -106,11 +112,21 @@ const PlantCanvas = forwardRef<PlantApi, { className?: string; background?: stri
         ctx.fillStyle = background;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         if (!img) return;
-        // Same framing as the live camera: fill the height, keep the left edge.
-        const s = Math.max(canvas.height / FRAME_H, canvas.width / FRAME_W);
-        const w = FRAME_W * s;
-        const h = FRAME_H * s;
-        ctx.drawImage(img, 0, canvas.height - h, w, h);
+        // Same framing as the live camera. The frames are wider than any screen
+        // needs and carry the full lens shift: fill the height, then slide the
+        // frame so the plant lands where the live lens would put it.
+        const cw = canvas.width;
+        const ch = canvas.height;
+        let s = ch / FRAME_H;
+        let w = FRAME_W * s;
+        let x = 0.5 * cw - smooth(1.05, 1.6, cw / ch) * LENS * ch - (0.5 * w - LENS * ch);
+        if (w < cw) {
+          s = cw / FRAME_W;
+          w = cw;
+          x = 0;
+        }
+        x = Math.min(0, Math.max(cw - w, x));
+        ctx.drawImage(img, x, ch - FRAME_H * s, w, FRAME_H * s);
       };
       const loadOne = (i: number) =>
         new Promise<void>((res) => {

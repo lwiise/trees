@@ -261,7 +261,7 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(27, 1, 0.05, 20);
   const camHome = new THREE.Vector3(0.05, 0.235, 0.86);
-  const camTarget = new THREE.Vector3(0.008, 0.143, 0);
+  const camTarget = new THREE.Vector3(0.008, 0.15, 0);
   camera.position.copy(camHome);
   camera.lookAt(camTarget);
 
@@ -334,7 +334,7 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
     uSoilRep: { value: 1 / 0.46 },
     uLife: { value: 0 },
     uCenter: { value: new THREE.Vector2(0, 0) },
-    uFade: { value: new THREE.Vector2(0.1, 0.44) },
+    uFade: { value: new THREE.Vector2(0.08, 0.4) },
     uEarthH: { value: 0.02 },
     uSoilH: { value: 0.016 },
     uMound: { value: 0 },
@@ -1049,6 +1049,8 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
   let camX = 0;
   let camY = 0;
   let slowChecked = false;
+  let dprScale = 1;
+  let baseAvg = 0;
   let frames = 0;
   let frameAcc = 0;
   let last = 0;
@@ -1073,16 +1075,42 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
       frames++;
       if (frames > 12) frameAcc += dt; // skip warm-up frames
       if (frames === 72) {
-        slowChecked = true;
-        if (frameAcc / 60 > 42) opts.onSlow?.();
+        const avg = frameAcc / 60;
+        frames = 0;
+        frameAcc = 0;
+        if (dprScale === 1) {
+          if (avg > 21) {
+            // Not holding a smooth rate: try fewer pixels and measure again.
+            baseAvg = avg;
+            dprScale = 0.7;
+            resize();
+          } else slowChecked = true;
+        } else {
+          slowChecked = true;
+          const helped = avg < baseAvg * 0.85;
+          if (avg > 42) opts.onSlow?.();
+          else if (!helped) {
+            // The pixels were not the bottleneck (a capped refresh rate, say).
+            dprScale = 1;
+            resize();
+          }
+        }
       }
     }
   }
 
+  // A hidden tab stops the loop; do not count the gap as a slow frame.
+  const onVisibility = () => {
+    last = 0;
+    frames = 0;
+    frameAcc = 0;
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+
   function resize() {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    const dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, maxDpr) * dprScale);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -1131,6 +1159,7 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
       disposed = true;
       active = false;
       cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();
