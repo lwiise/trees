@@ -13,7 +13,12 @@ export default function Lab() {
     (async () => {
       const { createSapling } = await import("@/components/plant/sapling");
       if (dead || !ref.current) return;
-      s = await createSapling({ canvas: ref.current, maxDpr: Number(q.get("dpr") ?? 1) });
+      s = await createSapling({
+        canvas: ref.current,
+        maxDpr: Number(q.get("dpr") ?? 1),
+        toneMapping: (q.get("tm") as "aces" | "agx" | "neutral" | null) ?? undefined,
+        exposure: q.get("ex") ? Number(q.get("ex")) : undefined,
+      });
       const g = Number(q.get("g") ?? 1);
       s.setWind(Number(q.get("wind") ?? 0));
       s.setGrowth(g);

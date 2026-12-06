@@ -18,6 +18,11 @@ export interface SaplingOptions {
   maxDpr?: number;
   /** Called once if the device cannot hold a smooth frame rate. */
   onSlow?: () => void;
+  /** Page colour behind the scene. The canvas is opaque and clears to it. */
+  background?: string;
+  /** Tuning hooks, used by the lab page. */
+  toneMapping?: "aces" | "agx" | "neutral";
+  exposure?: number;
 }
 
 export interface Sapling {
@@ -86,6 +91,7 @@ interface LeafSpec {
   droop: number;
   fold: number;
   twist: number;
+  roll: number;
   cup: number;
   wave: number;
   phase: number;
@@ -110,6 +116,7 @@ function buildSpecs() {
     droop: 0.5,
     fold: 0.16,
     twist: (r() - 0.5) * 0.5,
+    roll: 0,
     cup: 0.1 + r() * 0.08,
     wave: 0.0016 + r() * 0.0014,
     phase: r() * TAU,
@@ -180,6 +187,28 @@ function buildSpecs() {
     );
   }
 
+  // Leaves turn their faces: most toward the light behind the plant (seen
+  // from the front they glow), a few toward the viewer.
+  const toSun = new THREE.Vector3(-0.59, 0.68, -0.43);
+  const toEye = new THREE.Vector3(0.12, 0.62, 0.78).normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  const P = new THREE.Vector3();
+  const O = new THREE.Vector3();
+  const D0 = new THREE.Vector3();
+  const U0 = new THREE.Vector3();
+  const S0 = new THREE.Vector3();
+  for (const lf of leaves) {
+    if (lf.node < 0) continue;
+    const w = r();
+    P.copy(toSun).lerp(toEye, w < 0.42 ? 0.92 : 0.12).normalize();
+    O.set(Math.cos(lf.azimuth), 0, Math.sin(lf.azimuth));
+    D0.copy(up).multiplyScalar(Math.cos(lf.elev)).addScaledVector(O, Math.sin(lf.elev));
+    U0.copy(up).multiplyScalar(Math.sin(lf.elev)).addScaledVector(O, -Math.cos(lf.elev));
+    S0.crossVectors(D0, U0);
+    const want = Math.atan2(S0.dot(P), U0.dot(P));
+    lf.roll = Math.max(-0.8, Math.min(0.8, want * (0.5 + r() * 0.2)));
+  }
+
   // Stem direction for each segment: a slight zigzag away from each leaf.
   const dirs: THREE.Vector3[] = [];
   let d = new THREE.Vector3(-0.045, 1, 0.03).normalize();
@@ -213,21 +242,26 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: true,
+    alpha: false,
     powerPreference: "high-performance",
     preserveDrawingBuffer: false,
   });
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(new THREE.Color(opts.background ?? "#f6f0e4"), 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMapping =
+    opts.toneMapping === "agx"
+      ? THREE.AgXToneMapping
+      : opts.toneMapping === "neutral"
+        ? THREE.NeutralToneMapping
+        : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = opts.exposure ?? 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(27, 1, 0.05, 20);
-  const camHome = new THREE.Vector3(0.06, 0.37, 0.8);
-  const camTarget = new THREE.Vector3(0.008, 0.115, 0);
+  const camHome = new THREE.Vector3(0.05, 0.27, 0.86);
+  const camTarget = new THREE.Vector3(0.008, 0.125, 0);
   camera.position.copy(camHome);
   camera.lookAt(camTarget);
 
@@ -262,27 +296,27 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromEquirectangular(sky);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.55;
   scene.environmentRotation.set(0, 2.5, 0);
   sky.dispose();
   pmrem.dispose();
 
   // Low, warm sun from behind the plant: leaves glow, shadows fall forward.
-  const sun = new THREE.DirectionalLight(0xffe6c8, 4.4);
-  sun.position.set(-0.78, 1.25, -0.95).multiplyScalar(1.5);
-  sun.target.position.set(0, 0.08, 0);
+  const sun = new THREE.DirectionalLight(0xffe2bf, 4.6);
+  sun.target.position.set(0.08, 0.06, 0.06);
+  sun.position.set(-0.95, 1.1, -0.7).multiplyScalar(1.5).add(sun.target.position);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera;
-  sc.left = -0.42;
-  sc.right = 0.42;
-  sc.top = 0.42;
-  sc.bottom = -0.38;
+  sc.left = -0.36;
+  sc.right = 0.36;
+  sc.top = 0.36;
+  sc.bottom = -0.36;
   sc.near = 0.4;
   sc.far = 5;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.003;
-  sun.shadow.radius = 2.4;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.0011;
+  sun.shadow.radius = 3;
   scene.add(sun, sun.target);
 
   // A touch of sky fill from the front so the camera side never goes dead.
@@ -300,18 +334,20 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
     uSoilRep: { value: 1 / 0.46 },
     uLife: { value: 0 },
     uCenter: { value: new THREE.Vector2(0, 0) },
-    uFade: { value: new THREE.Vector2(0.14, 0.42) },
+    uFade: { value: new THREE.Vector2(0.03, 0.44) },
     uEarthH: { value: 0.02 },
     uSoilH: { value: 0.016 },
     uMound: { value: 0 },
+    uFocus: { value: 0.9 },
+    uBlur: { value: 6.0 },
   };
   const ground = (() => {
     // A wide strip of land: it runs off both sides of the frame and
     // dissolves into the page behind the plant.
-    const X0 = -1.3;
-    const X1 = 2.1;
+    const X0 = -0.8;
+    const X1 = 1.4;
     const Z0 = -0.5;
-    const Z1 = 0.62;
+    const Z1 = 0.46;
     const STEP = 0.0046;
     const nx = Math.round((X1 - X0) / STEP) + 1;
     const nz = Math.round((Z1 - Z0) / STEP) + 1;
@@ -412,23 +448,28 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
           uniform sampler2D uSoilDiff;
           uniform sampler2D uSoilNor;
           uniform vec2 uFade;
+          uniform float uFocus;
+          uniform float uBlur;
           float gMask;
+          float gSoft;
           `,
         )
         .replace(
           "#include <map_fragment>",
           /* glsl */ `
-          #include <map_fragment>
+          // A long lens: only the plant's own ground is sharp.
+          gSoft = clamp( abs( 1.0 / uFocus - 1.0 / max( vViewPosition.z, 0.05 ) ) * uBlur - 0.5, 0.0, 5.0 );
+          diffuseColor *= texture2D( map, vMapUv, gSoft );
           {
             float dEarth = texture2D( uEarthDisp, vMapUv ).x;
             vec2 sUv = vGround * uSoilRep;
             float dSoil = texture2D( uSoilDisp, sUv ).x;
             float dist = length( vGround - uCenter );
             gMask = lifeMask( dist, dEarth, dSoil );
-            vec3 soil = texture2D( uSoilDiff, sUv ).rgb;
+            vec3 soil = texture2D( uSoilDiff, sUv, gSoft ).rgb;
             // Damp, dark and rich close to the stem, drying toward the rim.
             float wet = 1.0 - smoothstep( 0.0, uLife + 0.001, dist );
-            soil *= mix( vec3( 0.86, 0.8, 0.74 ), vec3( 0.5, 0.44, 0.38 ), wet );
+            soil *= mix( vec3( 0.9, 0.84, 0.78 ), vec3( 0.6, 0.53, 0.46 ), wet );
             vec3 earth = diffuseColor.rgb * vec3( 1.02, 0.99, 0.95 );
             // A darker, damp halo just outside the soil.
             float halo = ( 1.0 - smoothstep( uLife * 0.9, uLife * 1.5 + 0.02, dist ) ) * step( 0.001, uLife );
@@ -453,8 +494,8 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
         .replace(
           "#include <normal_fragment_maps>",
           /* glsl */ `
-          vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
-          vec3 mapS = texture2D( uSoilNor, vGround * uSoilRep ).xyz * 2.0 - 1.0;
+          vec3 mapN = texture2D( normalMap, vNormalMapUv, gSoft ).xyz * 2.0 - 1.0;
+          vec3 mapS = texture2D( uSoilNor, vGround * uSoilRep, gSoft ).xyz * 2.0 - 1.0;
           mapN.xy *= 1.25;
           mapS.xy *= 1.5;
           mapN = normalize( mix( mapN, mapS, gMask ) );
@@ -614,13 +655,13 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
     side: THREE.DoubleSide,
     shadowSide: THREE.DoubleSide,
     vertexColors: true,
-    roughness: 0.5,
+    roughness: 0.52,
     metalness: 0,
-    envMapIntensity: 0.9,
+    envMapIntensity: 0.8,
   });
   const leafUniforms = {
-    uTrans: { value: 0.95 },
-    uTransTint: { value: new THREE.Color(0.82, 1.0, 0.28) },
+    uTrans: { value: 0.85 },
+    uTransTint: { value: new THREE.Color(0.78, 1.0, 0.24) },
   };
   leafMat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, leafUniforms);
@@ -634,8 +675,9 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
         // Light passing through the blade from behind: the glow of a backlit leaf.
         void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
           RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-          float through = saturate( dot( - geometryNormal, directLight.direction ) * 0.88 + 0.12 );
-          reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseColor ) * uTransTint * through * uTrans;
+          float through = saturate( dot( - geometryNormal, directLight.direction ) * 0.9 + 0.1 );
+          // Transmitted light is brighter and more yellow than the reflected green.
+          reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( sqrt( material.diffuseColor ) ) * uTransTint * through * uTrans;
         }
         #undef RE_Direct
         #define RE_Direct RE_Direct_Leaf
@@ -645,8 +687,20 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
         "#include <map_fragment>",
         /* glsl */ `
         #include <map_fragment>
+        // Scans are flatly lit: restore depth between veins and blade.
+        diffuseColor.rgb = pow( diffuseColor.rgb, vec3( 1.28 ) );
         // The underside of a leaf is paler and a little greyer.
-        if ( ! gl_FrontFacing ) diffuseColor.rgb = diffuseColor.rgb * vec3( 0.93, 1.0, 0.9 ) + vec3( 0.018, 0.024, 0.012 );
+        if ( ! gl_FrontFacing ) diffuseColor.rgb = diffuseColor.rgb * vec3( 1.16, 1.14, 1.32 ) + vec3( 0.008, 0.012, 0.008 );
+        `,
+      )
+      .replace(
+        "#include <lights_fragment_end>",
+        /* glsl */ `
+        #include <lights_fragment_end>
+        #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+          // Sky light coming through the blade from the far side.
+          reflectedLight.indirectDiffuse += getIBLIrradiance( - geometryNormal ) * BRDF_Lambert( sqrt( material.diffuseColor ) ) * uTransTint * uTrans * 0.8;
+        #endif
         `,
       );
   };
@@ -658,14 +712,14 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
 
   /* ---------- growth solver ---------- */
   const cYoung = new THREE.Color("#a9c26a");
-  const cGreen = new THREE.Color("#87a253");
-  const cWood = new THREE.Color("#7c6243");
+  const cGreen = new THREE.Color("#7f9a4f");
+  const cWood = new THREE.Color("#8a6648");
   const cPet = new THREE.Color("#9db862");
   const tmpC = new THREE.Color();
-  const lYoung = new THREE.Color(1.02, 1.04, 0.66);
-  const lBud = new THREE.Color(1.05, 0.95, 0.62);
-  const lMatureA = new THREE.Color(0.7, 0.84, 0.62);
-  const lMatureB = new THREE.Color(0.84, 0.94, 0.7);
+  const lYoung = new THREE.Color(0.95, 0.96, 0.62);
+  const lBud = new THREE.Color(1.0, 0.86, 0.6);
+  const lMatureA = new THREE.Color(0.5, 0.6, 0.95);
+  const lMatureB = new THREE.Color(0.64, 0.74, 0.82);
 
   const sP = new Float32Array(STEM_SAMPLES * 3);
   const sT = new Float32Array(STEM_SAMPLES * 3);
@@ -901,6 +955,14 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
       vD.copy(vT).multiplyScalar(Math.cos(elev)).addScaledVector(vO, Math.sin(elev));
       vU.copy(vT).multiplyScalar(Math.sin(elev)).addScaledVector(vO, -Math.cos(elev));
       vS.crossVectors(vD, vU); // right-handed (S, D, U)
+      const roll = sp.roll * open;
+      if (roll !== 0) {
+        const cr = Math.cos(roll);
+        const sr = Math.sin(roll);
+        v1.copy(vU).multiplyScalar(cr).addScaledVector(vS, sr);
+        vS.multiplyScalar(cr).addScaledVector(vU, -sr);
+        vU.copy(v1);
+      }
 
       const Lb = sp.length * scale;
       const tileH = Lb / TILE_LEN[sp.tile];
@@ -973,7 +1035,7 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
     leafGeo.computeVertexNormals();
 
     /* the land comes alive around the stem */
-    const life = smooth(0.0, 0.16, g) * 0.035 + smooth(0.1, 1, g) * 0.1;
+    const life = smooth(0.0, 0.16, g) * 0.035 + smooth(0.1, 1, g) * 0.085;
     groundUniforms.uLife.value = g <= 0 ? 0 : life;
     groundUniforms.uMound.value = 0.01 * smooth(0.02, 0.3, g);
   }
