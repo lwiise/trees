@@ -16,6 +16,13 @@ export const site = {
   email: "salaam@fasila.example",
 };
 
+export const nav = [
+  { label: "How it works", href: "#how" },
+  { label: "Where it grows", href: "#impact" },
+];
+
+export const cta = { label: "Plant a tree", href: "#plant" };
+
 export const hadith = {
   /** Do not alter. Full harakat, exactly as verified. */
   arabic:
@@ -38,7 +45,7 @@ export type StoryStep = {
     label: string;
     text: string;
     source?: string;
-    icon: "infinity" | "bird" | "heart" | "sprout" | "hands";
+    icon: "infinity" | "bird" | "heart" | "sprout" | "pin";
   };
 };
 
@@ -48,7 +55,7 @@ export const story: StoryStep[] = [
     eyebrow: "Sadaqah jariyah",
     lines: ["Some deeds end when we do.", "This one keeps growing."],
     image: "/images/story/story-1.jpg",
-    alt: "Hands setting a young sapling into the soil",
+    alt: "A woman's hands pressing soil around a newly planted sapling",
     card: {
       label: "Ongoing charity",
       text: "Sadaqah jariyah is among the deeds that continue after death.",
@@ -65,7 +72,7 @@ export const story: StoryStep[] = [
       "All of it written as charity for you.",
     ],
     image: "/images/story/story-2.jpg",
-    alt: "A bird resting in the branches of a fruiting tree",
+    alt: "Green olives ripening on a branch in warm light",
     card: {
       label: "Counted as charity",
       text: "Planting is charity whenever any creature eats from it.",
@@ -79,7 +86,7 @@ export const story: StoryStep[] = [
     lines: ["Plant in the name", "of someone you love."],
     sub: "A mother. A father. A child. Someone beside you, or someone you miss.",
     image: "/images/story/story-3.jpg",
-    alt: "A mother and child tending a young tree together",
+    alt: "A mother and daughter walking between rows of fruit trees, seen from behind",
     card: {
       label: "On behalf of a loved one",
       text: "Sa'd ibn Ubadah gave a garden as charity on behalf of his late mother.",
@@ -93,7 +100,7 @@ export const story: StoryStep[] = [
     lines: ["Bring dead land", "back to life."],
     sub: "Barren ground becomes shade, fruit and shelter.",
     image: "/images/story/story-4.jpg",
-    alt: "A green seedling rising from dry, cracked earth",
+    alt: "A single green plant growing out of dry, cracked earth",
     card: {
       label: "A reward in the land itself",
       text: "Whoever brings dead land to life has a reward in it.",
@@ -106,11 +113,11 @@ export const story: StoryStep[] = [
     eyebrow: "Our promise",
     lines: ["We plant it.", "We care for it.", "You carry its reward."],
     image: "/images/story/story-5.jpg",
-    alt: "A woman tending young trees in an orchard at golden hour",
+    alt: "A woman in a white dress and rust hijab walking up a meadow toward orchard trees",
     card: {
       label: "What you receive",
       text: "A photo of your tree, its location, and news as it grows.",
-      icon: "hands",
+      icon: "pin",
     },
   },
 ];
@@ -121,21 +128,21 @@ export const steps = [
     title: "Choose your tree",
     text: "Olive, date palm, fig, mango or shade trees, chosen for the land they will grow in.",
     image: "/images/how/how-1.jpg",
-    alt: "Rows of young saplings in a tree nursery",
+    alt: "Hands holding up a young tree sapling in a nursery",
   },
   {
     n: "02",
     title: "Dedicate it",
     text: "Plant it in your own name, or as a gift for someone you love, living or returned to their Lord.",
     image: "/images/how/how-2.jpg",
-    alt: "A handwritten tag tied to a young tree",
+    alt: "A woman's hands writing a dedication by hand on cream paper",
   },
   {
     n: "03",
     title: "We plant and care for it",
     text: "Our team plants it, waters it and watches over it. You receive a photo and its exact location.",
     image: "/images/how/how-3.jpg",
-    alt: "A freshly planted young tree with a support stake",
+    alt: "Hands tying a newly planted young tree to its support stakes",
   },
 ];
 

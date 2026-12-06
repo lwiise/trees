@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fasila: pitch preview
 
-## Getting Started
+A draft site for a tree-planting sadaqah jariyah brand. "Fasila" is a placeholder name.
+Built to be shown on a laptop or projector.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then open http://localhost:3000. For live editing use `npm run dev` instead of the last two.
 
-## Learn More
+## Presenting
 
-To learn more about Next.js, take a look at the following resources:
+- The opening (hadith and sapling) plays once on load and takes about ten seconds. Press `R` to replay it.
+- The sapling is real-time 3D. If the machine cannot keep up, or has no WebGL, it switches by itself to a
+  pre-rendered sequence of the same scene. To force one or the other, add `?plant=video` or `?plant=live` to the address.
+- The map needs a connection for its detail tiles. Without one it still shows the continents, pins, stories and photos.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/lib/site.ts`: all copy, the hadith and the only references the site may cite. The Arabic must not be edited.
+- `src/components/story/HeroStory.tsx`: the opening and the pinned scroll story.
+- `src/components/plant/sapling.ts`: the procedural sapling (three.js). `PlantCanvas.tsx` wraps it and handles the fallback.
+- `src/components/map/`: the case-study map (MapLibre GL). `src/data/caseStudies.ts` holds its sample data.
+- `src/data/image-credits.json`: source and licence of every placeholder photograph.
+- `/lab`: a bare stage for tuning the sapling and re-rendering the fallback frames (`public/plant/frames`).
 
-## Deploy on Vercel
+## Placeholders to replace before launch
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Brand name, all photography, the case studies (people, numbers, stories), and the contact address.

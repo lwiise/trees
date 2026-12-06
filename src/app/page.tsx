@@ -1,3 +1,23 @@
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import Reveal from "@/components/Reveal";
+import SmoothScroll from "@/components/SmoothScroll";
+import Closing from "@/components/sections/Closing";
+import HowItWorks from "@/components/sections/HowItWorks";
+import HeroStory from "@/components/story/HeroStory";
+
 export default function Home() {
-  return <main className="min-h-screen" />;
+  return (
+    <>
+      <SmoothScroll />
+      <Reveal />
+      <Header />
+      <main>
+        <HeroStory />
+        <HowItWorks />
+        <Closing />
+      </main>
+      <Footer />
+    </>
+  );
 }

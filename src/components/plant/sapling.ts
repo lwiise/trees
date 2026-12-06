@@ -260,8 +260,8 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(27, 1, 0.05, 20);
-  const camHome = new THREE.Vector3(0.05, 0.27, 0.86);
-  const camTarget = new THREE.Vector3(0.008, 0.125, 0);
+  const camHome = new THREE.Vector3(0.05, 0.235, 0.86);
+  const camTarget = new THREE.Vector3(0.008, 0.143, 0);
   camera.position.copy(camHome);
   camera.lookAt(camTarget);
 
@@ -334,7 +334,7 @@ export async function createSapling(opts: SaplingOptions): Promise<Sapling> {
     uSoilRep: { value: 1 / 0.46 },
     uLife: { value: 0 },
     uCenter: { value: new THREE.Vector2(0, 0) },
-    uFade: { value: new THREE.Vector2(0.03, 0.44) },
+    uFade: { value: new THREE.Vector2(0.1, 0.44) },
     uEarthH: { value: 0.02 },
     uSoilH: { value: 0.016 },
     uMound: { value: 0 },
