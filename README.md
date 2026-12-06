@@ -17,7 +17,8 @@ npm run build
 npm start
 ```
 
-Then open http://localhost:3000. For live editing use `npm run dev` instead of the last two.
+Then open http://localhost:3000. If that port is busy, `npm start` picks another one and prints its address.
+For live editing use `npm run dev` instead of the last two.
 
 The build writes the finished site to `out/` as plain static files, and `npm start` serves that folder.
 
@@ -28,9 +29,14 @@ The site is a static export, so Netlify only has to run the build and publish `o
 - Connect the repository in Netlify and leave the build settings alone: `netlify.toml` sets the build command,
   the publish folder and the Node version, and it overrides whatever the Netlify screens show.
 - Every push to `main` is built and published by Netlify.
-- Without a connected repository: run the build and drag the `out` folder onto the site's Deploys page.
-- `public/og.jpg` is the picture chat apps show when the link is shared. Netlify's `URL` variable gives it an
-  absolute address at build time (see `src/app/layout.tsx`).
+- Without a connected repository: build with the site's address set, then drag the `out` folder onto the site's
+  Deploys page. On macOS or Linux: `URL=https://your-site.netlify.app npm run build`. On Windows, put the line
+  `URL=https://your-site.netlify.app` in a file named `.env.local` next to `package.json`, then run `npm run build`.
+- `public/og.jpg` is the picture chat apps show when the link is shared. Its address has to be absolute and is taken
+  from `URL` at build time (see `src/app/layout.tsx`). Netlify sets `URL` by itself when it runs the build. A build
+  on your own machine without it points the picture at localhost, and chat apps then show no picture.
+- After renaming the Netlify site or adding a domain, use "Trigger deploy" on the Deploys page once, so the
+  picture's address follows the new name.
 - The pages ask search engines not to list them, because this is a concept preview with sample content.
 
 ## Presenting

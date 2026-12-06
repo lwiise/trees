@@ -1,4 +1,5 @@
 # Netlify response headers. Next copies this file into the published folder.
 # Files under /_next/static/ have a content hash in their name, so browsers may keep them for good.
+# On repository builds Netlify's Next.js Runtime adds this same rule by itself. This file also covers a manual upload.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable

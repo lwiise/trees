@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // One-off tooling, not part of the site.
     "scripts/**",
+    // Local Netlify CLI output (a copy of the built site).
+    ".netlify/**",
   ]),
 ]);
 
