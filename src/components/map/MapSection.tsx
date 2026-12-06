@@ -299,10 +299,10 @@ function PopupCard({ study, onClose }: { study: CaseStudy; onClose: () => void }
             <span>{study.caretaker}</span>
           </span>
         </p>
-        <button type="button" className="fm-pop-more">
-          Read the full story
+        <a className="fm-pop-more" href="#plant">
+          Plant a tree like this
           <ArrowIcon />
-        </button>
+        </a>
       </div>
     </article>
   );

@@ -113,8 +113,8 @@ export const caseStudies: CaseStudy[] = [
       name: "Maryam S.",
       role: "Pharmacist, London",
       photo: "/images/map/person-3.jpg",
-      photoAlt: "A young woman in a beige hijab, in soft profile, looking away",
-      photoFocus: "58% 40%",
+      photoAlt: "A newborn's hand holding her mother's finger",
+      photoFocus: "50% 42%",
       dedication: "Planted for her newborn daughter, Safiya",
       intention:
         "We planted these the week our daughter was born. One day I want her to stand there and eat from her own trees.",
