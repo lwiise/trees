@@ -31,9 +31,46 @@ const arabic = localFont({
   display: "block",
 });
 
+const title = `${site.name} · ${site.tagline}`;
+
+// Netlify sets URL to the site's main address while it builds. Chat apps only
+// show a link preview when the image address is absolute, so it is built from that.
+function siteUrl(): URL {
+  try {
+    return new URL(process.env.URL ?? "");
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
-  title: `${site.name} · ${site.tagline}`,
+  metadataBase: siteUrl(),
+  title,
   description: site.description,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: site.name,
+    title,
+    description: site.description,
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "The hadith on reviving dead land, beside a young sapling growing out of cracked earth",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description: site.description,
+    images: ["/og.jpg"],
+  },
+  // A concept preview with sample content: keep it out of search results.
+  // Remove this line when the real site launches.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

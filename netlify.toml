@@ -1,0 +1,9 @@
+# Netlify reads this file on every build. It overrides the build settings shown in the Netlify UI.
+# The site is a static export: `npm run build` writes plain files to `out/`, and Netlify publishes that folder.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"

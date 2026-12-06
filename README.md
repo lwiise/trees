@@ -19,6 +19,20 @@ npm start
 
 Then open http://localhost:3000. For live editing use `npm run dev` instead of the last two.
 
+The build writes the finished site to `out/` as plain static files, and `npm start` serves that folder.
+
+## On Netlify
+
+The site is a static export, so Netlify only has to run the build and publish `out/`.
+
+- Connect the repository in Netlify and leave the build settings alone: `netlify.toml` sets the build command,
+  the publish folder and the Node version, and it overrides whatever the Netlify screens show.
+- Every push to `main` is built and published by Netlify.
+- Without a connected repository: run the build and drag the `out` folder onto the site's Deploys page.
+- `public/og.jpg` is the picture chat apps show when the link is shared. Netlify's `URL` variable gives it an
+  absolute address at build time (see `src/app/layout.tsx`).
+- The pages ask search engines not to list them, because this is a concept preview with sample content.
+
 ## Presenting
 
 - The opening (hadith and sapling) plays once on load and takes about ten seconds. Press `R` to replay it.
@@ -46,3 +60,4 @@ Then open http://localhost:3000. For live editing use `npm run dev` instead of t
 ## Placeholders to replace before launch
 
 Brand name, all photography, the case studies (people, numbers, stories), and the contact address.
+Also remove the `robots` line in `src/app/layout.tsx` so search engines can list the real site.
