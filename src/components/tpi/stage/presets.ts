@@ -29,17 +29,17 @@ const WIDE: Look = {
   // A macro of the first leaves, lit from behind, seen from low down. The soil is a dark shape low in the frame.
   hero: { ...base, growth: 0.36, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.7, camAz: 0.25, camEl: 0.0, camDist: 0.5, tgtY: 0.05, fov: 20, shiftX: 0, shiftY: 0.062 },
   // Pulled back: the whole small sapling on its mound, right of centre.
-  name: { ...base, growth: 0.36, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.6, camAz: 0.12, camEl: 0.09, camDist: 0.74, tgtY: 0.03, fov: 24, shiftX: 0.18, shiftY: 0 },
+  name: { ...base, growth: 0.36, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.6, camAz: 0.12, camEl: 0.09, camDist: 0.74, tgtY: 0.03, fov: 24, shiftX: 0.21, shiftY: 0 },
   // Wide and centred, from lower down. The mound is whole.
-  plant: { ...base, growth: 0.5, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.6, camAz: -0.08, camEl: 0.05, camDist: 0.78, tgtY: 0.05, fov: 24, shiftX: 0, shiftY: 0 },
+  plant: { ...base, growth: 0.5, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.6, camAz: -0.08, camEl: 0.05, camDist: 0.78, tgtY: 0.05, fov: 24, shiftX: -0.02, shiftY: 0 },
   // Night. Lower and further back, the drawn plant left of centre, the ground opened below it.
-  trace: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 0, dust: 0.25, camAz: -0.16, camEl: 0.12, camDist: 1.25, tgtY: -0.02, fov: 24, shiftX: -0.19, shiftY: 0 },
+  trace: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 0, dust: 0.25, camAz: -0.16, camEl: 0.12, camDist: 1.25, tgtY: -0.02, fov: 24, shiftX: -0.03, shiftY: 0 },
   // The same, settled lower and closer on the three record layers.
-  traceRecord: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 1, dust: 0.25, camAz: -0.16, camEl: 0.16, camDist: 1.34, tgtY: -0.075, fov: 24, shiftX: -0.19, shiftY: 0 },
+  traceRecord: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 1, dust: 0.25, camAz: -0.16, camEl: 0.16, camDist: 1.42, tgtY: -0.075, fov: 24, shiftX: -0.03, shiftY: 0 },
   // Daylight. The grown sapling, centred, with room above it.
-  grow: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.35, camAz: 0.1, camEl: 0.1, camDist: 1.12, tgtY: 0.13, fov: 24, shiftX: 0, shiftY: -0.03 },
+  grow: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.35, camAz: 0.1, camEl: 0.1, camDist: 1.2, tgtY: 0.13, fov: 24, shiftX: -0.02, shiftY: -0.005 },
   // Daylight push-in on the upper leaves and the growing tip, left of centre.
-  growMacro: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.45, camAz: 0.3, camEl: 0.04, camDist: 0.5, tgtY: 0.235, fov: 22, shiftX: -0.17, shiftY: 0 },
+  growMacro: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.45, camAz: 0.3, camEl: 0.04, camDist: 0.74, tgtY: 0.2, fov: 22, shiftX: -0.11, shiftY: 0.02 },
 };
 
 /** Aspect below 0.8 (tuned at 390 x 844): the plant in the upper 55%, the reading below. */

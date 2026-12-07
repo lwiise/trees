@@ -15,7 +15,7 @@ import type { FilmValues, Layout } from "./timeline";
 
 type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number; w: number; h: number };
 type Mark = { x: number; y: number; dir: "h" | "v" };
-type Leader = { g: SVGGElement; path: SVGPathElement; mark: SVGRectElement; ring: SVGCircleElement; dot: SVGCircleElement; on: boolean };
+type Leader = { g: SVGGElement; paths: SVGPathElement[]; mark: SVGRectElement; ring: SVGCircleElement; dot: SVGCircleElement; on: boolean };
 type FlyWord = { el: HTMLElement; a: Box; b: Box; right: boolean; last: string };
 
 export interface Overlay {
@@ -60,16 +60,17 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
 
   const night = one<HTMLElement>(".tps-night");
   const grads = all<SVGLinearGradientElement>('.tps-svg linearGradient[data-grad="1"]');
+  const rulerGrads = all<SVGLinearGradientElement>('.tps-svg linearGradient[data-grad="ruler"]');
   const stops = all<SVGStopElement>(".tps-svg stop");
   const claimsX = all<HTMLElement>(".tps-claims__x");
 
   const ov = one<SVGGElement>(".tps-ov");
-  const ruler = one<SVGGElement>(".tps-ruler");
-  const rulerMain = one<SVGLineElement>(".tps-ruler__main");
-  const ticks = all<SVGLineElement>(".tps-ruler [data-tick]");
+  const rulers = all<SVGGElement>(".tps-ruler");
+  const rulerMains = all<SVGLineElement>(".tps-ruler__main");
+  const ticks = all<SVGLineElement>(".tps-ruler [data-tick]").map((el) => ({ el, t: Number(el.dataset.tick) }));
   const labels = all<SVGTextElement>(".tps-ov text[data-rl]").map((el) => ({ el, t: Number(el.dataset.rl) }));
-  const datum = one<SVGLineElement>(".tps-datum");
-  const tipLine = one<SVGLineElement>(".tps-tipline");
+  const datums = all<SVGLineElement>(".tps-datum");
+  const tipLines = all<SVGLineElement>(".tps-tipline");
   const tipRing = one<SVGCircleElement>(".tps-tipring");
   const tipDot = one<SVGCircleElement>(".tps-tipdot");
   const tipText = one<SVGTextElement>(".tps-tiptext");
@@ -77,11 +78,11 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
 
   const leaderOf = (name: string): Leader | null => {
     const g = one<SVGGElement>(`.tps-leader[data-l="${name}"]`);
-    const path = g?.querySelector("path");
+    const paths = g ? Array.from(g.querySelectorAll("path")) : [];
     const mark = g?.querySelector("rect");
     const ring = g?.querySelector<SVGCircleElement>('circle[data-p="ring"]');
     const dot = g?.querySelector<SVGCircleElement>('circle[data-p="dot"]');
-    return g && path && mark && ring && dot ? { g, path, mark, ring, dot, on: false } : null;
+    return g && paths.length && mark && ring && dot ? { g, paths, mark, ring, dot, on: false } : null;
   };
   const leaders = { plant: leaderOf("plant"), trace: leaderOf("trace"), grow: leaderOf("grow") };
   const brackets = one<SVGGElement>(".tps-brackets");
@@ -163,10 +164,22 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
     const quote = one<HTMLElement>(".tps-quote");
     const claim = one<HTMLElement>('.tps-claim[data-claim="plant"]');
     fly = [];
-    if (quote && claim && from.length === flyEls.length && to.length === flyEls.length) {
+    if (quote && claim && flyEls.length === 2 && from.length >= 2 && to.length === from.length) {
       flySize = parseFloat(getComputedStyle(claim).fontSize) || 100;
       flyScale = (parseFloat(getComputedStyle(quote).fontSize) || 30) / flySize;
-      fly = flyEls.map((el, i) => ({ el, a: boxOf(from[i], origin), b: boxOf(to[i], origin), right: el.dataset.side === "right", last: "" }));
+      // Two travellers: the first word alone, the rest of the name as one piece.
+      const span = (els: HTMLElement[]): Box => {
+        const first = boxOf(els[0], origin);
+        const last = boxOf(els[els.length - 1], origin);
+        return { ...first, r: last.r, w: last.r - first.l, cx: (first.l + last.r) / 2 };
+      };
+      fly = flyEls.map((el, i) => ({
+        el,
+        a: i ? span(from.slice(1)) : boxOf(from[0], origin),
+        b: i ? span(to.slice(1)) : boxOf(to[0], origin),
+        right: el.dataset.side === "right",
+        last: "",
+      }));
       if (fly.some((f) => f.a.w < 2 || f.b.w < 2)) fly = [];
     }
 
@@ -214,7 +227,7 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
   };
 
   function drawRuler(info: FrameInfo) {
-    if (!ov || !ruler || !rulerMain) return;
+    if (!ov || !rulers.length) return;
     const a = v.overlay;
     if (a <= 0.002) {
       if (ovOn) ov.setAttribute("opacity", "0");
@@ -233,11 +246,19 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
     const r = reading();
     const top = Math.min(30, r.cm + 2.4);
 
-    ruler.setAttribute("transform", `translate(${rx.toFixed(1)} ${gy.toFixed(1)}) scale(1 ${ppcm.toFixed(3)})`);
+    const place = `translate(${rx.toFixed(1)} ${gy.toFixed(1)}) scale(1 ${ppcm.toFixed(3)})`;
+    for (const g of rulers) g.setAttribute("transform", place);
+    // The same split at the scan line, expressed in the ruler's own units.
+    const y1 = (-gy / ppcm).toFixed(3);
+    const y2 = ((H - gy) / ppcm).toFixed(3);
+    for (const g of rulerGrads) {
+      g.setAttribute("y1", y1);
+      g.setAttribute("y2", y2);
+    }
     if (top !== lastTop) {
       lastTop = top;
-      rulerMain.setAttribute("y2", (-top).toFixed(2));
-      ticks.forEach((t, i) => (t.style.opacity = clamp(top - i + 0.4).toFixed(2)));
+      for (const m of rulerMains) m.setAttribute("y2", (-top).toFixed(2));
+      for (const t of ticks) t.el.style.opacity = clamp(top - t.t + 0.4).toFixed(2);
     }
     const step = ppcm * 5 >= 26 ? 5 : 10;
     for (const l of labels) {
@@ -253,16 +274,16 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
       unit.setAttribute("x", (rx - 15).toFixed(1));
       unit.setAttribute("y", (gy - top * ppcm - 7).toFixed(1));
     }
-    if (datum) {
+    for (const datum of datums) {
       datum.setAttribute("x1", (rx - 12).toFixed(1));
       datum.setAttribute("x2", (collar.x + 0.09 * ppm).toFixed(1));
       datum.setAttribute("y1", gy.toFixed(1));
       datum.setAttribute("y2", gy.toFixed(1));
     }
     const tipOn = info.height > 0.01 && tip.y > 4 && tip.y < H + 40;
-    for (const el of [tipLine, tipRing, tipDot, tipText]) if (el) el.style.opacity = tipOn ? "1" : "0";
+    for (const el of [...tipLines, tipRing, tipDot, tipText]) if (el) el.style.opacity = tipOn ? "1" : "0";
     if (tipOn) {
-      if (tipLine) {
+      for (const tipLine of tipLines) {
         tipLine.setAttribute("x1", rx.toFixed(1));
         tipLine.setAttribute("x2", (tip.x - 13).toFixed(1));
         tipLine.setAttribute("y1", tip.y.toFixed(1));
@@ -282,7 +303,7 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
 
   /* ----------------------------- Leader lines ----------------------------- */
 
-  function markFor(name: "plant" | "trace" | "grow"): Mark | null {
+  function markFor(name: "plant" | "trace" | "grow", y: number): Mark | null {
     const c = cards[name];
     if (!c || c.w < 4) return null;
     if (layout === "tall") return { x: c.l + 30, y: c.t, dir: "v" };
@@ -290,7 +311,8 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
       const s = stepBoxes[Math.round(clamp(v.traceAt, 0, 3))];
       return { x: c.l, y: s ? s.cy : c.t + 30, dir: "h" };
     }
-    return { x: c.l, y: c.t + 30, dir: "h" };
+    // On the card's edge, at the height of the point it speaks about (as far as the edge reaches).
+    return { x: c.l, y: clamp(y, c.t + 28, c.b - 28), dir: "h" };
   }
 
   function drawLeader(l: Leader | null, a: Anchor | null, m: Mark | null, amount: number) {
@@ -318,8 +340,11 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
       d = `M${(a.x + sx * k).toFixed(1)} ${(a.y + sy * k).toFixed(1)} L${m.x.toFixed(1)} ${(a.y + sy * run).toFixed(1)} L${m.x.toFixed(1)} ${m.y.toFixed(1)}`;
       if (Math.abs(dx) > Math.abs(dy) * 0.7) d = `M${(a.x + sx * k).toFixed(1)} ${(a.y + sy * k).toFixed(1)} L${(a.x + sx * run).toFixed(1)} ${(a.y + sy * run).toFixed(1)} L${m.x.toFixed(1)} ${(a.y + sy * run).toFixed(1)} L${m.x.toFixed(1)} ${m.y.toFixed(1)}`;
     }
-    l.path.setAttribute("d", d);
-    l.path.style.strokeDashoffset = (1 - clamp((amount - 0.08) / 0.8)).toFixed(4);
+    const off = (1 - clamp((amount - 0.08) / 0.8)).toFixed(4);
+    for (const path of l.paths) {
+      path.setAttribute("d", d);
+      path.style.strokeDashoffset = off;
+    }
     l.mark.setAttribute("transform", `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})`);
     l.mark.style.opacity = clamp((amount - 0.82) / 0.18).toFixed(2);
     for (const c of [l.ring, l.dot]) {
@@ -355,9 +380,10 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
   function frame(info: FrameInfo) {
     paintScan(info.scanY);
     drawRuler(info);
-    drawLeader(leaders.plant, info.anchors.collar, markFor("plant"), v.hot);
-    drawLeader(leaders.trace, info.anchors[TRACE_ANCHORS[Math.round(clamp(v.traceAt, 0, 3))]], markFor("trace"), v.traceLead);
-    drawLeader(leaders.grow, info.anchors.tip, markFor("grow"), v.growLead);
+    const a = info.anchors;
+    drawLeader(leaders.plant, a.collar, markFor("plant", a.collar.y - 34), v.hot);
+    drawLeader(leaders.trace, a[TRACE_ANCHORS[Math.round(clamp(v.traceAt, 0, 3))]], markFor("trace", 0), v.traceLead);
+    drawLeader(leaders.grow, a.tip, markFor("grow", a.tip.y), v.growLead);
     drawBrackets(info);
   }
 
@@ -408,7 +434,7 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
     });
 
     // The name leaves the line: each word travels and grows into its place in the claim.
-    if (fly.length && v.fly > 0 && v.fly < 1.0001) {
+    if (fly.length) {
       fly.forEach((f, i) => {
         const e = clamp(v.fly * 1.12 - 0.06 * i);
         const s = mix(flyScale, 1, e);

@@ -30,8 +30,15 @@ export const HOW_AT = 270;
 /** The film in vh. Under reduced motion there is no hand-over, so it ends at the last chapter. */
 const BUDGET = 720;
 const BUDGET_CALM = 620;
-/** Reduced motion: where each beat's settled state begins. */
-const CALM_FROM = [0, 60, 215, 350, 500];
+/** Reduced motion: no film, a few settled pictures. Where each begins (vh of scroll) and which moment of the film it shows. */
+const CALM = [
+  { from: 0, at: 0 },
+  { from: 60, at: 190 },
+  { from: 215, at: 290 },
+  { from: 350, at: 466 },
+  { from: 480, at: 560 },
+  { from: 560, at: 612 },
+];
 /** Stills: from here the picture behind the text is a daylight one. */
 const STILL_DAY = 503;
 /** The fixed interface sits this many CSS px from the top (see shell/zone.ts). */
@@ -169,7 +176,7 @@ export function createFilm(opts: FilmOptions): Film {
     return [px("--tpi-pin-x", W, 0.5), px("--tpi-pin-y", H, 0.46)];
   }
   /** From here on the next section looks after the navigation, the chip and the tone. */
-  const shellEnd = () => (findReveal() && !reduced ? 690 - (SHELL_LINE / Math.max(1, H)) * 100 - 1.5 : budget() + 1);
+  const shellEnd = () => (findReveal() && !reduced ? 690 - (SHELL_LINE / Math.max(1, H)) * 100 - 0.05 : budget() + 1);
 
   /* ------------------------------ One update ------------------------------ */
 
@@ -179,8 +186,16 @@ export function createFilm(opts: FilmOptions): Film {
     return b;
   };
 
+  /** The opening circle of the hand-over: where it is and how far it has opened. */
+  const circle = { x: 0, y: 0, r: 0 };
+
   function syncTone() {
     if (intro.on || pos >= shellEnd()) return;
+    // Once the circle has reached the navigation, what lies behind it is the next section.
+    if (circle.r > 0 && Math.hypot(W / 2 - circle.x, SHELL_LINE - circle.y) < circle.r - 8) {
+      setTone(findReveal()?.closest<HTMLElement>("[data-tone]")?.dataset.tone === "light" ? "light" : "dark");
+      return;
+    }
     setTone(pin.dataset.stage === "cream" && overlay.scanY() > SHELL_LINE ? "light" : "dark");
   }
 
@@ -207,15 +222,19 @@ export function createFilm(opts: FilmOptions): Film {
     let r = 0;
     let ring = 0;
     if (!reduced && v.circle > 0) {
-      // The circle is past the navigation by the time the next section takes it over.
+      // The circle is past the navigation and the chip by the time the next section takes them over.
       const far = Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) + 2;
-      const need = clamp((y - SHELL_LINE + 34) / far, 0.2, 0.9);
+      const reach = Math.max(Math.hypot(W / 2 - x, SHELL_LINE - y), Math.hypot(W / 2 - x, H - 56 - y)) + 36;
+      const need = clamp(reach / far, 0.2, 0.92);
       const when = clamp((shellEnd() - AT.circle[0]) / (AT.circle[1] - AT.circle[0]), 0.2, 0.6);
       const full = clamp(when / unsmooth(need), 0.5, 1);
       const g = smooth(clamp(v.circle / full));
       r = far * g;
       ring = clamp(v.circle * 14) * (1 - clamp((g - 0.12) / 0.4));
     }
+    circle.x = x;
+    circle.y = y;
+    circle.r = el ? r : 0;
     if (el) {
       if (reduced || pos >= BUDGET - 0.01) el.style.clipPath = "";
       else el.style.clipPath = `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
@@ -234,8 +253,8 @@ export function createFilm(opts: FilmOptions): Film {
 
   function apply() {
     if (dead || !tl) return;
-    const b = reduced ? beatAt(pos, CALM_FROM) : beatAt(pos, AT.beat);
-    const t = reduced ? AT.settle[b] : pos;
+    const t = reduced ? CALM[beatAt(pos, CALM.map((c) => c.from))].at : pos;
+    const b = beatAt(t, AT.beat);
     tl.time(clamp(t, 0, BUDGET), false);
 
     const cream = mode === "still" ? t >= STILL_DAY : t >= AT.cream;
@@ -565,7 +584,8 @@ export function createFilm(opts: FilmOptions): Film {
     },
     goTo(index) {
       const i = clamp(Math.round(index), 0, storyBeats.length - 1);
-      const at = reduced ? CALM_FROM[i] + (i ? 6 : 0) : AT.settle[i];
+      const calm = CALM.find((c) => c.at >= AT.beat[i]) ?? CALM[0];
+      const at = reduced ? calm.from + (i ? 6 : 0) : AT.settle[i];
       scrollToTarget(Math.round(st.start + (at / budget()) * (st.end - st.start)));
     },
     destroy() {

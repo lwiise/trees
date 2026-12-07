@@ -149,7 +149,7 @@ export default function PlatformSection({ closingArt }: { closingArt?: ReactNode
 
           <p className="tpp-sample">
             <span className="tpi-tag">{ui.sampleNote}</span>
-            <span className="tpi-tag tpp-sample__n">05 previews · try them</span>
+            <span className="tpi-tag tpp-sample__n">{ui.previewsNote}</span>
           </p>
 
           <div ref={bento} className="tpp-bento" data-tpp-bento>

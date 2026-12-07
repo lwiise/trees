@@ -142,8 +142,10 @@ export default function Story({ reveal }: { reveal?: string }) {
   const h2Id = `${uid}-h2`;
   const inkId = `${uid}-ink`;
   const accentId = `${uid}-accent`;
+  const haloId = `${uid}-halo`;
   const ink = `url(#${inkId})`;
   const accent = `url(#${accentId})`;
+  const halo = `url(#${haloId})`;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const filmRef = useRef<Film | null>(null);
@@ -204,11 +206,9 @@ export default function Story({ reveal }: { reveal?: string }) {
               <i>{namesake.nameWords[0]}</i>
               <i>{CLAIMS[0].first}</i>
             </span>
-            {CLAIMS[0].rest.map((w, i) => (
-              <span key={w} data-fly={i + 1} data-side="left">
-                <i>{w}</i>
-              </span>
-            ))}
+            <span data-fly="1" data-side="left">
+              <i>{CLAIMS[0].rest.join(" ")}</i>
+            </span>
           </div>
         </div>
         <div className="tps-night" data-tone="dark">
@@ -242,37 +242,56 @@ export default function Story({ reveal }: { reveal?: string }) {
               <stop offset="1" className="tps-stop tps-stop--aday" />
               <stop offset="1" className="tps-stop tps-stop--anight" />
             </linearGradient>
+            <linearGradient id={haloId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900" data-grad="1">
+              <stop offset="1" className="tps-stop tps-stop--hday" />
+              <stop offset="1" className="tps-stop tps-stop--hnight" />
+            </linearGradient>
+            {/* The ruler is drawn in its own units (centimetres from the ground): its two inks are placed in those units every frame. */}
+            <linearGradient id={`${inkId}-r`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900" data-grad="ruler">
+              <stop offset="1" className="tps-stop tps-stop--day" />
+              <stop offset="1" className="tps-stop tps-stop--night" />
+            </linearGradient>
+            <linearGradient id={`${haloId}-r`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900" data-grad="ruler">
+              <stop offset="1" className="tps-stop tps-stop--hday" />
+              <stop offset="1" className="tps-stop tps-stop--hnight" />
+            </linearGradient>
           </defs>
 
           <g className="tps-ov" opacity="0">
-            <g className="tps-ruler">
-              <line className="tps-thin tps-ruler__main" x1="0" y1="0" x2="0" y2="-10" stroke={ink} strokeOpacity="0.55" />
-              {RULER_TICKS.map((t) => (
-                <line key={t} className="tps-thin" data-tick={t} x1={t % 5 === 0 ? -10 : -5} y1={-t} x2="0" y2={-t} stroke={ink} strokeOpacity={t % 5 === 0 ? 0.7 : 0.38} />
-              ))}
-            </g>
+            {/* Every line twice: a wide one in the colour of the stage under a thin one in ink, so the drawing stays readable over the big type. */}
+            {[`url(#${haloId}-r)`, `url(#${inkId}-r)`].map((paint, k) => (
+              <g key={k} className={k ? "tps-ruler" : "tps-ruler tps-halo"} stroke={paint}>
+                <line className="tps-thin tps-ruler__main" x1="0" y1="0" x2="0" y2="-10" strokeOpacity={k ? 0.62 : 0.8} />
+                {RULER_TICKS.map((t) => (
+                  <line key={t} className="tps-thin" data-tick={t} x1={t % 5 === 0 ? -10 : -5} y1={-t} x2="0" y2={-t} strokeOpacity={k ? (t % 5 === 0 ? 0.75 : 0.42) : 0.8} />
+                ))}
+              </g>
+            ))}
             {RULER_LABELS.map((t) => (
-              <text key={t} data-rl={t} x="0" y="0" textAnchor="end" fill={ink} fillOpacity="0.55">
+              <text key={t} className="tps-lined" data-rl={t} x="0" y="0" textAnchor="end" fill={ink} fillOpacity="0.62" stroke={halo}>
                 {t}
               </text>
             ))}
-            <line className="tps-datum" stroke={ink} strokeOpacity="0.4" strokeDasharray="2 4" />
-            <line className="tps-tipline" stroke={accent} strokeOpacity="0.7" strokeDasharray="2 4" />
-            <circle className="tps-tipring" r="8" fill="none" stroke={accent} strokeOpacity="0.35" />
+            <line className="tps-datum tps-halo" stroke={halo} strokeOpacity="0.8" />
+            <line className="tps-datum" stroke={ink} strokeOpacity="0.42" strokeDasharray="2 4" />
+            <line className="tps-tipline tps-halo" stroke={halo} strokeOpacity="0.8" />
+            <line className="tps-tipline" stroke={accent} strokeOpacity="0.8" strokeDasharray="2 4" />
+            <circle className="tps-tipring" r="8" fill="none" stroke={accent} strokeOpacity="0.4" />
             <circle className="tps-tipdot" r="3" fill={accent} />
-            <text className="tps-tiptext" textAnchor="start" fill={ink} fillOpacity="0.9">
+            <text className="tps-tiptext tps-lined" textAnchor="start" fill={ink} fillOpacity="0.95" stroke={halo}>
               {" "}
             </text>
-            <text className="tps-unit" textAnchor="end" fill={ink} fillOpacity="0.5">
+            <text className="tps-unit tps-lined" textAnchor="end" fill={ink} fillOpacity="0.5" stroke={halo}>
               {storyUi.ruler.unit}
             </text>
           </g>
 
           {(["plant", "trace", "grow"] as const).map((name) => (
             <g key={name} className="tps-leader" data-l={name} opacity="0">
-              <path fill="none" stroke={accent} strokeOpacity="0.62" pathLength="1" strokeDasharray="1" strokeDashoffset="1" />
+              <path className="tps-halo" fill="none" stroke={halo} strokeOpacity="0.8" pathLength="1" strokeDasharray="1" strokeDashoffset="1" />
+              <path fill="none" stroke={accent} strokeOpacity="0.8" pathLength="1" strokeDasharray="1" strokeDashoffset="1" />
               <rect width="5" height="5" x="-2.5" y="-2.5" fill={accent} />
-              <circle data-p="ring" r="8.5" fill="none" stroke={accent} strokeOpacity="0.4" />
+              <circle data-p="ring" r="8.5" fill="none" stroke={accent} strokeOpacity="0.45" />
               <circle data-p="dot" r="3.5" fill={accent} />
             </g>
           ))}

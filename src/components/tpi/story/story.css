@@ -10,7 +10,7 @@
   --tps-foot: clamp(1.1rem, 2.6vw, 2.5rem);
   --tps-in: calc(var(--tpi-gutter) + 1.35rem);
   --tps-col: clamp(17rem, 23.5vw, 22.5rem);
-  --tps-claim: var(--tpi-fs-jumbo);
+  --tps-claim: clamp(3.25rem, 9.6vw, 11.5rem);
   --tps-claim-y: -7.5vh;
   --tps-card-bg: rgb(24 34 25 / 0.62);
   --tps-card-line: rgb(242 239 232 / 0.16);
@@ -30,7 +30,7 @@
   isolation: isolate;
   color: var(--tpi-text);
 }
-.tps-pin[data-stage="cream"] {
+.tps-pin[data-tone="light"] {
   --tps-card-bg: rgb(250 248 243 / 0.78);
   --tps-card-line: rgb(7 77 67 / 0.16);
   --tps-teal: var(--tpi-teal-3);
@@ -245,6 +245,26 @@
 .tps-pin[data-stage="cream"] .tps-stop--aday {
   stop-color: #4f8a5b;
 }
+/* Under each line a wider one in the colour of the stage: the drawing stays readable over the big type. */
+.tps-stop--hday {
+  stop-color: #074d43;
+}
+.tps-stop--hnight {
+  stop-color: #182219;
+}
+.tps-pin[data-stage="cream"] .tps-stop--hday {
+  stop-color: #f2efe8;
+}
+.tps-svg .tps-halo {
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.tps-svg .tps-lined {
+  paint-order: stroke fill;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+}
 /* The hand-over: the edge of the opening circle and the dot the plant has become. */
 .tps-ring {
   stroke: var(--tpi-mid);
@@ -421,7 +441,7 @@
 .tps-quote {
   margin: 0;
   padding: 0;
-  font-size: clamp(1.45rem, 2.72vw, 3.3rem);
+  font-size: clamp(1.4rem, 2.5vw, 3.05rem);
   font-weight: 500;
   line-height: 1.16;
   letter-spacing: -0.028em;
@@ -507,7 +527,7 @@
   position: absolute;
   left: var(--tps-in);
   bottom: calc(var(--tps-foot) + clamp(2.6rem, 7vh, 4.6rem));
-  width: var(--tps-col);
+  width: calc(var(--tps-col) - 2.2rem);
 }
 .tps-kicker {
   margin: 0;

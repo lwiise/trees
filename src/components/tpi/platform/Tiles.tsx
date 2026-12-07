@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type Re
 import gsap from "gsap";
 import { projects } from "@/lib/tpi-map";
 import { audiences, growth, pendingLife, platform, platformUi as ui, sampleTree, tiles } from "@/lib/tpi-platform";
-import { Icon, LeafOutline, Logo } from "../brand";
+import { LeafOutline, Logo } from "../brand";
 import { clampQty, money, num, store, usePlatform, type LedgerRow, type ProjectId } from "./store";
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -447,48 +447,62 @@ export function FundraiseTile({ emph }: { emph?: string | false }) {
 
   return (
     <Tile id="fundraise" name="fundraise" tone="light" no={ui.fundraise.no} label={f.label} emph={emph}>
-      <p className="tpp-kicker">{ui.fundraise.kicker}</p>
-      <h3 id="fundraise-title" className="tpp-h3">
-        {f.title}
-      </h3>
-      <p className="tpp-text">{f.text}</p>
-
-      <p className="tpp-forest__count" aria-live="polite">
-        <b className="tpi-num">{num(raised)}</b>
-        <span>
-          {ui.fundraise.of} {num(f.goal)} {ui.fundraise.treesFunded}
-        </span>
-        <span className="tpp-forest__sup">
-          {num(f.supporters + (s.forestAdded ? 1 : 0))} {ui.fundraise.supporters}
-        </span>
-      </p>
-      <svg className="tpp-forest__field" viewBox="0 0 400 250" role="img" aria-label={`${ui.fundraise.fieldLabel}: ${num(raised)} ${ui.fundraise.of} ${num(f.goal)} ${ui.fundraise.treesFunded}`}>
-        <path className="tpp-forest__open" d={paths.open} />
-        <path className="tpp-forest__funded" d={paths.funded} />
-        <path className="tpp-forest__you" d={paths.you} />
-      </svg>
-      <p className="tpp-forest__legend" aria-hidden="true">
-        <span data-k="funded">{ui.fundraise.legendFunded}</span>
-        <span data-k="you">{ui.fundraise.legendYou}</span>
-        <span data-k="open">{ui.fundraise.legendOpen}</span>
-      </p>
-
-      <ul className="tpp-forest__latest" aria-label={ui.fundraise.latestLabel}>
-        {rows.map((r) => (
-          <li key={r.name} data-you={r.name === ui.fundraise.you ? "1" : undefined}>
-            <span className="tpp-forest__who">{r.name}</span>
-            <span className="tpp-forest__note">{r.note}</span>
-            <span className="tpp-forest__n tpi-num">
-              {num(r.trees)} {r.trees === 1 ? ui.plant.tree : ui.plant.trees}
+      <div className="tpp-forest">
+        <div className="tpp-forest__a">
+          <p className="tpp-kicker">{ui.fundraise.kicker}</p>
+          <h3 id="fundraise-title" className="tpp-h3">
+            {f.title.replace("-", "\u2011")}
+          </h3>
+          <p className="tpp-text">{f.text}</p>
+          <p className="tpp-forest__count" aria-live="polite">
+            <b className="tpi-num">{num(raised)}</b>
+            <span>
+              {ui.fundraise.of} {num(f.goal)} {ui.fundraise.treesFunded}
             </span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="tpp-forest__foot">
-        <button type="button" className="tpi-btn tpi-btn--deep" aria-disabled={full} onClick={() => store.addToForest()}>
-          {full ? ui.fundraise.full : f.button}
-        </button>
+          </p>
+        </div>
+        <div className="tpp-forest__b">
+          <p className="tpp-sub">
+            <span>{ui.fundraise.fieldLabel}</span>
+            <span>
+              {COLS} × {ROWS}
+            </span>
+          </p>
+          <svg className="tpp-forest__field" viewBox="0 0 400 250" role="img" aria-label={`${ui.fundraise.fieldLabel}: ${num(raised)} ${ui.fundraise.of} ${num(f.goal)} ${ui.fundraise.treesFunded}`}>
+            <path className="tpp-forest__open" d={paths.open} />
+            <path className="tpp-forest__funded" d={paths.funded} />
+            <path className="tpp-forest__you" d={paths.you} />
+          </svg>
+          <p className="tpp-forest__legend" aria-hidden="true">
+            <span data-k="funded">{ui.fundraise.legendFunded}</span>
+            <span data-k="you">{ui.fundraise.legendYou}</span>
+            <span data-k="open">{ui.fundraise.legendOpen}</span>
+          </p>
+        </div>
+        <div className="tpp-forest__c">
+          <p className="tpp-sub">
+            <span>{ui.fundraise.latestLabel}</span>
+            <span>
+              {num(f.supporters + (s.forestAdded ? 1 : 0))} {ui.fundraise.supporters}
+            </span>
+          </p>
+          <ul className="tpp-forest__latest" aria-label={ui.fundraise.latestLabel}>
+            {rows.map((r) => (
+              <li key={r.name} data-you={r.name === ui.fundraise.you ? "1" : undefined}>
+                <span className="tpp-forest__who">{r.name}</span>
+                <span className="tpp-forest__note">{r.note}</span>
+                <span className="tpp-forest__n tpi-num">
+                  {num(r.trees)} {r.trees === 1 ? ui.plant.tree : ui.plant.trees}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="tpp-forest__foot">
+          <button type="button" className="tpi-btn tpi-btn--deep" aria-disabled={full} onClick={() => store.addToForest()}>
+            {full ? ui.fundraise.full : f.button}
+          </button>
+        </div>
       </div>
     </Tile>
   );
@@ -583,7 +597,10 @@ function Chart({ funded }: { funded: number }) {
       <figcaption className="tpp-sub">
         <span>{ui.track.chartLabel}</span>
         <span>
-          {growth.year} · {ui.track.chartUnit}
+          <b>
+            {last} {ui.track.chartUnit}
+          </b>{" "}
+          · {growth.year}
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${ui.track.chartLabel}, ${growth.year}: ${last} ${ui.track.chartUnit}. ${num(funded)} ${ui.track.chartFunded}.`}>
@@ -610,21 +627,23 @@ function Chart({ funded }: { funded: number }) {
         </text>
         <path className="tpp-chart__line" d={d} />
         <rect className="tpp-chart__end" x={x(11) - 3.5} y={y(last) - 3.5} width="7" height="7" />
-        <text className="tpp-chart__val" x={x(11) - 8} y={y(last) + 14} textAnchor="end">
-          {last} {platformInGround}
-        </text>
       </svg>
     </figure>
   );
 }
 
-const platformInGround = tiles.track.stats[1].label.toLowerCase();
-
 function Row({ row, open, onToggle }: { row: LedgerRow; open: boolean; onToggle: () => void }) {
   const uid = useId();
   return (
     <li className="tpp-row" data-fresh={row.fresh ? "1" : undefined} data-open={open ? "1" : undefined}>
-      <button type="button" className="tpp-row__btn" aria-expanded={open} aria-controls={`${uid}-more`} onClick={onToggle}>
+      <button
+        type="button"
+        className="tpp-row__btn"
+        aria-expanded={open}
+        aria-controls={`${uid}-more`}
+        aria-label={`${row.id}, ${row.event}, ${row.when}, ${ui.track.recorded}`}
+        onClick={onToggle}
+      >
         <span className="tpp-row__mark">
           <Check />
           <span className="tpi-sr">{ui.track.recorded}</span>

@@ -164,6 +164,7 @@ export const platformUi = {
   /** The phrase of the heading that is set in bold mid green. */
   headingEmphasis: "caring for our planet",
   sampleNote: "Sample data for this preview",
+  previewsNote: "Five previews. Try them.",
   audienceLabel: "Who is planting?",
   plant: {
     no: "P/01",

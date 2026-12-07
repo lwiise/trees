@@ -35,16 +35,15 @@ export const AT = {
   /** Trace: where each of the four steps lights up. */
   steps: [400, 417, 434, 451],
   /** Hand-over: texts leave, the camera pulls back, the circle opens. */
-  leave: [620, 636],
-  pull: [634, 672],
+  leave: [624, 638],
+  pull: [636, 672],
   circle: [660, 720],
   /** Where the film holds and the small scroll cue returns. */
   holds: [
     [162, 197],
     [266, 305],
-    [404, 468],
-    [540, 574],
-    [607, 618],
+    [404, 466],
+    [610, 622],
   ],
 } as const;
 
@@ -176,8 +175,8 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
     [400, look("traceRecord"), "sine.inOut"],
     [480, look("traceRecord")],
     [AT.wipeDown[1], look("grow"), "power2.inOut"],
-    [578, look("grow")],
-    [597, look("growMacro"), "power2.inOut"],
+    [582, look("grow")],
+    [600, look("growMacro"), "power2.inOut"],
   ]);
   stage("wind", [0, 1]);
   stage("tgtX", [0, 0]);
@@ -202,8 +201,8 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
     [468, 0],
     [486, 0],
     [520, num("grow", "dust")],
-    [578, num("grow", "dust")],
-    [597, num("growMacro", "dust")],
+    [582, num("grow", "dust")],
+    [600, num("growMacro", "dust")],
   );
   stage("roots", [0, 0], [377, 0], [397, 1], [532, 1], [533, 0]);
   stage("layers", [0, 0], [381, 0], [401, 1], [532, 1], [533, 0]);
@@ -211,8 +210,8 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
   stage("focus", [0, 0], [s1 - 2, 0], [s1 + 2, 1], [s2 - 2, 1], [s2 + 2, 2], [s3 - 2, 2], [s3 + 2, 3], [s4 - 2, 3], [s4 + 2, 4], [470, 4], [479, 0]);
 
   val("wipe", [0, 0], [AT.wipeUp[0], 0], [AT.wipeUp[1], 1], [AT.wipeDown[0], 1], [AT.wipeDown[1], 0]);
-  val("overlay", [0, 0], [64, 0], [80, 1], [640, 1], [656, 0]);
-  val("spin", [0, 0], [205, 0], [240, 1], [622, 1], [650, 0]);
+  val("overlay", [0, 0], [64, 0], [80, 1], [626, 1], [640, 0]);
+  val("spin", [0, 0], [205, 0], [240, 1], [624, 1], [650, 0]);
 
   /* -------------------------------- Hero --------------------------------- */
 
@@ -306,9 +305,10 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
 
   // Then watch it grow.
   alpha('.tps-claim[data-claim="grow"]', [0, 0], [AT.cream - 0.1, 0], [AT.cream, 1], [AT.leave[0], 1], [AT.leave[1], 0]);
-  alpha('.tps-copy[data-ch="grow"]', [0, 0], [527, 0], [538, 1], [AT.leave[0], 1], [AT.leave[1] - 2, 0]);
-  alpha('.tps-card[data-ch="grow"]', [0, 0], [593, 0], [604, 1], [AT.leave[0], 1], [AT.leave[1] - 2, 0]);
-  val("growLead", [0, 0], [597, 0], [608, 1], [AT.leave[0] - 2, 1], [AT.leave[0] + 8, 0]);
+  // The words stay while the plant grows; the push-in on the tip then brings the figures.
+  alpha('.tps-copy[data-ch="grow"]', [0, 0], [522, 0], [533, 1], [578, 1], [589, 0]);
+  alpha('.tps-card[data-ch="grow"]', [0, 0], [596, 0], [606, 1], [AT.leave[0], 1], [AT.leave[1] - 2, 0]);
+  val("growLead", [0, 0], [600, 0], [610, 1], [AT.leave[0] - 2, 1], [AT.leave[0] + 8, 0]);
 
   /* ------------------------------ Hand-over ------------------------------ */
 

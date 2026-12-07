@@ -1,5 +1,6 @@
 import SmoothScroll from "@/components/SmoothScroll";
 import WhereSection from "@/components/tpi/map/WhereSection";
+import PlatformSection from "@/components/tpi/platform/PlatformSection";
 import Chip from "@/components/tpi/shell/Chip";
 import Nav from "@/components/tpi/shell/Nav";
 import Story from "@/components/tpi/story/Story";
@@ -22,6 +23,14 @@ export default function ThenPlantItPage() {
       <div className="tpi-over">
         <WhereSection lead={1} />
       </div>
+      <PlatformSection
+        closingArt={
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/tpi/stills/grow-tall.webp" />
+            <img src="/tpi/stills/grow-wide.webp" alt="" loading="lazy" decoding="async" />
+          </picture>
+        }
+      />
     </main>
   );
 }
