@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description,
   openGraph: {
     type: "website",
-    url: "/then-plant-it",
+    url: "/",
     siteName: "Then Plant It",
     title,
     description,
