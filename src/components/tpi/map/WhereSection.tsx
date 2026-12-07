@@ -406,8 +406,17 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
 
     const begin = () => setPhase((p) => (p === "pre" ? (reduced ? "on" : "in") : p));
 
+    // During the lead the story is still opening its circle on this stage: nothing here
+    // filters what lies behind it meanwhile (see "held" in the styles).
+    const stage = stageRef.current;
+    const hold = (on: boolean) => {
+      if (stage) stage.dataset.held = on ? "1" : "0";
+    };
+    hold(lead > 0);
+
     const sync = (self: ScrollTrigger) => {
       const p = (self.scroll() - self.start - EARLY) / window.innerHeight - lead;
+      hold(p < 0);
       const n: Level = p < EDGE[0] ? 0 : p < EDGE[1] ? 1 : p < EDGE[2] ? 2 : 3;
       const lock = travel.current;
       if (lock) {
@@ -430,6 +439,7 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
       onUpdate: sync,
       onRefresh: (self) => {
         pinned.current = self.isActive;
+        hold((self.scroll() - self.start - EARLY) / window.innerHeight - lead < 0);
         if (self.isActive) {
           begin();
           sync(self);

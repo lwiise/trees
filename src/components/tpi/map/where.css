@@ -76,6 +76,16 @@
   backdrop-filter: blur(18px) saturate(1.2);
 }
 
+/* While the story is still opening its circle on this stage, nothing here filters what
+   lies behind it: a clipped layer with backdrop filters inside leaves blocks around the
+   circle in some renderers. The glass comes back the moment the stage is fully open. */
+.tpm-stage[data-held="1"] *,
+.tpm-stage[data-held="1"] *::before,
+.tpm-stage[data-held="1"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* ---------- The map ---------- */
 
 /* No z-index here: the markers inside must be able to rise above the dimmed surround. */
