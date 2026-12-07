@@ -188,12 +188,16 @@ function globeAt(x: number, y: number, cam: Camera, f: Frame): [number, number] 
 }
 
 /** The ground under a point `dx`, `dy` pixels from the window's centre, for a tilted camera close to the ground. */
-function groundAt(cam: Camera, dx: number, dy: number): [number, number] {
+function groundAt(cam: Camera, f: Frame, dx: number, dy: number): [number, number] {
   const metres = (40075016.686 * Math.cos(cam.center[1] * DEG)) / (512 * Math.pow(2, cam.zoom));
+  const focal = focalLength(f.h);
+  const cos = Math.cos(cam.pitch * DEG);
+  const sin = Math.sin(cam.pitch * DEG);
+  // Ground further up the screen is further from the camera, so it is drawn smaller.
+  const up = (-dy * focal) / (cos * focal + dy * sin);
+  const right = (dx * (focal + up * sin)) / focal;
   const b = cam.bearing * DEG;
-  const right = dx * metres;
-  const up = (-dy / Math.cos(cam.pitch * DEG)) * metres;
-  return fromMetres(cam.center, right * Math.cos(b) + up * Math.sin(b), -right * Math.sin(b) + up * Math.cos(b));
+  return fromMetres(cam.center, (right * Math.cos(b) + up * Math.sin(b)) * metres, (-right * Math.sin(b) + up * Math.cos(b)) * metres);
 }
 
 /**
@@ -397,17 +401,21 @@ export class Engine {
       node.style.setProperty("--tpm-reach", `${reach.toFixed(1)}px`);
       const width = f.phone ? 92 : 118;
       block(globeAt(at.x + (west ? 1 : -1) * (reach + width / 2), at.y, earth, f), 1, f.phone ? 7 : 9, 2, 26);
+      block(p.center, 1, 2, 1, 26);
     });
+    // The window's own label on its top edge, and the gauge of levels on its left edge.
+    block(globeAt(f.cx - half + 62, f.cy - half - 13, earth, f), 1, 9, 1, 20);
+    if (!f.phone) block(globeAt(f.cx - half - 62, f.cy + half - 58, earth, f), 1, 6, 4, 24);
 
     // The big figure: under the window at the Earth, and at each site.
     const chars = Math.max(6, Math.round(f.figure.w / 17));
-    const lines = f.figure.h > 50 ? 2 : 1;
+    const lines = f.figure.h > 50 ? 3 : 2;
     const fx = f.figure.x + f.figure.w / 2;
     const fy = f.figure.y + f.figure.h / 2;
-    block(globeAt(fx, fy, earth, f), 1, chars, lines, 30);
+    block(globeAt(fx, fy, earth, f), 1, chars, lines, 28);
     for (const p of projects) {
       const cam = cameraFor({ mode: "site", project: p.id, tree: null }, f);
-      block(groundAt(cam, fx - f.cx, fy - f.cy), 0, chars, lines, 30);
+      block(groundAt(cam, f, fx - f.cx, fy - f.cy), 0, chars, lines, 28);
     }
     void this.map.getSource<GeoJSONSource>(SRC.clear)?.setData({ type: "FeatureCollection", features: blocks });
   }
@@ -824,7 +832,6 @@ export async function createEngine(opts: EngineOptions): Promise<Engine | null> 
         trees: treesGeoJson(),
         outline: outlineGeoJson(),
         link: linkGeoJson(),
-        coarseRelief: true,
       }),
       center: camera.center,
       zoom: camera.zoom,

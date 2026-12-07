@@ -63,17 +63,19 @@ export default function ProjectPanel({
 
             <div className="tpm-proj__body" id={`tpm-proj-${p.id}`}>
               <div className="tpm-proj__inner" inert={!isOpen}>
-                <figure className="tpm-proj__photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.photo.src} alt={p.photo.alt} loading="lazy" decoding="async" />
-                  <figcaption className="tpm-k">
+                <div className="tpm-proj__lead">
+                  <figure className="tpm-proj__photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.photo.src} alt={p.photo.alt} loading="lazy" decoding="async" />
+                  </figure>
+                  <p className="tpm-proj__blurb">{p.blurb}</p>
+                  <p className="tpm-proj__credit tpm-k">
                     <span>{P.sampleImage}</span>
                     <span>
                       {P.photoCredit}: {p.photo.credit}
                     </span>
-                  </figcaption>
-                </figure>
-                <p className="tpm-proj__blurb">{p.blurb}</p>
+                  </p>
+                </div>
 
                 <div className="tpm-counts">
                   <div>

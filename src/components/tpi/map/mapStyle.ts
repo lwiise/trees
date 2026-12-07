@@ -145,8 +145,6 @@ export type WhereStyleOptions = {
   outline: GeoJSON.FeatureCollection;
   /** The great-circle line that joins the two projects, as dots (see `linkGeoJson`). */
   link: GeoJSON.FeatureCollection;
-  /** Relief tiles one level coarser: a quarter of the downloads. For small screens. */
-  coarseRelief?: boolean;
 };
 
 /** What the ground layers look like before and after the first vector tile has arrived. */
@@ -159,7 +157,7 @@ export function handoverPaint(tilesLive: boolean): { ground: ExpressionSpecifica
 
 export function buildWhereStyle(opts: WhereStyleOptions): StyleSpecification {
   const P = MAP_PALETTE;
-  const { tiles, relief = true, plots, trees, outline, link, coarseRelief = false } = opts;
+  const { tiles, relief = true, plots, trees, outline, link } = opts;
 
   // Nothing is drawn by these layers. Invisible blocks, placed by the section where its own
   // words lie over the map (the pin labels, the big figure), take part in label placement,
@@ -826,7 +824,9 @@ export function buildWhereStyle(opts: WhereStyleOptions): StyleSpecification {
       type: "raster-dem",
       tiles: [DEM_TILES],
       encoding: "terrarium",
-      tileSize: coarseRelief ? 512 : 256,
+      // The tiles are 256 px. Declared as 512, the map asks for one level less detail: a quarter
+      // of the downloads for relief that looks the same at these sizes.
+      tileSize: 512,
       maxzoom: 13,
       attribution: DEM_ATTRIBUTION,
     };

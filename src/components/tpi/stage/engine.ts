@@ -201,7 +201,7 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
   } catch (err) {
     canvas.removeEventListener("webglcontextlost", onLost, false);
     renderer.dispose();
-    renderer.forceContextLoss();
+    if (!lost && !renderer.getContext().isContextLost()) renderer.forceContextLoss();
     throw err;
   }
   const [leafColor, leafNormal, soilDiff, soilNor, soilDisp, sky] = files;
@@ -973,7 +973,8 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
       fill.dispose();
       renderer.dispose();
       // Give the context back now: browsers allow only a handful at a time.
-      renderer.forceContextLoss();
+      // (A context the browser already took cannot be given back.)
+      if (!lost && !renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
   };
   return stage;

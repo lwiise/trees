@@ -27,7 +27,7 @@ export interface StageOptions {
 }
 
 export interface StageState {
-  /** 0 seed .. 1 the sapling at about 30 cm. */
+  /** 0 seed .. 1 the sapling at 25 cm to its growing tip (28 cm to the top of its highest leaf). Nothing shows above ground below about 0.12. */
   growth: number;
   /** 0 still .. 1 a light breeze. */
   wind: number;
