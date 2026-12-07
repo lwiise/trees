@@ -1041,6 +1041,12 @@
   width: 0.8rem;
   height: 0.8rem;
 }
+.tps-skip__short {
+  display: none;
+}
+.tps-attr cite {
+  font-style: normal;
+}
 .tps-skip[data-on="1"] {
   opacity: 1;
   pointer-events: auto;
@@ -1242,16 +1248,16 @@
   animation: none;
 }
 .tps-story[data-layout="tall"] .tps-name {
-  top: var(--tps-read);
+  top: calc(var(--tps-read) - 2rem);
   width: var(--tps-col);
   translate: 0 0;
 }
 .tps-story[data-layout="tall"] .tps-name__label {
-  margin: 0 0 0.9rem -2.5px;
+  margin: 0 0 0.7rem -2.5px;
 }
 .tps-story[data-layout="tall"] .tps-quote {
-  font-size: clamp(1.32rem, 6.1vw, 2rem);
-  line-height: 1.18;
+  font-size: clamp(1.3rem, 5.9vw, 2rem);
+  line-height: 1.17;
 }
 .tps-story[data-layout="tall"] .tps-attr {
   margin-top: 0.95rem;
@@ -1278,9 +1284,35 @@
 .tps-story[data-layout="tall"] .tps-count i {
   display: none;
 }
-.tps-story[data-layout="tall"] .tps-copy {
+/* Under the plant: one column. The instrument comes first, joined to the plant by a short line; the words follow. */
+.tps-story[data-layout="tall"] .tps-ch {
+  position: absolute;
+  left: var(--tpi-gutter);
+  right: var(--tpi-gutter);
   top: var(--tps-read);
-  bottom: auto;
+  bottom: calc(var(--tps-foot) + var(--tps-chip));
+  display: grid;
+  align-content: start;
+}
+.tps-story[data-layout="tall"] .tps-ch[data-ch="plant"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.tps-story[data-layout="tall"] .tps-copy,
+.tps-story[data-layout="tall"] .tps-card {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  align-self: start;
+  width: auto;
+  translate: none;
+}
+.tps-story[data-layout="tall"] .tps-ch[data-ch="plant"] .tps-card {
+  order: 1;
+}
+.tps-story[data-layout="tall"] .tps-ch[data-ch="plant"] .tps-copy {
+  order: 2;
 }
 .tps-story[data-layout="tall"] .tps-kicker {
   font-size: 1.28rem;
@@ -1291,10 +1323,6 @@
   line-height: 1.42;
 }
 .tps-story[data-layout="tall"] .tps-card {
-  right: var(--tpi-gutter);
-  top: auto;
-  bottom: calc(var(--tps-foot) + var(--tps-chip));
-  translate: 0 0;
   padding: 0.7rem 0.75rem;
   border-radius: var(--tpi-radius-md);
 }
@@ -1329,7 +1357,14 @@
 }
 .tps-story[data-layout="tall"] .tps-hint {
   top: auto;
-  bottom: calc(100svh - var(--tps-read) + 0.9rem);
+  bottom: calc(100% + 0.8rem);
+}
+.tps-story[data-layout="tall"] .tps-attr__dot {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-attr cite {
+  flex-basis: 100%;
+  padding-left: 2.3rem;
 }
 /* The trace list becomes a strip: the active step, four dots, the record in two rows. */
 .tps-story[data-layout="tall"] .tps-steps {
@@ -1425,23 +1460,32 @@
   opacity: 1;
 }
 .tps-story[data-layout="tall"] .tps-readout {
-  right: auto;
-  left: var(--tpi-gutter);
-  top: calc(var(--tps-top) + 1.5rem);
+  right: var(--tpi-gutter);
+  top: calc(var(--tps-top) + 0.08rem);
   bottom: auto;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
 }
-.tps-story[data-layout="tall"] .tps-readout [data-r="id"] {
+.tps-story[data-layout="tall"] .tps-readout [data-r="id"],
+.tps-story[data-layout="tall"] .tps-readout [data-r="more"] {
   display: none;
 }
 .tps-story[data-layout="tall"] .tps-skip {
-  bottom: calc(var(--tps-foot) + 0.75rem);
+  bottom: calc(var(--tps-foot) + 0.85rem);
   font-size: 0.62rem;
+}
+.tps-story[data-layout="tall"] .tps-skip__long {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-skip__short {
+  display: inline;
 }
 .tps-story[data-layout="tall"] .tps-scroll {
   display: none;
 }
 .tps-story[data-layout="tall"] .tps-frame .tpi-mark {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-unit {
   display: none;
 }
 

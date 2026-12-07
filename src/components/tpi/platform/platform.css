@@ -1192,9 +1192,9 @@
   }
   .tpp-row__btn {
     display: grid;
-    grid-template-columns: 1.1rem minmax(0, 1.45fr) minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(3.6rem, auto) 0.9rem;
+    grid-template-columns: 1.1rem max-content minmax(0, 1fr) max-content minmax(5.2rem, auto) 0.9rem;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
     width: 100%;
     min-height: 3rem;
     padding: 0.5rem 0.4rem 0.5rem 0.6rem;
@@ -1224,7 +1224,7 @@
   .tpp-row__event {
     font-family: var(--tpi-font);
     font-size: 0.88rem;
-    white-space: nowrap;
+    line-height: 1.2;
   }
   .tpp-row__id {
     white-space: nowrap;

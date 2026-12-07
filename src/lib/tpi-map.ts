@@ -13,13 +13,13 @@
 
 export const where = {
   eyebrow: "Where it grows",
-  heading: "Two projects. Every tree on the map.",
+  heading: "Two projects. Down to a single tree.",
   text: "Start from the whole Earth and go all the way down to a single tree and its record.",
   sampleNote: "Sample data for this preview",
   /** The section tag of the page's frame language. */
   tag: "03 · Where it grows",
   /** The phrase of the heading that is set in bold light green. */
-  headingEmphasis: "Every tree",
+  headingEmphasis: "a single tree",
   /** The two ways in at the Earth level. */
   tour: "Take the tour",
   find: "Find a tree",
@@ -68,9 +68,11 @@ export type TpiProject = {
   trees: number;
   inGround: number;
   hectares: number;
-  /** Per cent alive at the last field check. Always shown with `survivalAt`. */
+  /** Per cent alive at the last field check. Always shown with `survivalAt` and its date, `survivalOn`. */
   survival: number;
   survivalAt: string;
+  /** The date of that field check, as shown: the same day as `fieldCheck.date`. */
+  survivalOn: string;
   /** When the figures were last updated. */
   updated: string;
   partner: string;
@@ -133,6 +135,7 @@ export const projects: TpiProject[] = [
     hectares: 31,
     survival: 84,
     survivalAt: "6-month field check",
+    survivalOn: "17 Sep 2026",
     updated: "2 Dec 2026",
     partner: "Local nursery partner",
     since: "2026",
@@ -167,7 +170,7 @@ export const projects: TpiProject[] = [
         hash: "0x3be0…77d4",
         block: "18,204,117",
         dedication: "For the class of 2026",
-        by: "Al-Noor School",
+        by: "A primary school",
       },
       {
         id: "TPI-MA-000342",
@@ -227,7 +230,7 @@ export const projects: TpiProject[] = [
       { date: "2026-11-26", upTo: 560 },
     ],
     fieldCheck: { date: "2026-09-17", label: "6-month field check" },
-    nextCheck: { date: "2027-03-18", label: "12-month check" },
+    nextCheck: { date: "2027-03-18", label: "12-month field check" },
     ledger: { date: "2026-03-12", block: 18204117, perDay: 147785 / 21 },
     places: [
       { kind: "nursery", at: [-8.07985, 31.17766], title: "Partner nursery", note: "Seedlings raised here" },
@@ -251,6 +254,7 @@ export const projects: TpiProject[] = [
     hectares: 58,
     survival: 79,
     survivalAt: "6-month field check",
+    survivalOn: "12 Aug 2026",
     updated: "2 Dec 2026",
     partner: "Local farmers' cooperative",
     since: "2026",
@@ -262,7 +266,7 @@ export const projects: TpiProject[] = [
     person: {
       name: "Ibrahim T.",
       role: "Engineer, Doha",
-      quote: "My father taught me that the best wealth is the kind that still feeds people when you are gone. This is his.",
+      quote: "My father planted fruit trees he knew he would never eat from. This one is for him.",
       photo: "/images/map/person-5.jpg",
       alt: "A man in a white thobe walking across sandy ground",
     },
@@ -285,7 +289,7 @@ export const projects: TpiProject[] = [
         hash: "0x5f7a…b316",
         block: "17,880,264",
         dedication: "Ramadan giving, 2026",
-        by: "Masjid As-Salam",
+        by: "A local mosque",
       },
       {
         id: "TPI-ID-005020",
@@ -295,7 +299,7 @@ export const projects: TpiProject[] = [
         hash: "0xc08e…2f51",
         block: "18,012,733",
         dedication: "One tree for every new hire",
-        by: "Halcyon Studio",
+        by: "A design studio",
       },
     ],
 
@@ -339,7 +343,7 @@ export const projects: TpiProject[] = [
       { date: "2026-11-18", upTo: 5056 },
     ],
     fieldCheck: { date: "2026-08-12", label: "6-month field check" },
-    nextCheck: { date: "2027-01-20", label: "12-month check" },
+    nextCheck: { date: "2027-01-20", label: "12-month field check" },
     ledger: { date: "2026-01-21", block: 17880264, perDay: 132469 / 19 },
     places: [
       { kind: "nursery", at: [106.62909, -6.45106], title: "Cooperative nursery", note: "Seedlings raised here" },
@@ -433,7 +437,7 @@ export const whereUi = {
     lifeLine: "Life line",
     steps: {
       funded: "Funded",
-      nursery: "Nursery",
+      nursery: "Sapling assigned",
       planted: "Planted",
       geotagged: "Geotagged and photographed",
       verified: "Verified",
@@ -453,6 +457,7 @@ export const whereUi = {
     nextShort: "Next",
     close: "Back to the site",
     behind: "The person behind it",
+    sampleStory: "Sample story",
     partRecord: "Record",
     partPerson: "Person",
     of: "of",

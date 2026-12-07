@@ -435,6 +435,9 @@ export function treeRecord(id: string | null | undefined): TreeRecord | null {
 
   if (tree.day !== null) {
     const d = tree.day;
+    // The site's 6-month field check counts for every tree that was in the ground by then.
+    const check = dayNumber(project.fieldCheck.date);
+    const checked = d < check && check <= AXIS.today;
     steps.push(
       { key: "funded", label: R.steps.funded, when: formatDay(d - 16), done: true },
       { key: "nursery", label: R.steps.nursery, when: formatDay(d - 12), done: true },
@@ -442,6 +445,7 @@ export function treeRecord(id: string | null | undefined): TreeRecord | null {
       { key: "geotagged", label: R.steps.geotagged, when: formatDay(d), done: true },
       { key: "verified", label: R.steps.verified, when: formatDay(d + 1), done: true },
       { key: "recorded", label: R.steps.recorded, when: formatDay(d + 1), done: true },
+      { key: "check6", label: project.fieldCheck.label, when: checked ? formatDay(check) : `${R.due} ${formatDay(d + 182, "month")}`, done: checked },
       { key: "check", label: project.nextCheck.label, when: `${R.due} ${formatDay(d + 365, "month")}`, done: false },
     );
   } else {

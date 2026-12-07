@@ -696,7 +696,7 @@ export function TrackTile({ emph }: { emph?: string | false }) {
   const funded = Number(stats[0].value) + added;
   const values = [funded, Number(stats[1].value), Number(stats[2].value)];
   const life = s.latest.pending
-    ? pendingLife.map((label, i) => ({ label, date: i === 0 ? s.latest.date : ui.track.toCome, done: i === 0 }))
+    ? pendingLife.map((label, i) => ({ label, date: i === 0 ? s.latest.day : ui.track.toCome, done: i === 0 }))
     : sampleTree.life;
   const doneSteps = life.filter((l) => l.done).length;
 
@@ -731,7 +731,10 @@ export function TrackTile({ emph }: { emph?: string | false }) {
             ))}
           </dl>
           <p className="tpp-fine">
-            {stats[2].label}: {tiles.track.statsNote.toLowerCase()}
+            {stats[2].label}: {tiles.track.statsNote}
+          </p>
+          <p className="tpp-fine">
+            {tiles.track.impact.label}: <b>{tiles.track.impact.value}</b>
           </p>
           <Chart funded={funded} />
         </div>

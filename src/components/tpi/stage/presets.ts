@@ -44,14 +44,14 @@ const WIDE: Look = {
 
 /** Aspect below 0.8 (tuned at 390 x 844): the plant in the upper 55%, the reading below. */
 const TALL: Look = {
-  hero: { ...base, growth: 0.36, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.7, camAz: 0.25, camEl: 0.0, camDist: 0.8, tgtY: 0.05, fov: 24, shiftX: 0, shiftY: 0.24 },
+  hero: { ...base, growth: 0.36, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.7, camAz: 0.25, camEl: 0.0, camDist: 0.86, tgtY: 0.05, fov: 24, shiftX: 0, shiftY: 0.195 },
   name: { ...base, growth: 0.36, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.6, camAz: 0.12, camEl: 0.09, camDist: 1.3, tgtY: 0.03, fov: 27, shiftX: 0, shiftY: 0.2 },
   plant: { ...base, growth: 0.5, day: 0.15, scan: 0, roots: 0, layers: 0, dust: 0.6, camAz: -0.08, camEl: 0.05, camDist: 1.45, tgtY: 0.05, fov: 27, shiftX: 0, shiftY: 0.2 },
-  trace: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 0, dust: 0.25, camAz: -0.16, camEl: 0.12, camDist: 1.6, tgtY: -0.02, fov: 27, shiftX: 0, shiftY: 0.2 },
-  traceRecord: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 1, dust: 0.25, camAz: -0.16, camEl: 0.16, camDist: 2.2, tgtY: -0.075, fov: 27, shiftX: 0, shiftY: 0.2 },
-  grow: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.35, camAz: 0.1, camEl: 0.1, camDist: 1.5, tgtY: 0.13, fov: 27, shiftX: 0, shiftY: 0.19 },
+  trace: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 0, dust: 0.25, camAz: -0.16, camEl: 0.12, camDist: 1.9, tgtY: -0.02, fov: 27, shiftX: 0, shiftY: 0.13 },
+  traceRecord: { ...base, growth: 0.5, day: 0, scan: 1, roots: 1, layers: 1, dust: 0.25, camAz: -0.16, camEl: 0.16, camDist: 2.5, tgtY: -0.075, fov: 27, shiftX: 0, shiftY: 0.14 },
+  grow: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.35, camAz: 0.1, camEl: 0.1, camDist: 1.75, tgtY: 0.13, fov: 27, shiftX: 0, shiftY: 0.2 },
   // On a phone the reading needs the lower 45%: a gentler push-in that keeps the whole plant above it.
-  growMacro: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.45, camAz: 0.3, camEl: 0.08, camDist: 1.3, tgtY: 0.13, fov: 27, shiftX: 0, shiftY: 0.2 },
+  growMacro: { ...base, growth: 1, day: 1, scan: 0, roots: 0, layers: 0, dust: 0.45, camAz: 0.3, camEl: 0.08, camDist: 1.5, tgtY: 0.15, fov: 27, shiftX: 0, shiftY: 0.2 },
 };
 
 const KEYS = Object.keys(base) as (keyof StageState)[];

@@ -162,7 +162,10 @@ function PersonCard({ person, open }: { person: TpiProject["person"] | null; ope
   if (!who) return null;
   return (
     <aside className="tpm-who tpm-card" data-open={shown ? "1" : "0"} inert={!shown}>
-      <p className="tpm-k">{whereUi.record.behind}</p>
+      <p className="tpm-k tpm-who__k">
+        <span>{whereUi.record.behind}</span>
+        <span>{whereUi.record.sampleStory}</span>
+      </p>
       <div className="tpm-who__row">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={who.photo} alt={who.alt} loading="lazy" decoding="async" />

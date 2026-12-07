@@ -187,8 +187,9 @@ export default function Story({ reveal }: { reveal?: string }) {
   return (
     <div ref={rootRef} id="top" className="tps-story" data-layout="wide" data-mode="live">
       <div className="tps-pin" data-tone="dark" data-stage="green" data-intro="1">
-        <a className="tps-skip" href={storyUi.skipHref} onClick={(e) => go(e, storyUi.skipHref)}>
-          {storyUi.skip}
+        <a className="tps-skip" href={storyUi.skipHref} aria-label={storyUi.skip} onClick={(e) => go(e, storyUi.skipHref)}>
+          <span className="tps-skip__long">{storyUi.skip}</span>
+          <span className="tps-skip__short">{storyUi.skipShort}</span>
           <Down />
         </a>
 
@@ -384,8 +385,10 @@ export default function Story({ reveal }: { reveal?: string }) {
             <p className="tps-attr tps-k tps-blk">
               <i aria-hidden="true" />
               <span>{namesake.speaker}</span>
-              <span aria-hidden="true">·</span>
-              <cite style={{ fontStyle: "normal" }}>{namesake.reference}</cite>
+              <span className="tps-attr__dot" aria-hidden="true">
+                ·
+              </span>
+              <cite>{namesake.reference}</cite>
             </p>
           </div>
         </section>
@@ -599,7 +602,11 @@ export default function Story({ reveal }: { reveal?: string }) {
               <span data-r="id">
                 <b>{record.id}</b> ·{" "}
               </span>
-              {storyUi.readout.day} <b data-r="day">071</b> · <b data-r="h">8.5</b> {storyUi.readout.unit} · <b data-r="n">4</b> <span data-r="unit">{storyUi.readout.leaves}</span>
+              {storyUi.readout.day} <b data-r="day">071</b> · <b data-r="h">8.5</b> {storyUi.readout.unit}
+              <span data-r="more">
+                {" "}
+                · <b data-r="n">4</b> <span data-r="unit">{storyUi.readout.leaves}</span>
+              </span>
             </span>
           </p>
         </div>

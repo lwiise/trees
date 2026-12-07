@@ -50,7 +50,7 @@ export const chapters: Chapter[] = [
     n: "02",
     claim: "Then trace it.",
     kicker: "Every tree has a record.",
-    text: "Where it stands, when it was planted, a photo from the field, and an entry on the blockchain that nobody can quietly rewrite.",
+    text: "Where it stands, when it was planted, a photo from the field, and a tamper-evident entry, recorded on chain.",
   },
   {
     id: "grow",
@@ -66,7 +66,7 @@ export const traceSteps = [
   { id: "geo", label: "Geotagged", detail: "A GPS position for the exact spot", anchor: "site", focus: 1 },
   { id: "photo", label: "Photographed", detail: "A picture taken on planting day", anchor: "leaf", focus: 2 },
   { id: "verify", label: "Verified", detail: "Checked by the local partner", anchor: "plot", focus: 3 },
-  { id: "chain", label: "Recorded on chain", detail: "Written to the ledger for good", anchor: "ledger", focus: 4 },
+  { id: "chain", label: "Recorded on chain", detail: "Added to a tamper-evident ledger", anchor: "ledger", focus: 4 },
 ] as const;
 
 /** SAMPLE record shown while the sapling is traced. */
@@ -134,6 +134,7 @@ export const storyChips: Record<StoryBeatId, { label: string; href: string } | n
 
 export const storyUi = {
   skip: "Skip story",
+  skipShort: "Skip",
   skipHref: "#where",
   scroll: "Scroll",
   rail: "Chapters of the story",

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
         url: "/brand/og-then-plant-it.jpg",
         width: 1200,
         height: 630,
-        alt: "A young sapling on a dark stage, half living plant and half lines of data, with the words Then Plant It",
+        alt: "A young sapling in fresh soil on a deep green stage, with the line: Empowering Muslims to combat climate change through tree planting",
       },
     ],
   },

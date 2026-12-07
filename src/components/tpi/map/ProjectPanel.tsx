@@ -102,6 +102,7 @@ export default function ProjectPanel({
                     <dd>
                       <b className="tpi-num">{p.survival}%</b> {P.at} {p.survivalAt}
                     </dd>
+                    <dd className="tpm-record__note tpi-num">{p.survivalOn}</dd>
                   </div>
                   <div>
                     <dt>{P.area}</dt>

@@ -14,7 +14,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { storyBeats, storyChips } from "@/lib/tpi-story";
 import { scrollToTarget, setTone, shell } from "../shell/store";
-import { stagePresets, type StagePreset, type StagePresetName } from "../stage/presets";
+import { STAGE_PRESET_NAMES, stagePresets, type StagePreset, type StagePresetName } from "../stage/presets";
 import { DEFAULT_STATE, STAGE, STATE_KEYS } from "../stage/spec";
 import type { FrameInfo, Stage, StageState } from "../stage/types";
 import { createOverlay } from "./overlay";
@@ -107,9 +107,25 @@ function scanFor(u: number, s: StageState): number {
   return top + (x - OFF * bottom - (top - bottom)) / OFF;
 }
 
-/** The camera looks of the stage, adjusted where the story's layout asks for it. */
-function looksFor(aspect: number): Record<StagePresetName, StagePreset> {
-  return stagePresets(aspect);
+/**
+ * The camera looks of the stage for this window.
+ *
+ * The tall looks were tuned on a phone 844 px high, where the plant has the
+ * band between the labels under the navigation (about 128 px) and the reading
+ * (from 55% down). The labels do not shrink on a shorter phone, so there the
+ * plant is drawn a little smaller, measured from the top of the reading.
+ */
+function looksFor(aspect: number, layout: Layout, height: number): Record<StagePresetName, StagePreset> {
+  const looks = stagePresets(aspect);
+  if (layout !== "tall") return looks;
+  const fit = clamp((0.55 - 128 / Math.max(1, height)) / (0.55 - 128 / 844), 0.7, 1);
+  if (fit > 0.995) return looks;
+  for (const name of STAGE_PRESET_NAMES) {
+    const look = looks[name];
+    look.camDist = (look.camDist ?? 1) / fit;
+    look.shiftY = (0.05 + (look.shiftY ?? 0)) * fit - 0.05;
+  }
+  return looks;
 }
 
 const noop: Film = { progress() {}, stageReady() {}, stageFailed() {}, goTo() {}, destroy() {} };
@@ -309,7 +325,7 @@ export function createFilm(opts: FilmOptions): Film {
       root,
       layout: next,
       budget: BUDGET,
-      looks: looksFor(aspect),
+      looks: looksFor(aspect, next, H),
       base,
       v,
       still: mode === "still",

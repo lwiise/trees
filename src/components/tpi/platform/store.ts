@@ -33,6 +33,8 @@ export type LatestTree = {
   id: string;
   project: ProjectId;
   date: string;
+  /** The day it was funded, in the short form of the ledger and the life line: "24 Feb 2026". */
+  day: string;
   /** Funded a moment ago: not in the ground yet. */
   pending: boolean;
   count: number;
@@ -67,7 +69,7 @@ const initial: PlatformState = {
   fundedMa: 0,
   fundedId: 0,
   rows: sampleRows,
-  latest: { id: sampleTree.id, project: sampleTree.project, date: sampleTree.date, pending: false, count: 1 },
+  latest: { id: sampleTree.id, project: sampleTree.project, date: sampleTree.date, day: sampleTree.life[0].date, pending: false, count: 1 },
   forestAdded: 0,
 };
 
@@ -82,6 +84,8 @@ function set(patch: Partial<PlatformState>) {
 export const clampQty = (n: number) => Math.min(9999, Math.max(1, Math.round(Number.isFinite(n) ? n : 1)));
 
 const pad = (n: number) => String(n).padStart(6, "0");
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** The id the next funded tree of a project would get. SAMPLE numbering: one after the project's funded count. */
 export function nextTreeId(project: ProjectId, s: PlatformState = state) {
@@ -121,14 +125,16 @@ export const store = {
   },
   /** The record arrives in the dashboard: a FUNDED tree, not a planted one. */
   commit(rec: NewRecord) {
-    const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const now = new Date();
+    const date = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const day = `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
     const row: LedgerRow = {
       key: rec.id + rec.hash.slice(2, 8),
       id: rec.id,
       count: rec.count,
       event: platformUi.track.fundedEvent,
       hash: rec.hash.slice(0, 6) + "…" + rec.hash.slice(-4),
-      when: platformUi.track.justNow,
+      when: day,
       block: platformUi.track.pendingBlock,
       fullHash: rec.hash,
       evidence: platformUi.track.fundedEvidence,
@@ -136,7 +142,7 @@ export const store = {
     };
     set({
       rows: [row, ...state.rows].slice(0, 7),
-      latest: { id: rec.id, project: rec.project, date, pending: true, count: rec.count },
+      latest: { id: rec.id, project: rec.project, date, day, pending: true, count: rec.count },
       fundedMa: state.fundedMa + (rec.project === "ma" ? rec.count : 0),
       fundedId: state.fundedId + (rec.project === "id" ? rec.count : 0),
     });

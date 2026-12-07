@@ -179,6 +179,7 @@ export default function RecordCard({
               </p>
             </div>
             <blockquote>{r.person.quote}</blockquote>
+            <p className="tpm-k tpm-person__tag">{R.sampleStory}</p>
           </section>
         ) : null}
       </div>

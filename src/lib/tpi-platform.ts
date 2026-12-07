@@ -74,9 +74,9 @@ export const tiles = {
     label: "Calculate",
     title: "Calculate carbon footprint",
     text: "Slide to your yearly footprint and see how many established trees take up about as much in a year.",
-    unit: "tonnes of CO2 a year",
+    unit: "tonnes of CO₂ a year",
     resultLabel: "Established trees, estimated",
-    button: "Use this number",
+    button: "Plant the lower number",
   },
   gift: {
     label: "Gift",
@@ -93,7 +93,7 @@ export const tiles = {
   },
   fundraise: {
     label: "Fundraise",
-    title: "The Forest of Al-Noor School",
+    title: "The Forest of Our School",
     text: "Open a forest for your school, mosque or team and let everyone add to it.",
     /** SAMPLE. */
     goal: 1000,
@@ -116,32 +116,36 @@ export const tiles = {
       { label: "In the ground", value: "31" },
       { label: "Evidence items", value: "124" },
     ],
-    statsNote: "Photos, GPS points and field checks",
+    /** Reads in place after the label of the third figure and a colon. */
+    statsNote: "photos, GPS points and field checks",
+    /** 31 trees in the ground at 10 to 25 kg each (`platform.kgPerTreePerYear`). */
+    impact: { label: "Estimated CO₂ a year", value: "0.3 to 0.8 t" },
+    /** Newest first, so the blocks descend. Blocks and dates agree with the map's records. */
     ledger: [
       {
         id: "TPI-MA-000128",
         event: "Photo added",
-        hash: "0x7c1f…a92e",
-        when: "2 h ago",
-        block: "18,351,902",
-        fullHash: "0x7c1f04b96ad3e2585f0c1d7743b9e6a01c52d88f3b6e94a7d015c2f8e6b3a92e",
-        evidence: "1 photo by the local nursery partner, with its GPS point",
+        hash: "0x2d8b…51c7",
+        when: "11 Nov 2026",
+        block: "19,921,300",
+        fullHash: "0x2d8b6f1094c3a7e5d20b8f47a1c69e350d7b24f8a96c0e13b5d7248f6a3e51c7",
+        evidence: "2 photos, 1 GPS point, 2 field checks",
       },
       {
         id: "TPI-ID-004417",
-        event: "Growth check",
-        hash: "0x91d2…4c08",
-        when: "Yesterday",
-        block: "18,344,260",
-        fullHash: "0x91d2c7e05b8a416f93d27c0be8f1a6d4520e7b93c6a8f14d0e2b75a9c3614c08",
+        event: "6-month field check",
+        hash: "0x6e3a…d94f",
+        when: "12 Aug 2026",
+        block: "19,281,050",
+        fullHash: "0x6e3a90c5f1d847b26a0e93d5c7148fb2e60a39d7154c8be2f07a6d13c5b8d94f",
         evidence: "Field check by the farmers' cooperative: height and condition noted",
       },
       {
         id: "TPI-MA-000342",
         event: "Planted",
         hash: "0xa41c…0e9b",
-        when: "2 Apr",
-        block: "18,351,640",
+        when: "2 Apr 2026",
+        block: "18,351,902",
         fullHash: "0xa41c9d3706f2e8b15c40a7d96e3b28f1075ca4e9d21b6f830c5e97a4d8b20e9b",
         evidence: "1 GPS point and 1 planting photo",
       },
@@ -149,8 +153,8 @@ export const tiles = {
         id: "TPI-ID-005020",
         event: "Verified",
         hash: "0xc08e…2f51",
-        when: "9 Feb",
-        block: "18,012,377",
+        when: "10 Feb 2026",
+        block: "18,012,733",
         fullHash: "0xc08e5a71d94b03f6e2c8715ad0b96f34e1a7c52d8063fb9a47e1d05c6b8a2f51",
         evidence: "Field count by partner, 1 GPS point",
       },
@@ -176,9 +180,9 @@ export const platformUi = {
     tree: "tree",
     trees: "trees",
     summaryLabel: "Your order",
-    previewNote: "Preview only. Nothing is charged. Checkout is connected at launch.",
+    previewNote: "Preview only, nothing is charged. At launch: card and wallet checkout, receipt by email.",
     doneOne: "funded. Its record is in your dashboard.",
-    doneMany: "funded. Their record is in your dashboard.",
+    doneMany: "funded. Their records are in your dashboard.",
     seeRecord: "See the record",
     again: "Fund more trees",
     sampleImage: "Sample image",
@@ -188,8 +192,8 @@ export const platformUi = {
     no: "P/02",
     sliderLabel: "Your yearly footprint",
     to: "to",
-    perTree: "at an estimated 10 to 25 kg of CO2 per tree per year",
-    scaleUnit: "t CO2 / year",
+    perTree: "at an estimated 10 to 25 kg of CO₂ per tree per year",
+    scaleUnit: "t CO₂ / year",
     used: "Added to Plant a tree",
   },
   gift: {
@@ -221,7 +225,7 @@ export const platformUi = {
   track: {
     no: "P/05",
     state: "Sample data · updated 2 Dec 2026",
-    ledgerLabel: "Ledger · sample entries",
+    ledgerLabel: "Latest entries on the ledger",
     ledgerNote: "A tamper-evident record of each step. Field evidence shows the tree itself.",
     recorded: "Recorded",
     block: "Block",
@@ -261,22 +265,24 @@ export const sampleTree = {
   date: "12 March 2026",
   life: [
     { label: "Funded", date: "24 Feb 2026", done: true },
-    { label: "Nursery", date: "28 Feb 2026", done: true },
+    { label: "Sapling assigned", date: "28 Feb 2026", done: true },
     { label: "Planted", date: "12 Mar 2026", done: true },
+    { label: "Geotagged and photographed", date: "12 Mar 2026", done: true },
     { label: "Verified", date: "13 Mar 2026", done: true },
-    { label: "6-month check", date: "17 Sep 2026", done: true },
-    { label: "12-month check", date: "due March 2027", done: false },
+    { label: "Recorded on chain", date: "13 Mar 2026", done: true },
+    { label: "6-month field check", date: "17 Sep 2026", done: true },
+    { label: "12-month field check", date: "due March 2027", done: false },
   ],
 };
 
 /** The steps of a tree that has only just been funded: the first is done, the rest are promised. */
-export const pendingLife = ["Funded", "Nursery", "Planted", "Verified", "6-month check", "12-month check"];
+export const pendingLife = sampleTree.life.map((l) => l.label);
 
 /** SAMPLE. The sample account's trees in the ground at the end of each month of 2026. */
 export const growth = {
   months: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
   year: "2026",
-  inGround: [0, 0, 6, 9, 9, 14, 14, 22, 22, 27, 31, 31],
+  inGround: [8, 14, 20, 27, 27, 27, 27, 27, 27, 27, 31, 31],
 };
 
 export const closing = {

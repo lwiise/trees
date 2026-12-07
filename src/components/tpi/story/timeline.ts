@@ -218,7 +218,9 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
   alpha(".tps-heroblk", [0, 1], [34, 1], [52, 0]);
   alpha(".tps-shade", [0, 1], [34, 1], [58, 0]);
   alpha(".tps-toptag", [0, 1], [226, 1], [234, 0]);
-  alpha(".tps-readout", [0, 1], [AT.leave[0], 1], [AT.leave[1], 0]);
+  // On a phone the figures share the top line with the tag and make room for the chapter counter.
+  if (tall) alpha(".tps-readout", [0, 1], [226, 1], [234, 0]);
+  else alpha(".tps-readout", [0, 1], [AT.leave[0], 1], [AT.leave[1], 0]);
   alpha(".tps-railwrap", [0, 1], [AT.leave[0], 1], [AT.leave[1], 0]);
 
   /* ----------------------------- Why the name ---------------------------- */
@@ -247,15 +249,27 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
   fade(counts[2], [0, 0], [501, 0], [503, 1]);
 
   // Then plant it.
-  alpha('.tps-copy[data-ch="plant"]', [0, 0], [242, 0], [252, 1], [308, 1], [320, 0]);
-  alpha('.tps-card[data-ch="plant"]', [0, 0], [250, 0], [261, 1], [308, 1], [320, 0]);
+  if (tall) {
+    // The card sits right under the plant, the words under the card.
+    alpha('.tps-card[data-ch="plant"]', [0, 0], [243, 0], [253, 1], [308, 1], [320, 0]);
+    alpha('.tps-copy[data-ch="plant"]', [0, 0], [249, 0], [259, 1], [308, 1], [320, 0]);
+  } else {
+    alpha('.tps-copy[data-ch="plant"]', [0, 0], [242, 0], [252, 1], [308, 1], [320, 0]);
+    alpha('.tps-card[data-ch="plant"]', [0, 0], [250, 0], [261, 1], [308, 1], [320, 0]);
+  }
   val("hot", [0, 0], [254, 0], [266, 1], [306, 1], [316, 0]);
   alpha(".tps-hint", [0, 0], [262, 0], [270, 1], [298, 1], [308, 0]);
 
   // Then trace it. The claim is written on the night: the wipe itself reveals it.
   alpha('.tps-claim[data-claim="trace"]', [0, 0], [322, 0], [322.1, 1], [527, 1], [527.1, 0]);
-  alpha('.tps-copy[data-ch="trace"]', [0, 0], [390, 0], [400, 1], [468, 1], [479, 0]);
-  alpha('.tps-card[data-ch="trace"]', [0, 0], [386, 0], [396, 1], [468, 1], [479, 0]);
+  if (tall) {
+    // A phone has room for one block under the plant: first the words, then the record.
+    alpha('.tps-copy[data-ch="trace"]', [0, 0], [350, 0], [361, 1], [390, 1], [398, 0]);
+    alpha('.tps-card[data-ch="trace"]', [0, 0], [397, 0], [406, 1], [468, 1], [479, 0]);
+  } else {
+    alpha('.tps-copy[data-ch="trace"]', [0, 0], [390, 0], [400, 1], [468, 1], [479, 0]);
+    alpha('.tps-card[data-ch="trace"]', [0, 0], [386, 0], [396, 1], [468, 1], [479, 0]);
+  }
   const steps = q(".tps-step");
   const checks = q(".tps-step__check");
   const dots = q(".tps-dots i");

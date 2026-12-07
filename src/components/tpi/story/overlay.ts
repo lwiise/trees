@@ -306,7 +306,8 @@ export function createOverlay(o: { root: HTMLElement; pin: HTMLElement; v: FilmV
   function markFor(name: "plant" | "trace" | "grow", y: number): Mark | null {
     const c = cards[name];
     if (!c || c.w < 4) return null;
-    if (layout === "tall") return { x: c.l + 30, y: c.t, dir: "v" };
+    // Under the plant the card's top edge is the nearest: the line comes down on the right, clear of the ruler.
+    if (layout === "tall") return { x: c.r - 30, y: c.t, dir: "v" };
     if (name === "trace") {
       const s = stepBoxes[Math.round(clamp(v.traceAt, 0, 3))];
       return { x: c.l, y: s ? s.cy : c.t + 30, dir: "h" };
