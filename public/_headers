@@ -3,3 +3,7 @@
 # On repository builds Netlify's Next.js Runtime adds this same rule by itself. This file also covers a manual upload.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The map worker is a JavaScript module: make sure it is served as JavaScript.
+/_next/static/media/*.mjs
+  Content-Type: text/javascript; charset=utf-8
