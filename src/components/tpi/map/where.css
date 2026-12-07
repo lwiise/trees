@@ -1,0 +1,2469 @@
+/* Section 3, "Where it grows": find the tree.
+   Every class here starts with tpm-. Colours are the brand's own; nothing is
+   painted outside the pinned stage. */
+
+/* ---------- The section: paints nothing, takes no clicks ---------- */
+
+.tpm {
+  position: relative;
+  height: calc((var(--tpm-lead, 0) + var(--tpm-span, 3.9) + 1) * 100vh);
+  pointer-events: none;
+}
+.tpm-anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* ---------- The pinned stage ---------- */
+
+.tpm-stage {
+  /* The viewfinder window: its size and where its centre sits on the stage. */
+  --tpm-win: clamp(200px, 22vw, 340px);
+  --tpm-cx: 50%;
+  --tpm-cy: 44%;
+  --tpm-x0: calc(var(--tpm-cx) - var(--tpm-win) / 2);
+  --tpm-x1: calc(var(--tpm-cx) + var(--tpm-win) / 2);
+  --tpm-y0: calc(var(--tpm-cy) - var(--tpm-win) / 2);
+  --tpm-y1: calc(var(--tpm-cy) + var(--tpm-win) / 2);
+  /* The two columns of cards and the room they keep. */
+  --tpm-col: clamp(300px, 26vw, 384px);
+  --tpm-pad: var(--tpi-gutter);
+  --tpm-top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 1.5rem);
+  --tpm-foot: clamp(1rem, 2.6vw, 2.5rem);
+  --tpm-console: min(27rem, calc(var(--tpm-x0) - var(--tpm-pad) - 2.5rem));
+  --tpm-glass: rgb(24 34 25 / 0.72);
+  --tpm-hair: rgb(242 239 232 / 0.17);
+  --tpm-shadow: 0 0 14px rgb(24 34 25 / 0.95), 0 1px 2px rgb(24 34 25 / 0.9);
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--tpi-night);
+  color: var(--tpi-text);
+  pointer-events: auto;
+}
+
+/* Small mono label: keys of facts, instrument captions. */
+.tpm-k {
+  margin: 0;
+  font-family: var(--tpi-mono);
+  font-size: var(--tpi-fs-mono);
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpi-text-faint);
+}
+.tpm-code {
+  font-family: var(--tpi-mono);
+  font-size: 0.92em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* A card on the map: darker than the page's glass, so text holds over bright relief. */
+.tpm-card {
+  background: var(--tpm-glass);
+  border: 1px solid var(--tpi-line);
+  border-radius: var(--tpi-radius-lg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* ---------- The map ---------- */
+
+/* No z-index here: the markers inside must be able to rise above the dimmed surround. */
+.tpm-map {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s var(--tpi-ease);
+}
+.tpm-map .maplibregl-marker {
+  z-index: 4;
+}
+.tpm-stage[data-map="ready"] .tpm-map {
+  opacity: 1;
+}
+.tpm-map .maplibregl-canvas {
+  outline: none;
+}
+.tpm-map .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: grab;
+}
+.tpm-map .maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+/* The page scrolls over the map all the time: the "hold Ctrl to zoom" screen would flash on every scroll. */
+.tpm-map .maplibregl-cooperative-gesture-screen {
+  display: none;
+}
+
+/* A hairline circle around the globe, like the rim of a lens. */
+.tpm-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  border: 1px solid rgb(184 229 186 / 0.2);
+  border-radius: 50%;
+  box-shadow: 0 0 90px rgb(184 229 186 / 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--tpi-ease);
+}
+.tpm-stage:not([data-map="ready"]) .tpm-ring {
+  visibility: hidden;
+}
+
+/* Outside the window the map is dimmed and loses its colour. */
+.tpm-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.tpm-dim i {
+  position: absolute;
+  background: rgb(24 34 25 / 0.56);
+  opacity: 0;
+  transition: opacity 1.1s var(--tpi-ease);
+}
+@supports ((-webkit-backdrop-filter: grayscale(1)) or (backdrop-filter: grayscale(1))) {
+  .tpm-dim i {
+    background: rgb(24 34 25 / 0.3);
+    -webkit-backdrop-filter: grayscale(1) brightness(0.7);
+    backdrop-filter: grayscale(1) brightness(0.7);
+  }
+}
+.tpm-dim i:nth-child(1) {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--tpm-y0);
+}
+.tpm-dim i:nth-child(2) {
+  left: 0;
+  right: 0;
+  top: var(--tpm-y1);
+  bottom: 0;
+}
+.tpm-dim i:nth-child(3) {
+  left: 0;
+  width: var(--tpm-x0);
+  top: var(--tpm-y0);
+  height: var(--tpm-win);
+}
+.tpm-dim i:nth-child(4) {
+  left: var(--tpm-x1);
+  right: 0;
+  top: var(--tpm-y0);
+  height: var(--tpm-win);
+}
+.tpm-stage[data-mode="site"] .tpm-dim i {
+  opacity: 0.66;
+}
+.tpm-stage[data-mode="tree"] .tpm-dim i {
+  opacity: 1;
+}
+.tpm-stage[data-away="1"] .tpm-dim i {
+  opacity: 0.32;
+}
+
+/* Four hairlines through the window's edges, across the whole stage. */
+.tpm-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.tpm-lines i {
+  position: absolute;
+  background: var(--tpm-hair);
+}
+.tpm-lines i:nth-child(1),
+.tpm-lines i:nth-child(2) {
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform-origin: var(--tpm-cx) 50%;
+}
+.tpm-lines i:nth-child(1) {
+  top: var(--tpm-y0);
+}
+.tpm-lines i:nth-child(2) {
+  top: var(--tpm-y1);
+}
+.tpm-lines i:nth-child(3),
+.tpm-lines i:nth-child(4) {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform-origin: 50% var(--tpm-cy);
+}
+.tpm-lines i:nth-child(3) {
+  left: var(--tpm-x0);
+}
+.tpm-lines i:nth-child(4) {
+  left: var(--tpm-x1);
+}
+
+/* Where the story's dot waits for the globe to turn into place under it. */
+.tpm-ghost {
+  position: absolute;
+  left: var(--tpm-pin-x, -99px);
+  top: var(--tpm-pin-y, -99px);
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: var(--tpi-light);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--tpi-ease);
+}
+.tpm-stage[data-lead="1"]:not([data-pins="1"]) .tpm-ghost {
+  opacity: 1;
+}
+
+/* ---------- The viewfinder ---------- */
+
+.tpm-win {
+  position: absolute;
+  left: var(--tpm-x0);
+  top: var(--tpm-y0);
+  z-index: 4;
+  width: var(--tpm-win);
+  height: var(--tpm-win);
+  pointer-events: none;
+}
+.tpm-win::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(242 239 232 / 0.42);
+  transition:
+    opacity 0.8s var(--tpi-ease),
+    border-color 0.5s var(--tpi-ease);
+}
+.tpm-win__label {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.6rem);
+  white-space: nowrap;
+  color: var(--tpi-text);
+  text-shadow: var(--tpm-shadow);
+  animation: tpm-rise 0.6s var(--tpi-ease-out) both;
+}
+.tpm-win__label::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 0.6rem;
+  vertical-align: 0.1em;
+  background: var(--tpi-light);
+  transition: background-color 0.4s var(--tpi-ease);
+}
+.tpm-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--tpi-light);
+  transition:
+    transform 0.5s var(--tpi-ease-out),
+    background-color 0.4s var(--tpi-ease);
+}
+.tpm-corner[data-c="tl"] {
+  left: -3px;
+  top: -3px;
+}
+.tpm-corner[data-c="tr"] {
+  right: -4px;
+  top: -3px;
+}
+.tpm-corner[data-c="br"] {
+  right: -4px;
+  bottom: -4px;
+}
+.tpm-corner[data-c="bl"] {
+  left: -3px;
+  bottom: -4px;
+}
+
+/* The centre: four ticks with an open middle, so the tree under it stays visible. */
+.tpm-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transition: opacity 0.6s var(--tpi-ease);
+}
+.tpm-reticle i {
+  position: absolute;
+  background: rgb(242 239 232 / 0.8);
+}
+.tpm-reticle i:nth-child(1) {
+  left: -0.5px;
+  top: -34px;
+  width: 1px;
+  height: 11px;
+}
+.tpm-reticle i:nth-child(2) {
+  left: -0.5px;
+  top: 23px;
+  width: 1px;
+  height: 11px;
+}
+.tpm-reticle i:nth-child(3) {
+  left: -34px;
+  top: -0.5px;
+  width: 11px;
+  height: 1px;
+}
+.tpm-reticle i:nth-child(4) {
+  left: 23px;
+  top: -0.5px;
+  width: 11px;
+  height: 1px;
+}
+/* Two ticks on the window's edge, where the readouts hang. */
+.tpm-reticle::before,
+.tpm-reticle::after {
+  content: "";
+  position: absolute;
+  background: var(--tpi-light);
+}
+.tpm-reticle::before {
+  left: calc(var(--tpm-win) / -2 - 9px);
+  top: -0.5px;
+  width: 9px;
+  height: 1px;
+}
+.tpm-reticle::after {
+  left: -0.5px;
+  top: calc(var(--tpm-win) / 2);
+  width: 1px;
+  height: 9px;
+}
+
+/* Locked on a tree: the marks turn to the data colour and a ring breathes at the centre. */
+.tpm-lock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border: 1px solid var(--tpi-teal-1);
+  border-radius: 50%;
+  opacity: 0;
+}
+.tpm-stage[data-mode="tree"][data-arrived="1"][data-away="0"] .tpm-lock {
+  animation: tpm-lock 2.6s var(--tpi-ease) infinite;
+}
+.tpm-stage[data-mode="tree"][data-arrived="1"][data-away="0"] .tpm-corner,
+.tpm-stage[data-mode="tree"][data-arrived="1"][data-away="0"] .tpm-win__label::before {
+  background: var(--tpi-teal-1);
+}
+.tpm-stage[data-mode="tree"][data-arrived="1"][data-away="0"] .tpm-win::before {
+  border-color: rgb(17 193 167 / 0.7);
+}
+.tpm-stage[data-live="0"] .tpm-lock {
+  animation-play-state: paused;
+}
+
+/* Live coordinates of the window's centre. */
+.tpm-read {
+  position: absolute;
+  font-family: var(--tpi-mono);
+  font-size: var(--tpi-fs-mono);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--tpi-text);
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-read--lat {
+  right: calc(100% + 16px);
+  top: 50%;
+  translate: 0 -50%;
+}
+.tpm-read--lng {
+  left: 50%;
+  top: calc(100% + 15px);
+  translate: -50% 0;
+}
+
+.tpm-scale {
+  position: absolute;
+  right: 11px;
+  bottom: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.5s var(--tpi-ease);
+}
+.tpm-scale[data-on="1"] {
+  opacity: 1;
+}
+.tpm-scale i {
+  width: var(--tpm-scale, 80px);
+  height: 5px;
+  border: 1px solid rgb(242 239 232 / 0.8);
+  border-top: 0;
+}
+.tpm-scale span {
+  font-family: var(--tpi-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--tpi-text);
+  text-shadow: var(--tpm-shadow);
+}
+
+/* The line from the window to the record card. */
+.tpm-leader {
+  position: absolute;
+  left: var(--tpm-x1);
+  right: calc(var(--tpm-pad) + var(--tpm-col));
+  top: var(--tpm-cy);
+  z-index: 4;
+  height: 0;
+  border-top: 1px dashed rgb(17 193 167 / 0.75);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: transform 0.35s var(--tpi-ease);
+}
+.tpm-leader::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3.5px;
+  width: 6px;
+  height: 6px;
+  background: var(--tpi-teal-1);
+}
+.tpm-stage[data-mode="tree"][data-arrived="1"][data-away="0"] .tpm-leader {
+  transform: none;
+  transition: transform 0.6s var(--tpi-ease-out) 0.3s;
+}
+
+/* Under the window: the one big figure of the level. */
+.tpm-caption {
+  position: absolute;
+  left: var(--tpm-x0);
+  top: calc(var(--tpm-y1) + 2.75rem);
+  z-index: 5;
+  min-width: var(--tpm-win);
+  pointer-events: none;
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-figure {
+  animation: tpm-rise 0.7s var(--tpi-ease-out) both;
+}
+.tpm-figure__big {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tpm-figure__big small {
+  margin-left: 0.2em;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--tpi-text-soft);
+}
+.tpm-figure__big--id {
+  font-family: var(--tpi-mono);
+  font-size: clamp(1.15rem, 1.65vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--tpi-teal-1);
+}
+.tpm-figure__sub {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--tpi-text-soft);
+}
+.tpm-figure__sub b {
+  font-weight: 700;
+  color: var(--tpi-text);
+}
+.tpm-touch {
+  display: none;
+}
+
+/* A tree under the pointer. */
+.tpm-hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  margin: -2.3rem 0 0 0.8rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--tpi-line-strong);
+  border-radius: 4px;
+  background: rgb(24 34 25 / 0.9);
+  font-family: var(--tpi-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--tpi-text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s var(--tpi-ease);
+}
+.tpm-hover[data-on="1"] {
+  opacity: 1;
+}
+
+/* ---------- Markers on the map ---------- */
+
+.tpm-mk {
+  pointer-events: none;
+}
+.tpm-mk--pin {
+  width: 28px;
+  height: 28px;
+  transition: opacity 0.25s var(--tpi-ease);
+}
+.tpm-pin {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tpi-text);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.45s var(--tpi-ease),
+    transform 0.7s var(--tpi-ease-out);
+}
+.tpm-stage[data-pins="1"][data-zoom="far"] .tpm-pin {
+  opacity: 1;
+  transform: none;
+}
+.tpm-stage[data-pins="1"][data-zoom="far"] .tpm-mk--pin[data-project="id"] .tpm-pin {
+  transition-delay: 80ms;
+}
+.tpm-stage:not([data-zoom="far"]) .tpm-pin {
+  visibility: hidden;
+  pointer-events: none;
+}
+.tpm-pin__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: var(--tpi-light);
+  box-shadow: 0 0 0 3px rgb(184 229 186 / 0.2);
+  transition: transform 0.4s var(--tpi-ease-out);
+}
+.tpm-pin__dot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--tpi-light);
+  border-radius: 50%;
+  animation: tpm-pulse 2.8s var(--tpi-ease) infinite;
+}
+.tpm-mk--pin[data-project="id"] .tpm-pin__dot::after {
+  animation-delay: 1.1s;
+}
+.tpm-stage[data-live="0"] .tpm-pin__dot::after,
+.tpm-stage:not([data-zoom="far"]) .tpm-pin__dot::after {
+  animation-play-state: paused;
+}
+.tpm-pin:hover .tpm-pin__dot,
+.tpm-pin:focus-visible .tpm-pin__dot {
+  transform: scale(1.35);
+}
+/* The label sits just inside the window's nearer edge: a hairline joins it to its pin. */
+.tpm-pin__label {
+  position: absolute;
+  left: calc(50% + var(--tpm-reach, 30px));
+  top: 50%;
+  display: grid;
+  gap: 0.3rem;
+  text-align: left;
+  white-space: nowrap;
+  translate: 0 -50%;
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-pin__label::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  width: calc(var(--tpm-reach, 30px) - 19px);
+  height: 1px;
+  background: rgb(184 229 186 / 0.7);
+}
+.tpm-mk--pin[data-side="e"] .tpm-pin__label {
+  left: auto;
+  right: calc(50% + var(--tpm-reach, 30px));
+  text-align: right;
+}
+.tpm-mk--pin[data-side="e"] .tpm-pin__label::before {
+  right: auto;
+  left: calc(100% + 8px);
+}
+/* Once the visitor turns the globe, the labels stay close to their pins. */
+.tpm-stage[data-away="1"] .tpm-mk--pin {
+  --tpm-reach: 30px !important;
+}
+.tpm-pin__label .tpm-k {
+  color: var(--tpi-light);
+}
+.tpm-pin__n {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.tpm-pin__n small {
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--tpi-text-soft);
+}
+
+/* At a site: the site code on the outline, the nursery, the field photo. */
+.tpm-mk--code > *,
+.tpm-mk--place > * {
+  opacity: 0;
+  transform: translateY(7px);
+  transition:
+    opacity 0.3s var(--tpi-ease),
+    transform 0.3s var(--tpi-ease);
+}
+.tpm-stage[data-zoom="near"][data-site="ma"] .tpm-mk[data-project="ma"] > *,
+.tpm-stage[data-zoom="near"][data-site="id"] .tpm-mk[data-project="id"] > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s var(--tpi-ease) calc(0.9s + var(--tpm-i, 0) * 80ms),
+    transform 0.7s var(--tpi-ease-out) calc(0.9s + var(--tpm-i, 0) * 80ms);
+}
+.tpm-stage[data-mode="tree"][data-away="0"] .tpm-mk.tpm-mk--code > *,
+.tpm-stage[data-mode="tree"][data-away="0"] .tpm-mk.tpm-mk--place > * {
+  opacity: 0;
+  transition: opacity 0.3s var(--tpi-ease);
+}
+.tpm-codetag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 13px;
+  padding: 0.32rem 0.55rem 0.32rem 0.4rem;
+  border: 1px solid rgb(184 229 186 / 0.5);
+  border-radius: 4px;
+  background: rgb(24 34 25 / 0.86);
+  font-family: var(--tpi-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tpi-text-soft);
+}
+.tpm-codetag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 12px;
+  background: rgb(184 229 186 / 0.7);
+}
+.tpm-codetag svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--tpi-light);
+}
+.tpm-codetag b {
+  font-weight: 500;
+  color: var(--tpi-text);
+}
+.tpm-mk--place {
+  width: 26px;
+  height: 26px;
+}
+.tpm-place {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.tpm-place__icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(184 229 186 / 0.6);
+  border-radius: 50%;
+  background: rgb(24 34 25 / 0.86);
+  color: var(--tpi-light);
+}
+.tpm-place__icon svg {
+  width: 13px;
+  height: 13px;
+}
+.tpm-place__label {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  display: grid;
+  gap: 0.2rem;
+  translate: 0 -50%;
+  white-space: nowrap;
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-place b {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--tpi-text);
+}
+.tpm-place i {
+  font-size: 0.68rem;
+  font-style: normal;
+  line-height: 1.2;
+  color: var(--tpi-text-soft);
+}
+/* The small card that is already open on arrival. */
+.tpm-place__pop {
+  position: absolute;
+  left: calc(100% + 0.45rem);
+  bottom: calc(100% - 0.4rem);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+  border: 1px solid var(--tpi-line-strong);
+  border-radius: 10px;
+  background: rgb(24 34 25 / 0.9);
+  white-space: nowrap;
+}
+.tpm-place__pop img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.tpm-place__pop > span {
+  display: grid;
+  gap: 0.22rem;
+}
+.tpm-place__pop .tpm-k {
+  font-size: 0.56rem;
+  color: var(--tpi-text-faint);
+}
+
+/* ---------- The frame of the page: tag left, sample note right ---------- */
+
+.tpm-tag,
+.tpm-sample {
+  position: absolute;
+  top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) / 2);
+  z-index: 6;
+  margin: 0;
+  translate: 0 -50%;
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-tag {
+  left: var(--tpm-pad);
+}
+.tpm-sample {
+  right: var(--tpm-pad);
+}
+
+/* ---------- Left: the heading at the Earth, then the projects ---------- */
+
+.tpm-sheet {
+  display: contents;
+}
+.tpm-col {
+  position: absolute;
+  left: var(--tpm-pad);
+  top: var(--tpm-top);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: var(--tpm-col);
+}
+.tpm-intro {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 1.5rem;
+  transition:
+    grid-template-rows 0.8s var(--tpi-ease-out),
+    margin-bottom 0.8s var(--tpi-ease-out),
+    opacity 0.45s var(--tpi-ease);
+}
+.tpm-intro > div {
+  min-height: 0;
+  margin: -6px;
+  padding: 6px;
+  overflow: hidden;
+}
+.tpm-stage:not([data-mode="earth"]) .tpm-intro {
+  grid-template-rows: 0fr;
+  margin-bottom: 0;
+  opacity: 0;
+}
+.tpm-heading {
+  font-size: clamp(2rem, 3.15vw, 3.1rem);
+  line-height: 1;
+  text-shadow: 0 0 30px rgb(24 34 25 / 0.8);
+}
+.tpm-lede {
+  max-width: 34ch;
+  margin-top: 1rem;
+  font-size: clamp(0.95rem, 0.85rem + 0.25vw, 1.08rem);
+  line-height: 1.5;
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.tpm-actions .tpi-btn {
+  min-height: 2.75rem;
+  padding: 0.75rem 1.15rem;
+}
+.tpm-actions .tpi-btn--ghost {
+  background: rgb(24 34 25 / 0.45);
+}
+
+.tpm-panel {
+  padding: 0.35rem 0.5rem 0.4rem;
+}
+.tpm-panel__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.6rem 0.55rem;
+}
+.tpm-proj {
+  border-top: 1px solid var(--tpi-line);
+  transition: opacity 0.5s var(--tpi-ease);
+}
+.tpm-proj[data-dim="1"] {
+  opacity: 0.55;
+}
+.tpm-proj[data-dim="1"]:hover,
+.tpm-proj[data-dim="1"]:focus-within {
+  opacity: 1;
+}
+.tpm-proj__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.6rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.3s var(--tpi-ease);
+}
+.tpm-proj__row:hover {
+  background: rgb(242 239 232 / 0.06);
+}
+.tpm-proj__no {
+  align-self: start;
+  padding-top: 0.2rem;
+  font-family: var(--tpi-mono);
+  font-size: var(--tpi-fs-mono);
+  letter-spacing: 0.06em;
+  color: var(--tpi-accent);
+}
+.tpm-proj__name {
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.tpm-proj__name small,
+.tpm-proj__count small {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--tpi-mono);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--tpi-text-faint);
+}
+.tpm-proj__count {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: right;
+}
+.tpm-proj__arrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  opacity: 0.55;
+  transition:
+    transform 0.5s var(--tpi-ease-out),
+    opacity 0.3s var(--tpi-ease);
+}
+.tpm-proj__row:hover .tpm-proj__arrow {
+  opacity: 1;
+  transform: translateX(3px);
+}
+.tpm-proj[data-open="1"] .tpm-proj__arrow {
+  opacity: 1;
+  transform: rotate(90deg);
+}
+.tpm-proj[data-active="1"] .tpm-proj__no {
+  color: var(--tpi-light);
+}
+.tpm-proj__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.8s var(--tpi-ease-out);
+}
+.tpm-proj[data-open="1"] > .tpm-proj__body {
+  grid-template-rows: 1fr;
+}
+.tpm-proj__inner {
+  min-height: 0;
+  padding: 0 0.6rem;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.4s var(--tpi-ease);
+}
+.tpm-proj[data-open="1"] .tpm-proj__inner {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+.tpm-proj__photo {
+  position: relative;
+  margin: 0.1rem 0 0.75rem;
+  aspect-ratio: 16 / 6;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tpi-dark-2);
+}
+.tpm-proj__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tpm-proj__photo figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.5rem;
+  background: rgb(24 34 25 / 0.74);
+  font-size: 0.56rem;
+  letter-spacing: 0.07em;
+  color: var(--tpi-text-soft);
+}
+.tpm-proj__blurb {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--tpi-text-soft);
+  text-wrap: pretty;
+}
+
+/* Funded and in the ground, side by side, with the share planted as a thin bar. */
+.tpm-counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1rem;
+  margin: 0.85rem 0 0.75rem;
+}
+.tpm-counts > div:not(.tpm-counts__bar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35rem;
+}
+.tpm-counts .tpm-k {
+  flex-basis: 100%;
+  margin-bottom: 0.3rem;
+}
+.tpm-counts > div b {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.tpm-counts > div small {
+  font-size: 0.76rem;
+  color: var(--tpi-text-soft);
+}
+.tpm-counts__bar {
+  grid-column: 1 / -1;
+  height: 5px;
+  margin-top: 0.6rem;
+  border: 1px solid var(--tpi-line-strong);
+}
+.tpm-counts__bar span {
+  display: block;
+  height: 100%;
+  background: var(--tpi-light);
+}
+.tpm-counts__note {
+  grid-column: 1 / -1;
+  margin: 0.4rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: var(--tpi-text-soft);
+}
+.tpm-counts__note b {
+  font-weight: 700;
+  color: var(--tpi-text);
+}
+
+/* Facts: label and value joined by a dotted leader. */
+.tpm-facts {
+  display: grid;
+  row-gap: 0.3rem;
+  margin: 0;
+}
+.tpm-facts > div {
+  display: grid;
+  grid-template-columns: max-content minmax(1rem, 1fr) minmax(0, max-content);
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+.tpm-facts > div::before {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  border-bottom: 1px dotted var(--tpi-line-strong);
+}
+.tpm-facts dt {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--tpi-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--tpi-text-faint);
+}
+.tpm-facts dd {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.3;
+  text-align: right;
+  text-wrap: balance;
+}
+.tpm-facts dd b {
+  font-weight: 700;
+}
+.tpm-proj__source {
+  margin: 0.7rem 0 0.8rem;
+  font-size: 0.6rem;
+}
+
+/* The person behind a tree. */
+.tpm-who {
+  margin-top: 0.75rem;
+  padding: 0.95rem 1.1rem 1.05rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-24px);
+  transition:
+    opacity 0.4s var(--tpi-ease),
+    transform 0.45s var(--tpi-ease-out),
+    visibility 0s 0.45s;
+}
+.tpm-who[data-open="1"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s var(--tpi-ease) 0.15s,
+    transform 0.6s var(--tpi-ease-out) 0.15s,
+    visibility 0s;
+}
+.tpm-who__row,
+.tpm-person__row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.75rem;
+}
+.tpm-who__row img,
+.tpm-person__row img {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.tpm-who__row p,
+.tpm-person__row p {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+.tpm-who__row b,
+.tpm-person__row b {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.tpm-who__row span,
+.tpm-person__row span {
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--tpi-text-soft);
+}
+.tpm-who blockquote,
+.tpm-person blockquote {
+  margin: 0.8rem 0 0;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--tpi-light);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--tpi-text);
+  text-wrap: pretty;
+}
+
+/* ---------- Right: all projects at the Earth, the record at a tree ---------- */
+
+.tpm-totals {
+  position: absolute;
+  right: var(--tpm-pad);
+  top: var(--tpm-top);
+  z-index: 6;
+  width: min(var(--tpm-col), 19.5rem);
+  padding: 0.95rem 1.1rem 1.05rem;
+  transition:
+    opacity 0.45s var(--tpi-ease),
+    transform 0.6s var(--tpi-ease-out),
+    visibility 0s;
+}
+.tpm-stage:not([data-mode="earth"]) .tpm-totals {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.35s var(--tpi-ease),
+    transform 0.35s var(--tpi-ease),
+    visibility 0s 0.35s;
+}
+.tpm-totals__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+.tpm-totals .tpm-counts__bar {
+  margin: 0.7rem 0 0;
+}
+.tpm-totals .tpm-counts__note {
+  margin-bottom: 0.7rem;
+}
+
+.tpm-record {
+  position: absolute;
+  right: var(--tpm-pad);
+  top: var(--tpm-top);
+  z-index: 7;
+  width: var(--tpm-col);
+  max-height: calc(100% - var(--tpm-top) - 3.4rem);
+  padding: 0.85rem 1.1rem 1.05rem;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(28px);
+  transition:
+    opacity 0.3s var(--tpi-ease),
+    transform 0.3s var(--tpi-ease),
+    visibility 0s 0.3s;
+}
+.tpm-record[data-open="1"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s var(--tpi-ease),
+    transform 0.45s var(--tpi-ease-out),
+    visibility 0s;
+}
+.tpm-record__in {
+  display: grid;
+  row-gap: 0.8rem;
+  animation: tpm-swap 0.4s var(--tpi-ease) both;
+}
+.tpm-record__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tpm-record__nav {
+  display: flex;
+  gap: 0.3rem;
+}
+.tpm-record__nav button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--tpi-line);
+  border-radius: 6px;
+  background: none;
+  color: var(--tpi-text-soft);
+  cursor: pointer;
+  transition:
+    color 0.3s var(--tpi-ease),
+    border-color 0.3s var(--tpi-ease),
+    background-color 0.3s var(--tpi-ease);
+}
+.tpm-record__nav button:hover {
+  border-color: var(--tpi-line-strong);
+  background: rgb(242 239 232 / 0.08);
+  color: var(--tpi-text);
+}
+.tpm-record__nav svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.tpm-record__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--tpi-line);
+}
+.tpm-record__id {
+  margin: 0;
+  font-family: var(--tpi-mono);
+  font-size: clamp(1.3rem, 1.75vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.tpm-record__name {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tpm-record__name i {
+  margin-left: 0.55rem;
+  font-weight: 400;
+  color: var(--tpi-text-soft);
+}
+
+/* The seal: a small round mark in the data colour. Its tick draws itself. */
+.tpm-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--tpi-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--tpi-teal-1);
+}
+.tpm-seal > span {
+  max-width: 5.2rem;
+}
+.tpm-seal svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tpm-seal circle {
+  fill: rgb(17 193 167 / 0.14);
+}
+.tpm-seal path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tpm-draw 0.3s var(--tpi-ease) 0.55s forwards;
+}
+.tpm-seal[data-on="0"] {
+  color: var(--tpi-text-soft);
+}
+.tpm-seal[data-on="0"] circle {
+  fill: none;
+  stroke-dasharray: 2.5 2.5;
+}
+
+.tpm-parts {
+  display: none;
+}
+.tpm-record__at span {
+  margin-left: 0.5em;
+}
+.tpm-facts dd.tpm-record__note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--tpi-text-faint);
+}
+.tpm-record__part[data-part="life"],
+.tpm-record__part[data-part="proof"] {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--tpi-line);
+}
+.tpm-record__sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.tpm-person {
+  display: none;
+}
+
+/* The life line: done steps on a solid line, what is promised on a dashed one. */
+.tpm-life {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tpm-life li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.19rem 0 0.19rem 1.25rem;
+  font-size: 0.83rem;
+  line-height: 1.3;
+}
+.tpm-life li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58rem;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  background: var(--tpi-light);
+}
+.tpm-life li + li::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: calc(0.58rem - 100%);
+  height: 100%;
+  border-left: 1px solid var(--tpi-light);
+}
+.tpm-life li[data-done="0"]::before {
+  border: 1px dashed var(--tpi-text-soft);
+  background: var(--tpi-night);
+}
+.tpm-life li[data-done="0"]::after {
+  border-left: 1px dashed var(--tpi-text-soft);
+}
+.tpm-life li[data-done="0"] {
+  color: var(--tpi-text-soft);
+}
+.tpm-life li[data-done="1"] {
+  animation: tpm-step 0.5s var(--tpi-ease) calc(0.5s + var(--tpm-i) * 0.13s) both;
+}
+.tpm-life__when {
+  flex: none;
+  font-family: var(--tpi-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--tpi-text-soft);
+}
+.tpm-hash {
+  font-family: var(--tpi-mono);
+  font-size: 0.74rem !important;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.tpm-hash i {
+  margin-left: 0.6em;
+  font-style: normal;
+  color: var(--tpi-text-soft);
+}
+.tpm-typed {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--tpi-teal-1);
+  animation: tpm-type calc(var(--tpm-n) * 20ms) steps(var(--tpm-n)) 1.3s both;
+}
+
+/* ---------- Bottom left: the time axis and the level tabs ---------- */
+
+.tpm-time {
+  position: absolute;
+  left: var(--tpm-pad);
+  bottom: calc(var(--tpm-foot) + 3.25rem);
+  z-index: 6;
+  width: var(--tpm-console);
+  padding: 0.8rem 1rem 0.75rem;
+  border: 1px solid var(--tpi-line);
+  border-radius: var(--tpi-radius-lg);
+  background: var(--tpm-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  transition:
+    opacity 0.45s var(--tpi-ease),
+    transform 0.6s var(--tpi-ease-out),
+    visibility 0s;
+}
+.tpm-time[data-hidden="1"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s var(--tpi-ease),
+    transform 0.3s var(--tpi-ease),
+    visibility 0s 0.3s;
+}
+.tpm-time__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tpm-time__date {
+  font-family: var(--tpi-mono);
+  font-size: var(--tpi-fs-mono);
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--tpi-text);
+}
+.tpm-time__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+}
+.tpm-time__play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-top: 9px;
+  padding: 0;
+  border: 1px solid var(--tpi-line-strong);
+  border-radius: 6px;
+  background: none;
+  color: var(--tpi-text);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--tpi-ease),
+    border-color 0.3s var(--tpi-ease);
+}
+.tpm-time__play:hover {
+  border-color: var(--tpi-text);
+  background: rgb(242 239 232 / 0.08);
+}
+.tpm-time__play svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+.tpm-time[data-playing="1"] .tpm-time__play {
+  border-color: var(--tpi-light);
+  color: var(--tpi-light);
+}
+
+/* The track: the baseline sits 24px down; bars rise above it, months hang below. */
+.tpm-time__track {
+  --base: 24px;
+  position: relative;
+  flex: 1;
+  height: 54px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tpm-time__track:focus-visible {
+  outline-offset: 4px;
+}
+.tpm-time__track > span {
+  position: absolute;
+  pointer-events: none;
+}
+.tpm-time__base,
+.tpm-time__done {
+  left: 0;
+  top: var(--base);
+  height: 1px;
+}
+.tpm-time__base {
+  background: var(--tpi-line-strong);
+}
+.tpm-time__done {
+  background: var(--tpi-light);
+}
+.tpm-time__future {
+  right: 0;
+  top: var(--base);
+  height: 0;
+  border-top: 1px dashed var(--tpi-line-strong);
+}
+.tpm-time__tick {
+  top: var(--base);
+  width: 1px;
+  height: 4px;
+  background: var(--tpi-line-strong);
+}
+.tpm-time__tick[data-q="1"] {
+  height: 7px;
+  background: rgb(242 239 232 / 0.55);
+}
+.tpm-time__tick i,
+.tpm-time__tick b {
+  position: absolute;
+  left: 3px;
+  font-family: var(--tpi-mono);
+  font-size: 0.58rem;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--tpi-text-faint);
+}
+.tpm-time__tick i {
+  top: 9px;
+}
+.tpm-time__tick b {
+  top: 21px;
+  left: 0;
+  color: var(--tpi-text-soft);
+}
+.tpm-time__tick[data-future="1"] i {
+  opacity: 0.6;
+}
+/* A planting day: taller when more trees went in. */
+.tpm-time__bar {
+  bottom: calc(100% - var(--base));
+  width: 3px;
+  height: calc(var(--tpm-n) * 15px);
+  margin-left: -1px;
+  background: rgb(184 229 186 / 0.28);
+  transition: background-color 0.25s var(--tpi-ease);
+}
+.tpm-time__bar[data-on="1"] {
+  background: var(--tpi-light);
+}
+/* Field checks: a square on the line. The one that is due is hollow and dashed. */
+.tpm-time__check {
+  top: calc(var(--base) - 3px);
+  width: 7px;
+  height: 7px;
+  margin-left: -3px;
+  border: 1px solid var(--tpi-teal-1);
+  background: var(--tpi-night);
+  pointer-events: auto !important;
+}
+.tpm-time__check[data-on="1"] {
+  background: var(--tpi-teal-1);
+}
+.tpm-time__check--due {
+  border: 1px dashed var(--tpi-text-soft);
+}
+.tpm-time__check--due i {
+  position: absolute;
+  right: -4px;
+  bottom: 14px;
+  font-family: var(--tpi-mono);
+  font-size: 0.56rem;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tpi-text-faint);
+}
+.tpm-time__today {
+  top: calc(var(--base) - 9px);
+  width: 1px;
+  height: 18px;
+  background: rgb(242 239 232 / 0.5);
+}
+.tpm-time__today i {
+  display: none;
+}
+/* The square marker for the date the map shows. */
+.tpm-time__marker {
+  top: calc(var(--base) - 5px);
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-left: -5px;
+  border: 2px solid var(--tpi-night);
+  background: var(--tpi-text);
+  box-shadow: 0 0 0 1px var(--tpi-text);
+}
+.tpm-time__track:hover .tpm-time__marker,
+.tpm-time__track:focus-visible .tpm-time__marker {
+  background: var(--tpi-light);
+  box-shadow: 0 0 0 1px var(--tpi-light);
+}
+.tpm-time__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin: 0.4rem 0 0 2.65rem;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--tpi-text-soft);
+}
+.tpm-time__legend b {
+  font-weight: 700;
+  color: var(--tpi-text);
+}
+.tpm-time__legend span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.4rem;
+  border: 1px solid var(--tpi-light);
+  border-radius: 50%;
+  background: var(--tpi-light);
+}
+.tpm-time__legend span[data-kind="due"]::before {
+  background: none;
+  opacity: 0.7;
+}
+
+.tpm-tabs {
+  position: absolute;
+  left: var(--tpm-pad);
+  bottom: var(--tpm-foot);
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: var(--tpm-console);
+  height: 2.75rem;
+  border: 1px solid var(--tpi-line);
+  border-radius: 12px;
+  background: var(--tpm-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+.tpm-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--tpi-text-soft);
+  font-family: var(--tpi-font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s var(--tpi-ease);
+}
+.tpm-tabs button span {
+  font-family: var(--tpi-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--tpi-text-faint);
+  transition: color 0.3s var(--tpi-ease);
+}
+.tpm-tabs button:hover,
+.tpm-tabs button[aria-current="step"] {
+  color: var(--tpi-text);
+}
+.tpm-tabs button[aria-current="step"] span {
+  color: var(--tpi-light);
+}
+.tpm-tabs__mark {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 25%;
+  height: 0;
+  border-top: 1px solid var(--tpi-light);
+  pointer-events: none;
+  translate: calc(var(--tpm-at, 0) * 100%) 0;
+  transition: translate 0.7s var(--tpi-ease-out);
+}
+.tpm-tabs__mark::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  background: var(--tpi-light);
+}
+
+/* ---------- Controls on the viewfinder, credits in the corner ---------- */
+
+.tpm-keys {
+  position: absolute;
+  right: var(--tpm-pad);
+  bottom: 2.35rem;
+  z-index: 6;
+  display: flex;
+}
+.tpm-keys button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-left: -1px;
+  padding: 0;
+  border: 1px solid rgb(242 239 232 / 0.3);
+  background: rgb(24 34 25 / 0.74);
+  color: var(--tpi-text);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--tpi-ease),
+    border-color 0.3s var(--tpi-ease),
+    color 0.3s var(--tpi-ease);
+}
+.tpm-keys button:first-child {
+  margin-left: 0;
+}
+.tpm-keys button:hover {
+  z-index: 1;
+  border-color: var(--tpi-light);
+  background: var(--tpi-dark-2);
+  color: var(--tpi-light);
+}
+.tpm-keys svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.tpm-keys__info {
+  display: none !important;
+}
+.tpm-pill {
+  position: absolute;
+  left: var(--tpm-cx);
+  top: calc(var(--tpm-y0) + 12px);
+  z-index: 6;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--tpi-light);
+  border-radius: 999px;
+  background: rgb(24 34 25 / 0.86);
+  color: var(--tpi-light);
+  font-family: var(--tpi-font);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  translate: -50% 0;
+  animation: tpm-rise 0.4s var(--tpi-ease-out) both;
+  transition:
+    background-color 0.3s var(--tpi-ease),
+    color 0.3s var(--tpi-ease);
+}
+.tpm-pill:hover {
+  background: var(--tpi-light);
+  color: var(--tpi-night);
+}
+.tpm-hint,
+.tpm-credits {
+  position: absolute;
+  right: var(--tpm-pad);
+  z-index: 5;
+  margin: 0;
+  text-align: right;
+  text-shadow: var(--tpm-shadow);
+}
+.tpm-hint {
+  right: calc(var(--tpm-pad) + 6rem + 0.9rem);
+  bottom: calc(2.35rem + 1rem);
+  font-size: 0.58rem;
+  translate: 0 50%;
+  transition: opacity 0.5s var(--tpi-ease);
+}
+.tpm-stage[data-mode="earth"] .tpm-hint,
+.tpm-stage:not([data-map="ready"]) .tpm-hint {
+  opacity: 0;
+}
+.tpm-credits {
+  bottom: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.7em;
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--tpi-text-faint);
+}
+.tpm-credits a {
+  color: inherit;
+  text-decoration: none;
+}
+.tpm-credits a:hover {
+  color: var(--tpi-text);
+  text-decoration: underline;
+}
+.tpm-stage:not([data-map="ready"]) .tpm-credits {
+  display: none;
+}
+
+/* ---------- Without the map ---------- */
+
+.tpm-fallback {
+  position: absolute;
+  left: var(--tpm-x0);
+  top: var(--tpm-y0);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: var(--tpm-win);
+  height: var(--tpm-win);
+  margin: 0;
+  padding: 1.5rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--tpi-text-soft);
+}
+.tpm-stage[data-map="failed"] :is(.tpm-reticle, .tpm-read, .tpm-scale, .tpm-keys, .tpm-dim, .tpm-ring, .tpm-lock, .tpm-hint) {
+  display: none;
+}
+
+/* ---------- The entrance ---------- */
+
+.tpm-stage[data-phase="pre"] .tpm-lines i:nth-child(-n + 2) {
+  transform: scaleX(0);
+}
+.tpm-stage[data-phase="pre"] .tpm-lines i:nth-child(n + 3) {
+  transform: scaleY(0);
+}
+.tpm-stage[data-phase="pre"] .tpm-corner {
+  transform: scale(0);
+}
+.tpm-stage[data-phase="pre"] .tpm-win::before,
+.tpm-stage[data-phase="pre"] :is(.tpm-reticle, .tpm-read, .tpm-win__label, .tpm-caption, .tpm-tag, .tpm-sample, .tpm-heading, .tpm-lede, .tpm-actions, .tpm-panel, .tpm-totals, .tpm-tabs, .tpm-keys, .tpm-credits) {
+  opacity: 0;
+}
+.tpm-stage[data-phase="pre"] :is(.tpm-heading, .tpm-lede, .tpm-actions, .tpm-panel, .tpm-totals, .tpm-caption, .tpm-tabs) {
+  transform: translateY(18px);
+}
+.tpm-stage[data-phase="pre"] .tpm-win__label {
+  animation: none;
+}
+.tpm-stage[data-phase="in"] .tpm-lines i {
+  transition: transform 1.1s var(--tpi-ease-out) 0.55s;
+}
+.tpm-stage[data-phase="in"] .tpm-win::before {
+  transition: opacity 0.6s var(--tpi-ease) 0.45s;
+}
+.tpm-stage[data-phase="in"] .tpm-corner {
+  transition: transform 0.55s var(--tpi-ease-out) 1.05s;
+}
+.tpm-stage[data-phase="in"] .tpm-corner[data-c="tr"] {
+  transition-delay: 1.12s;
+}
+.tpm-stage[data-phase="in"] .tpm-corner[data-c="br"] {
+  transition-delay: 1.19s;
+}
+.tpm-stage[data-phase="in"] .tpm-corner[data-c="bl"] {
+  transition-delay: 1.26s;
+}
+.tpm-stage[data-phase="in"] :is(.tpm-reticle, .tpm-read, .tpm-caption, .tpm-tag, .tpm-sample, .tpm-heading, .tpm-lede, .tpm-actions, .tpm-panel, .tpm-totals, .tpm-tabs, .tpm-keys, .tpm-credits) {
+  transition:
+    opacity 0.8s var(--tpi-ease) var(--tpm-d, 1.3s),
+    transform 1.1s var(--tpi-ease-out) var(--tpm-d, 1.3s);
+}
+.tpm-stage[data-phase="in"] .tpm-win__label {
+  animation-delay: 1.3s;
+}
+.tpm-stage[data-phase="in"] .tpm-tag {
+  --tpm-d: 0.3s;
+}
+.tpm-stage[data-phase="in"] .tpm-heading {
+  --tpm-d: 0.45s;
+}
+.tpm-stage[data-phase="in"] .tpm-lede {
+  --tpm-d: 0.6s;
+}
+.tpm-stage[data-phase="in"] .tpm-actions {
+  --tpm-d: 0.75s;
+}
+.tpm-stage[data-phase="in"] .tpm-panel {
+  --tpm-d: 0.95s;
+}
+.tpm-stage[data-phase="in"] .tpm-totals {
+  --tpm-d: 1.5s;
+}
+.tpm-stage[data-phase="in"] .tpm-caption {
+  --tpm-d: 1.6s;
+}
+.tpm-stage[data-phase="in"] :is(.tpm-tabs, .tpm-keys, .tpm-sample, .tpm-credits) {
+  --tpm-d: 1.8s;
+}
+
+@keyframes tpm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes tpm-swap {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tpm-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+@keyframes tpm-lock {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  75%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes tpm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tpm-step {
+  from {
+    opacity: 0.25;
+  }
+}
+@keyframes tpm-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- Narrower and shorter desktops ---------- */
+
+/* The nav pill needs the top row: tag and note move under it. */
+@media (max-width: 1239px) {
+  .tpm-stage {
+    --tpm-top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 2.9rem);
+  }
+  .tpm-tag,
+  .tpm-sample {
+    top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 1.35rem);
+  }
+}
+/* Shorter windows: the open project keeps its figures and lets go of the picture, then of the sentence. */
+@media (min-width: 900px) and (max-height: 879px) {
+  .tpm-stage {
+    --tpm-top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 1rem);
+  }
+  .tpm-proj__photo {
+    aspect-ratio: 16 / 4.4;
+    margin-bottom: 0.6rem;
+  }
+  .tpm-proj__photo figcaption span:last-child {
+    display: none;
+  }
+  .tpm-lede {
+    margin-top: 0.8rem;
+  }
+  .tpm-actions {
+    margin-top: 1.1rem;
+  }
+  .tpm-intro {
+    margin-bottom: 1.1rem;
+  }
+}
+@media (min-width: 900px) and (max-height: 779px) {
+  .tpm-proj__photo {
+    display: none;
+  }
+  .tpm-heading {
+    font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  }
+  .tpm-who blockquote {
+    font-size: 0.84rem;
+  }
+}
+@media (min-width: 900px) and (max-height: 699px) {
+  .tpm-proj__blurb {
+    display: none;
+  }
+  .tpm-counts {
+    margin-top: 0.2rem;
+  }
+  .tpm-time__legend {
+    display: none;
+  }
+  .tpm-life li {
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+  }
+}
+
+/* ---------- Phones: the stage stays pinned, a sheet carries the words ---------- */
+
+@media (max-width: 899px) {
+  .tpm-stage {
+    --tpm-win: clamp(150px, min(52vw, 27svh), 220px);
+    --tpm-cy: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 3.5rem + var(--tpm-win) / 2);
+    --tpm-pad: 0.9rem;
+  }
+  .tpm-tag {
+    display: none;
+  }
+  .tpm-sample {
+    left: var(--tpm-pad);
+    right: auto;
+    top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 0.85rem);
+    font-size: 0.6rem;
+    translate: none;
+  }
+  .tpm-read--lat {
+    right: auto;
+    left: 8px;
+    top: auto;
+    bottom: 9px;
+    translate: none;
+  }
+  .tpm-read--lng {
+    left: 8px;
+    top: auto;
+    bottom: 24px;
+    translate: none;
+  }
+  .tpm-read {
+    font-size: 0.62rem;
+  }
+  .tpm-reticle::before,
+  .tpm-reticle::after {
+    display: none;
+  }
+  .tpm-scale {
+    right: 8px;
+    bottom: 8px;
+  }
+  .tpm-caption {
+    top: calc(var(--tpm-y1) + 0.8rem);
+  }
+  .tpm-figure__big {
+    font-size: 1.45rem;
+  }
+  .tpm-figure__big--id {
+    font-size: 1.05rem;
+  }
+  .tpm-figure__sub {
+    margin-top: 0.35rem;
+    font-size: 0.74rem;
+  }
+  .tpm-leader,
+  .tpm-hint,
+  .tpm-totals,
+  .tpm-who,
+  .tpm-hover {
+    display: none;
+  }
+  .tpm-keys {
+    left: calc(var(--tpm-x1) + 13px);
+    right: auto;
+    top: var(--tpm-y0);
+    bottom: auto;
+    display: grid;
+  }
+  .tpm-keys button {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: 0;
+    margin-top: -1px;
+  }
+  .tpm-keys button:first-child {
+    margin-top: 0;
+  }
+  .tpm-keys__info {
+    display: grid !important;
+  }
+  .tpm-credits {
+    left: var(--tpm-pad);
+    right: var(--tpm-pad);
+    bottom: auto;
+    top: calc(var(--tpm-y1) + 4.4rem);
+    z-index: 8;
+    display: none;
+    justify-content: flex-start;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--tpi-line);
+    border-radius: 10px;
+    background: rgb(24 34 25 / 0.92);
+    text-align: left;
+    text-shadow: none;
+    color: var(--tpi-text-soft);
+  }
+  .tpm-credits[data-open="1"] {
+    display: flex;
+  }
+
+  /* The sheet. Its last 4.4rem stay empty: the page's floating chip sits there. */
+  .tpm-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.5rem var(--tpm-pad) calc(clamp(1rem, 2.6vw, 2.5rem) + 3.5rem);
+    border-top: 1px solid var(--tpi-line);
+    border-radius: 20px 20px 0 0;
+    background: rgb(24 34 25 / 0.84);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .tpm-tabs {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    height: 2.5rem;
+    border: 0;
+    border-bottom: 1px solid var(--tpi-line);
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tpm-tabs button {
+    gap: 0.3rem;
+    font-size: 0.74rem;
+  }
+  .tpm-tabs button span {
+    display: none;
+  }
+  .tpm-tabs__mark {
+    top: auto;
+    bottom: -1px;
+  }
+  .tpm-tabs__mark::before {
+    top: -3px;
+  }
+  .tpm-col {
+    position: static;
+    width: auto;
+  }
+  .tpm-intro {
+    margin-bottom: 0;
+    transition: none;
+  }
+  .tpm-intro > div {
+    margin: 0;
+    padding: 0;
+  }
+  .tpm-stage:not([data-mode="earth"]) .tpm-intro {
+    display: none;
+  }
+  .tpm-heading {
+    font-size: 1.7rem;
+    text-shadow: none;
+  }
+  .tpm-lede {
+    max-width: none;
+    margin-top: 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-shadow: none;
+  }
+  .tpm-actions {
+    margin-top: 0.85rem;
+  }
+  .tpm-actions .tpi-btn {
+    flex: 1;
+    min-height: 2.6rem;
+    padding: 0.7rem 0.6rem;
+  }
+
+  /* The project, compact: only the one the map is at, only its figures. */
+  .tpm-panel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tpm-stage:not([data-mode="site"]) .tpm-panel,
+  .tpm-panel__title,
+  .tpm-proj[data-active="0"],
+  .tpm-proj__arrow,
+  .tpm-proj__photo,
+  .tpm-proj__blurb,
+  .tpm-proj__source,
+  .tpm-facts > div:nth-child(n + 4) {
+    display: none;
+  }
+  .tpm-proj {
+    border-top: 0;
+  }
+  .tpm-proj__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 0 0 0.55rem;
+    pointer-events: none;
+  }
+  .tpm-proj__body {
+    transition: none;
+  }
+  .tpm-proj__inner {
+    padding: 0;
+    transition: none;
+  }
+  .tpm-counts {
+    margin: 0 0 0.5rem;
+  }
+  .tpm-counts > div b {
+    font-size: 1.3rem;
+  }
+
+  /* The record, compact: one part at a time. */
+  .tpm-record {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+    transition: none;
+  }
+  .tpm-stage:not([data-mode="tree"]) .tpm-record {
+    display: none;
+  }
+  .tpm-record[data-open="0"] {
+    opacity: 0.35;
+    visibility: visible;
+  }
+  .tpm-record__in {
+    row-gap: 0.55rem;
+  }
+  .tpm-record__head {
+    display: none;
+  }
+  .tpm-record__top {
+    row-gap: 0.25rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .tpm-record__id {
+    font-size: 1.2rem;
+  }
+  .tpm-record__name {
+    font-size: 0.9rem;
+  }
+  .tpm-parts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .tpm-parts button {
+    height: 1.9rem;
+    padding: 0 0.2rem;
+    border: 1px solid var(--tpi-line);
+    border-radius: 6px;
+    background: none;
+    color: var(--tpi-text-soft);
+    font-family: var(--tpi-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tpm-parts button[aria-pressed="true"] {
+    border-color: var(--tpi-light);
+    background: rgb(184 229 186 / 0.12);
+    color: var(--tpi-text);
+  }
+  .tpm-record__part {
+    display: none;
+    min-height: 9.4rem;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+  .tpm-record[data-part="record"] .tpm-record__part[data-part="record"],
+  .tpm-record[data-part="life"] .tpm-record__part[data-part="life"],
+  .tpm-record[data-part="proof"] .tpm-record__part[data-part="proof"],
+  .tpm-record[data-part="person"] .tpm-record__part[data-part="person"] {
+    display: block;
+  }
+  .tpm-record .tpm-facts > div:nth-child(n + 4) {
+    display: grid;
+  }
+  .tpm-record__sub {
+    display: none;
+  }
+  .tpm-life li {
+    padding-top: 0.08rem;
+    padding-bottom: 0.08rem;
+    font-size: 0.78rem;
+  }
+  .tpm-person__row {
+    margin-top: 0;
+  }
+  .tpm-person blockquote {
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  /* The time axis, inside the sheet. */
+  .tpm-time {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+    transition: none;
+  }
+  .tpm-time[data-hidden="1"] {
+    display: none;
+  }
+  .tpm-time__legend {
+    margin-left: 0;
+    font-size: 0.68rem;
+  }
+  .tpm-stage[data-mode="tree"] .tpm-time__head,
+  .tpm-stage[data-mode="tree"] .tpm-time__legend {
+    display: none;
+  }
+  .tpm-stage[data-mode="tree"] .tpm-time__row {
+    margin-top: 0;
+  }
+  .tpm-touch {
+    display: block;
+    margin-top: 0.45rem;
+    font-size: 0.56rem;
+    opacity: 0;
+    transition: opacity 0.4s var(--tpi-ease);
+  }
+  .tpm-stage[data-away="1"] .tpm-touch,
+  .tpm-stage:not([data-mode="earth"]) .tpm-touch {
+    opacity: 1;
+  }
+  .tpm-stage[data-phase="pre"] .tpm-sheet {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .tpm-stage[data-phase="in"] .tpm-sheet {
+    transition:
+      opacity 0.8s var(--tpi-ease) 0.6s,
+      transform 1.1s var(--tpi-ease-out) 0.6s;
+  }
+  .tpm-stage[data-phase="pre"] :is(.tpm-heading, .tpm-lede, .tpm-actions, .tpm-panel, .tpm-tabs),
+  .tpm-stage[data-phase="in"] :is(.tpm-heading, .tpm-lede, .tpm-actions, .tpm-panel, .tpm-tabs) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Reduced motion: final states, no pulse, no typing ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tpm-stage *,
+  .tpm-stage *::before,
+  .tpm-stage *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .tpm-seal path {
+    stroke-dashoffset: 0;
+  }
+  .tpm-time__play {
+    display: none;
+  }
+}

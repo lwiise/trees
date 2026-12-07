@@ -1,0 +1,14 @@
+/* The sapling stage: a transparent canvas that fills its positioned parent. */
+.tpg-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+}
+
+.tpg-stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

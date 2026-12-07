@@ -16,6 +16,13 @@ export const where = {
   heading: "Two projects. Every tree on the map.",
   text: "Start from the whole Earth and go all the way down to a single tree and its record.",
   sampleNote: "Sample data for this preview",
+  /** The section tag of the page's frame language. */
+  tag: "03 · Where it grows",
+  /** The phrase of the heading that is set in bold light green. */
+  headingEmphasis: "Every tree",
+  /** The two ways in at the Earth level. */
+  tour: "Take the tour",
+  find: "Find a tree",
 };
 
 export type TpiTree = {
@@ -29,6 +36,18 @@ export type TpiTree = {
   /** Who it was planted for. SAMPLE. */
   dedication: string;
   by: string;
+};
+
+/** A camera pose over a site: how close, how tilted, which way it looks. */
+export type TpiCamera = { zoom: number; pitch: number; bearing: number };
+
+/** A place near the plot that the map marks with an icon. SAMPLE. */
+export type TpiPlace = {
+  kind: "nursery" | "photo";
+  /** [longitude, latitude] */
+  at: [number, number];
+  title: string;
+  note: string;
 };
 
 export type TpiProject = {
@@ -61,6 +80,39 @@ export type TpiProject = {
   person: { name: string; role: string; quote: string; photo: string; alt: string };
   /** A handful of individual trees inside the plot that can be traced. SAMPLE. */
   trees_sample: TpiTree[];
+
+  /* ---- Added for the map (section 3). Everything below is SAMPLE as well. ---- */
+
+  /** The site's number on the map: "01", "02". */
+  no: string;
+  /** Latin names, in the order of `species`. */
+  latin: string[];
+  /** How the map looks at the site and at one tree. */
+  camera: { site: TpiCamera; tree: TpiCamera };
+  /**
+   * The plot whose trees are mapped one by one. `outline` is hand-drawn, in metres
+   * east and north of `center`. Rows run along `rowBearing` (degrees, anticlockwise
+   * from east) and follow the slope loosely. Tree numbers start at `firstNo`.
+   */
+  plot: {
+    name: string;
+    outline: [number, number][];
+    rowBearing: number;
+    rowGap: number;
+    treeGap: number;
+    seed: number;
+    firstNo: number;
+    /** Share of each species among the generated trees, in the order of `species`. */
+    mix: number[];
+  };
+  /** Planting days of the plot: on `date` (ISO), every tree number up to `upTo` was in the ground. */
+  planting: { date: string; upTo: number }[];
+  /** The field check behind `survival`, and the next one that is due. ISO dates. */
+  fieldCheck: { date: string; label: string };
+  nextCheck: { date: string; label: string };
+  /** One known ledger entry, used to place the others. */
+  ledger: { date: string; block: number; perDay: number };
+  places: TpiPlace[];
 };
 
 export const projects: TpiProject[] = [
@@ -128,6 +180,59 @@ export const projects: TpiProject[] = [
         by: "Yusuf and Maryam",
       },
     ],
+
+    no: "01",
+    latin: ["Olea europaea", "Ceratonia siliqua", "Prunus dulcis"],
+    camera: {
+      site: { zoom: 15.1, pitch: 46, bearing: -22 },
+      tree: { zoom: 16.5, pitch: 36, bearing: -22 },
+    },
+    plot: {
+      name: "Plot A",
+      outline: [
+        [-176, -30],
+        [-174, 30],
+        [-146, 84],
+        [-96, 122],
+        [-28, 144],
+        [50, 150],
+        [116, 138],
+        [164, 100],
+        [186, 44],
+        [180, -16],
+        [142, -54],
+        [62, -68],
+        [-40, -66],
+        [-124, -68],
+      ],
+      rowBearing: 14,
+      rowGap: 9.4,
+      treeGap: 8.8,
+      seed: 128,
+      firstNo: 1,
+      mix: [0.5, 0.3, 0.2],
+    },
+    planting: [
+      { date: "2026-02-26", upTo: 62 },
+      { date: "2026-03-05", upTo: 126 },
+      { date: "2026-03-12", upTo: 190 },
+      { date: "2026-03-19", upTo: 250 },
+      { date: "2026-03-26", upTo: 316 },
+      { date: "2026-04-02", upTo: 378 },
+      { date: "2026-04-09", upTo: 432 },
+      { date: "2026-04-16", upTo: 476 },
+      { date: "2026-11-05", upTo: 500 },
+      { date: "2026-11-12", upTo: 523 },
+      { date: "2026-11-19", upTo: 543 },
+      { date: "2026-11-26", upTo: 560 },
+    ],
+    fieldCheck: { date: "2026-09-17", label: "6-month field check" },
+    nextCheck: { date: "2027-03-18", label: "12-month check" },
+    ledger: { date: "2026-03-12", block: 18204117, perDay: 147785 / 21 },
+    places: [
+      { kind: "nursery", at: [-8.07985, 31.17766], title: "Partner nursery", note: "Seedlings raised here" },
+      { kind: "photo", at: [-8.07679, 31.18175], title: "Latest field photo", note: "3 weeks ago, 11 Nov 2026" },
+    ],
   },
   {
     id: "id",
@@ -193,5 +298,200 @@ export const projects: TpiProject[] = [
         by: "Halcyon Studio",
       },
     ],
+
+    no: "02",
+    latin: ["Durio zibethinus", "Syzygium aromaticum", "Coffea canephora"],
+    camera: {
+      site: { zoom: 15.1, pitch: 46, bearing: 26 },
+      tree: { zoom: 16.5, pitch: 36, bearing: 26 },
+    },
+    plot: {
+      name: "Plot C",
+      outline: [
+        [-176, -96],
+        [-190, -18],
+        [-158, 52],
+        [-98, 78],
+        [-52, 132],
+        [28, 144],
+        [104, 112],
+        [142, 58],
+        [192, 30],
+        [204, -44],
+        [150, -104],
+        [66, -92],
+        [10, -140],
+        [-84, -150],
+      ],
+      rowBearing: -24,
+      rowGap: 9.6,
+      treeGap: 9,
+      seed: 4417,
+      firstNo: 4401,
+      mix: [0.3, 0.35, 0.35],
+    },
+    planting: [
+      { date: "2026-01-21", upTo: 4540 },
+      { date: "2026-01-28", upTo: 4700 },
+      { date: "2026-02-04", upTo: 4870 },
+      { date: "2026-02-09", upTo: 5024 },
+      { date: "2026-11-04", upTo: 5042 },
+      { date: "2026-11-18", upTo: 5056 },
+    ],
+    fieldCheck: { date: "2026-08-12", label: "6-month field check" },
+    nextCheck: { date: "2027-01-20", label: "12-month check" },
+    ledger: { date: "2026-01-21", block: 17880264, perDay: 132469 / 19 },
+    places: [
+      { kind: "nursery", at: [106.62909, -6.45106], title: "Cooperative nursery", note: "Seedlings raised here" },
+      { kind: "photo", at: [106.63468, -6.45014], title: "Latest field photo", note: "2 weeks ago, 18 Nov 2026" },
+    ],
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/* The map section's own words                                                 */
+/* -------------------------------------------------------------------------- */
+
+/** The four levels of the map, in scroll order. */
+export const whereLevels = [
+  { key: "earth", label: "Earth", chip: "Plant a tree" },
+  { key: "ma", label: "Morocco", chip: "Plant in Morocco" },
+  { key: "tree", label: "One tree", chip: "Plant a tree like this" },
+  { key: "id", label: "Indonesia", chip: "Plant in Indonesia" },
+] as const;
+
+/** Where the floating chip leads from every level. */
+export const whereChipHref = "#plant";
+
+/** The tree the tour stops at. */
+export const whereTourTree = "TPI-MA-000128";
+
+/** The time axis: the first planting year, up to the date of the figures, then what is due. ISO dates. */
+export const whereAxis = {
+  from: "2026-01-01",
+  today: "2026-12-02",
+  to: "2027-04-01",
+};
+
+export const whereUi = {
+  levelsLabel: "Map levels",
+  viewfinder: {
+    earth: "All projects",
+    projects: "projects",
+    funded: "trees funded",
+    inGround: "in the ground",
+    site: "Site",
+    tree: "Tree",
+    free: "Free look",
+  },
+  totals: {
+    title: "All projects",
+    funded: "Funded",
+    inGround: "In the ground",
+    area: "Area",
+    countries: "Countries",
+  },
+  panel: {
+    title: "Projects",
+    open: "Go to",
+    funded: "Funded",
+    inGround: "In the ground",
+    trees: "trees",
+    share: "of funded trees are planted",
+    survival: "Survival",
+    area: "Area",
+    hectares: "ha",
+    species: "Species",
+    partner: "Partner",
+    since: "Since",
+    updated: "Updated",
+    code: "Site code",
+    method: "Field count by partner",
+    showArea: "Show project area",
+    photoCredit: "Photo",
+    sites: "sites",
+    fundedShort: "funded",
+    sampleImage: "Sample image",
+    at: "at the",
+    mapped: "Mapped",
+    mappedIn: "trees, one by one, in",
+  },
+  record: {
+    title: "Tree record",
+    seal: "Verified record",
+    pending: "Funded, to be planted",
+    site: "Site",
+    position: "Position",
+    planned: "Planned position",
+    planted: "Planted",
+    plantedBy: "Planted by",
+    fundedBy: "Funded by",
+    dedication: "Dedication",
+    privateBy: "Private supporter",
+    privateDedication: "Kept private",
+    positionNote: "Sample record. Position shown to the nearest metre.",
+    lifeLine: "Life line",
+    steps: {
+      funded: "Funded",
+      nursery: "Nursery",
+      planted: "Planted",
+      geotagged: "Geotagged and photographed",
+      verified: "Verified",
+      recorded: "Recorded on chain",
+      planting: "Planting",
+    },
+    due: "due",
+    evidence: "Evidence",
+    evidenceDone: "1 photo, 1 GPS point, 1 field check",
+    evidenceNone: "None yet. It starts on planting day.",
+    ledger: "Ledger entry",
+    block: "block",
+    ledgerNote: "A tamper-evident record of the steps above.",
+    prev: "Previous record",
+    next: "Next record",
+    prevShort: "Previous",
+    nextShort: "Next",
+    close: "Back to the site",
+    behind: "The person behind it",
+    partRecord: "Record",
+    partPerson: "Person",
+    of: "of",
+    stepsDone: "steps done",
+    hover: "Open the record of",
+  },
+  time: {
+    title: "Planting season",
+    slider: "Date on the map",
+    play: "Play the planting season",
+    pause: "Pause",
+    inGround: "in the ground",
+    of: "of",
+    mapped: "mapped trees",
+    legendPlanted: "in the ground",
+    legendDue: "funded, to be planted",
+    today: "Today",
+  },
+  controls: {
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    earth: "Back to Earth",
+    recentre: "Back to the tree",
+    group: "Map controls",
+  },
+  pin: {
+    go: "Go to",
+    funded: "funded",
+  },
+  gesture: {
+    windows: "Drag to move · Ctrl and scroll to zoom",
+    mac: "Drag to move · ⌘ and scroll to zoom",
+    mobile: "Two fingers move the map",
+  },
+  credits: "Map credits",
+  status: {
+    earth: "The Earth, with both projects",
+    site: "Planting site",
+    tree: "Tree record",
+  },
+  fallback: "The map needs WebGL, which this browser has switched off. The projects and the sample record are all here.",
+};
