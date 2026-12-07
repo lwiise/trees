@@ -12,6 +12,8 @@
  */
 
 export const opening = {
+  /** The section tag of the page's frame language. */
+  tag: "01 · Then Plant It",
   eyebrow: "Morocco · Indonesia",
   primary: { label: "Plant your first tree today", href: "#plant" },
   secondary: { label: "Calculate carbon footprint", href: "#footprint" },
@@ -20,6 +22,8 @@ export const opening = {
 };
 
 export const how = {
+  /** The section tag of the page's frame language. */
+  tag: "02 · How it works",
   eyebrow: "How it works",
   heading: "Local impact with global benefits",
 };
@@ -85,7 +89,8 @@ export const sampleRecord = {
 /** SAMPLE growth curve for "Then watch it grow": day and height in centimetres. */
 export const sampleGrowth = {
   days: 240,
-  heightCm: 26,
+  /** The last point equals the height the sapling on stage reaches, so chart and readout agree. */
+  heightCm: 25,
   points: [
     [0, 0],
     [20, 2],
@@ -93,12 +98,97 @@ export const sampleGrowth = {
     [75, 9],
     [110, 14],
     [150, 19],
-    [195, 23],
-    [240, 26],
+    [195, 22.5],
+    [240, 25],
   ] as [number, number][],
   cards: [
     { id: "height", label: "Height", unit: "cm" },
     { id: "days", label: "In the ground", unit: "days" },
     { id: "leaves", label: "Leaves", unit: "" },
   ],
+};
+
+/* ------------------------------------------------------------------------- */
+/* Added with the scroll story: small labels of the stage and its instruments. */
+/* ------------------------------------------------------------------------- */
+
+/** The five beats of the story, as the chapter rail names them. */
+export const storyBeats = [
+  { id: "opening", label: "Opening" },
+  { id: "name", label: "The name" },
+  { id: "plant", label: "Plant" },
+  { id: "trace", label: "Trace" },
+  { id: "grow", label: "Grow" },
+] as const;
+
+export type StoryBeatId = (typeof storyBeats)[number]["id"];
+
+/** What the floating chip offers in each beat (none during the opening: the hero has its own buttons). */
+export const storyChips: Record<StoryBeatId, { label: string; href: string } | null> = {
+  opening: null,
+  name: { label: "Plant a tree", href: "#plant" },
+  plant: { label: "Plant a tree", href: "#plant" },
+  trace: { label: "See where it grows", href: "#where" },
+  grow: { label: "Open the dashboard", href: "#track" },
+};
+
+export const storyUi = {
+  skip: "Skip story",
+  skipHref: "#where",
+  scroll: "Scroll",
+  rail: "Chapters of the story",
+  loading: "Loading the sapling",
+  drag: "Drag to turn",
+  /** The live readout of the sapling on stage: its sample id, then figures measured from the 3D plant. */
+  readout: { day: "Day", unit: "cm", leaf: "leaf", leaves: "leaves" },
+  ruler: { unit: "cm", ground: "Ground" },
+  sample: "Sample data",
+  sampleLong: "Sample data for this preview",
+};
+
+/** The instrument of "Then plant it": choose one of the two projects. Rows come from tpi-map `projects`. */
+export const plantCard = {
+  title: "Choose a project",
+  step: "Step 1 of 3",
+  chosen: "Chosen",
+  choose: "Choose",
+  note: "Sample data",
+};
+
+/** The instrument of "Then trace it": the steps and the record that fills in. */
+export const traceCard = {
+  title: "Trace",
+  record: "Record",
+  note: "Sample record",
+  toMap: "See it on the map",
+  toMapHref: "#where",
+  pending: "Pending",
+  rows: {
+    id: "Tree",
+    species: "Species",
+    coords: "Position",
+    planted: "Planted",
+    photo: "Photo",
+    partner: "Checked by",
+    hash: "Hash",
+    block: "Block",
+    status: "Status",
+  },
+  /** The step of the short strip on phones: "Step 2 of 4". */
+  stepOf: (n: number, of: number) => `Step ${n} of ${of}`,
+};
+
+/** SAMPLE: what differs for the second project when the visitor chooses it in "Then plant it". */
+export const sampleRecordExtra = {
+  ma: { photo: "IMG_0428.JPG", coords: "31.1803° N, 8.0792° W" },
+  id: { photo: "IMG_0311.JPG", coords: "6.4492° S, 106.6321° E" },
+} as const;
+
+/** The instrument of "Then watch it grow". Figures are read from the sapling on stage. */
+export const growCard = {
+  title: "Growth",
+  chart: "Height over time",
+  axisX: "Days",
+  axisY: "cm",
+  note: "Sample data",
 };

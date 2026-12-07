@@ -46,8 +46,8 @@ export type Frame = {
   left: number;
   top: number;
   bottom: number;
-  /** The big figure under the window: its box on the stage. Map labels keep clear of it. */
-  figure: { x: number; y: number; w: number; h: number };
+  /** The cell with the big figure under the window, where there is one: its box on the stage. Map labels keep clear of it. */
+  figure: { x: number; y: number; w: number; h: number } | null;
 };
 
 export type Readout = { lng: number; lat: number; zoom: number; metresPerPixel: number };
@@ -407,15 +407,17 @@ export class Engine {
     block(globeAt(f.cx - half + 62, f.cy - half - 13, earth, f), 1, 9, 1, 20);
     if (!f.phone) block(globeAt(f.cx - half - 62, f.cy + half - 58, earth, f), 1, 6, 4, 24);
 
-    // The big figure: under the window at the Earth, and at each site.
-    const chars = Math.max(6, Math.round(f.figure.w / 17));
-    const lines = f.figure.h > 50 ? 3 : 2;
-    const fx = f.figure.x + f.figure.w / 2;
-    const fy = f.figure.y + f.figure.h / 2;
-    block(globeAt(fx, fy, earth, f), 1, chars, lines, 28);
-    for (const p of projects) {
-      const cam = cameraFor({ mode: "site", project: p.id, tree: null }, f);
-      block(groundAt(cam, f, fx - f.cx, fy - f.cy), 0, chars, lines, 28);
+    // The cell with the big figure: under the window at the Earth, and at each site.
+    if (f.figure) {
+      const chars = Math.max(6, Math.round(f.figure.w / 16.5));
+      const lines = Math.max(2, Math.round(f.figure.h / 31));
+      const fx = f.figure.x + f.figure.w / 2;
+      const fy = f.figure.y + f.figure.h / 2;
+      block(globeAt(fx, fy, earth, f), 1, chars, lines, 28);
+      for (const p of projects) {
+        const cam = cameraFor({ mode: "site", project: p.id, tree: null }, f);
+        block(groundAt(cam, f, fx - f.cx, fy - f.cy), 0, chars, lines, 28);
+      }
     }
     void this.map.getSource<GeoJSONSource>(SRC.clear)?.setData({ type: "FeatureCollection", features: blocks });
   }
@@ -850,11 +852,13 @@ export async function createEngine(opts: EngineOptions): Promise<Engine | null> 
       canvasContextAttributes: { antialias: true },
     });
     map.touchZoomRotate.disableRotation();
+    // The keys do not move this map (arrows change the level), so the canvas is not a stop for
+    // the Tab key: the pins, the level rail, the lists and the zoom buttons are.
+    map.getCanvas().tabIndex = -1;
     map.setVerticalFieldOfView(FIELD_OF_VIEW);
     map.jumpTo(camera);
     // The engine switches features on and off and fills sources: all of them have to exist first.
     await map.once("style.load");
-    (window as unknown as { __tpmMap?: MlMap }).__tpmMap = map; // DEBUG-ONLY, removed before delivery
     const engine = new Engine(lib, map, opts);
     engine.prepare();
     return engine;

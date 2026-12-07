@@ -1,0 +1,1455 @@
+/* Sections 1 and 2: the opening and "How it works", one pinned scroll film.
+   Every class here starts with tps-. Colours are the brand's own. */
+
+/* ---------- The tall wrapper and the pinned stage ---------- */
+
+.tps-story {
+  /* Scroll budget: 720vh of story plus the stage itself. */
+  --tps-budget: 720;
+  --tps-top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + clamp(1.6rem, 3.4vh, 2.6rem));
+  --tps-foot: clamp(1.1rem, 2.6vw, 2.5rem);
+  --tps-in: calc(var(--tpi-gutter) + 1.35rem);
+  --tps-col: clamp(17rem, 23.5vw, 22.5rem);
+  --tps-claim: var(--tpi-fs-jumbo);
+  --tps-claim-y: -7.5vh;
+  --tps-card-bg: rgb(24 34 25 / 0.62);
+  --tps-card-line: rgb(242 239 232 / 0.16);
+  --tps-teal: var(--tpi-teal-1);
+
+  position: relative;
+  height: calc((var(--tps-budget) + 100) * 1vh);
+  pointer-events: none;
+}
+
+.tps-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  color: var(--tpi-text);
+}
+.tps-pin[data-stage="cream"] {
+  --tps-card-bg: rgb(250 248 243 / 0.78);
+  --tps-card-line: rgb(7 77 67 / 0.16);
+  --tps-teal: var(--tpi-teal-3);
+}
+
+/* Where the navigation's "How it works" lands. */
+.tps-anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* ---------- Back layers: the stage colour, the night, the frame ---------- */
+
+.tps-bg,
+.tps-night {
+  position: absolute;
+  inset: 0;
+}
+.tps-bg {
+  z-index: 1;
+  background: var(--tpi-deep);
+}
+.tps-pin[data-stage="cream"] .tps-bg {
+  background: var(--tpi-cream);
+}
+/* The night lies below the scan line. The clip is moved every frame. */
+.tps-night {
+  z-index: 3;
+  background: var(--tpi-night);
+  clip-path: inset(0 0 0 0);
+}
+.tps-story[data-mode="still"] .tps-night {
+  clip-path: none !important;
+}
+
+.tps-frame .tpi-mark {
+  left: var(--tpi-gutter);
+}
+.tps-frame .tpi-mark[data-m="tr"],
+.tps-frame .tpi-mark[data-m="br"] {
+  left: auto;
+  right: var(--tpi-gutter);
+  margin-right: -4px;
+}
+.tps-frame .tpi-mark[data-m="tl"],
+.tps-frame .tpi-mark[data-m="tr"] {
+  top: calc(var(--tps-top) + 0.35rem);
+}
+.tps-frame .tpi-mark[data-m="bl"],
+.tps-frame .tpi-mark[data-m="br"] {
+  bottom: calc(var(--tps-foot) + 0.3rem);
+}
+.tps-frame .tpi-mark {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  background: var(--tpi-text-faint);
+}
+.tps-frame .tpi-mark[data-m="tr"],
+.tps-frame .tpi-mark[data-m="br"] {
+  margin: -2.5px -3px -2.5px 0;
+}
+
+/* ---------- The huge claims, behind the plant ---------- */
+
+.tps-claims {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.tps-claims__x {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+.tps-claim {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: var(--tps-claim);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+  translate: 0 var(--tps-claim-y);
+  opacity: 0;
+  visibility: hidden;
+}
+.tps-claim > span {
+  display: block;
+}
+.tps-claim__b {
+  font-weight: 800;
+  color: var(--tpi-accent);
+}
+/* In the drawn world the type is drawn too: an outline, like everything else under the scan. */
+.tps-claims--night .tps-claim {
+  color: var(--tpi-night);
+  -webkit-text-stroke: 2px rgb(242 239 232 / 0.3);
+  paint-order: stroke fill;
+}
+.tps-claims--night .tps-claim__b {
+  color: var(--tpi-night);
+  -webkit-text-stroke-color: rgb(184 229 186 / 0.62);
+}
+
+/* The three words that leave the quotation and become the first claim. */
+.tps-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--tps-claim);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.tps-fly > span {
+  position: absolute;
+  top: 0;
+  display: grid;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.tps-fly > span[data-side="right"] {
+  right: 0;
+  justify-items: end;
+  transform-origin: 100% 0;
+}
+.tps-fly > span[data-side="left"] {
+  left: 0;
+}
+.tps-fly i {
+  grid-area: 1 / 1;
+  font-style: normal;
+}
+
+/* ---------- The canvas, the stills, the drag surface, the drawing over it ---------- */
+
+.tps-canvas {
+  z-index: 5;
+}
+.tps-stills {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.tps-stills img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+}
+.tps-drag {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  touch-action: pan-y;
+  cursor: grab;
+  pointer-events: none;
+}
+.tps-drag[data-on="1"] {
+  pointer-events: auto;
+}
+.tps-drag[data-held="1"] {
+  cursor: grabbing;
+}
+.tps-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tps-svg text {
+  font-family: var(--tpi-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.tps-svg .tps-thin {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The inks of the drawing: one colour above the scan line, one below it. */
+.tps-stop--day,
+.tps-stop--night {
+  stop-color: #f2efe8;
+}
+.tps-stop--aday,
+.tps-stop--anight {
+  stop-color: #b8e5ba;
+}
+.tps-pin[data-stage="cream"] .tps-stop--day {
+  stop-color: #074d43;
+}
+.tps-pin[data-stage="cream"] .tps-stop--aday {
+  stop-color: #4f8a5b;
+}
+/* The hand-over: the edge of the opening circle and the dot the plant has become. */
+.tps-ring {
+  stroke: var(--tpi-mid);
+  stroke-width: 1;
+}
+.tps-land {
+  fill: var(--tpi-light);
+}
+
+/* A soft shade under the hero headline: the lamp does not reach the foreground. */
+.tps-shade {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 7;
+  height: 58%;
+  background: linear-gradient(to top, rgb(5 44 39 / 0.82) 0%, rgb(5 44 39 / 0.62) 34%, rgb(5 44 39 / 0) 100%);
+  pointer-events: none;
+}
+
+/* ---------- Front: what is read ---------- */
+
+.tps-sec {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+.tps-sec a,
+.tps-sec button {
+  pointer-events: auto;
+}
+
+/* A block that the film shows and hides. Hidden until the film says otherwise. */
+.tps-blk {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tps-k {
+  margin: 0;
+  font-family: var(--tpi-mono);
+  font-size: var(--tpi-fs-mono);
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpi-text-faint);
+}
+
+/* -- Hero -- */
+
+.tps-hero {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--tps-foot) + clamp(3.2rem, 8.2vh, 5.4rem));
+  width: min(100% - 2 * var(--tps-in), 78rem);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.tps-h1 {
+  max-width: 21.5em;
+  font-size: calc(var(--tpi-fs-hero) * 0.83);
+  line-height: 1;
+}
+.tps-h1 .tps-w {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.14em 0.05em 0.2em;
+  margin: -0.14em -0.05em -0.2em;
+  vertical-align: top;
+}
+.tps-h1 .tps-w > span {
+  display: inline-block;
+  transition: transform var(--tpi-t-reveal) var(--tpi-ease-inout);
+  transition-delay: calc(var(--l, 0) * 0.1s);
+}
+.tps-pin[data-intro="0"] .tps-h1 .tps-w > span {
+  transform: translateY(118%);
+}
+.tps-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: clamp(1.4rem, 3.4vh, 2.2rem);
+}
+/* Pieces that simply fade in when the opening has played. */
+.tps-in {
+  transition: opacity var(--tpi-t-fade) var(--tpi-ease);
+  transition-delay: var(--d, 0s);
+}
+.tps-pin[data-intro="0"] .tps-in {
+  opacity: 0;
+}
+
+.tps-corner {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+}
+.tps-corner--tl {
+  left: var(--tpi-gutter);
+  top: var(--tps-top);
+  margin-left: -2.5px;
+}
+.tps-corner--tr {
+  right: var(--tps-in);
+  top: var(--tps-top);
+}
+.tps-corner--tr.tpi-tag::before {
+  order: 2;
+}
+.tps-corner--bl {
+  left: var(--tpi-gutter);
+  bottom: var(--tps-foot);
+  margin-left: -2.5px;
+}
+
+/* The cue of the first screen: a tick line and a few words. */
+.tps-cue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--tps-foot);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--tpi-text-soft);
+}
+.tps-cue i {
+  display: block;
+  width: 1px;
+  height: 1.5rem;
+  background: var(--tpi-line-strong);
+  transform-origin: 50% 0;
+  animation: tps-cue 2.4s var(--tpi-ease-inout) infinite;
+}
+@keyframes tps-cue {
+  0% {
+    transform: scaleY(0);
+  }
+  45%,
+  60% {
+    transform: scaleY(1);
+    transform-origin: 50% 0;
+  }
+  61% {
+    transform-origin: 50% 100%;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+  }
+}
+
+/* -- Why the name: the quotation -- */
+
+.tps-name {
+  position: absolute;
+  left: var(--tps-in);
+  top: 50%;
+  width: min(52vw, 47rem);
+  translate: 0 -52%;
+}
+.tps-name__label {
+  margin: 0 0 clamp(1.1rem, 2.6vh, 1.8rem) calc(-1.35rem - 2.5px);
+}
+.tps-quote {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.45rem, 2.72vw, 3.3rem);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+}
+.tps-quote__line {
+  display: block;
+  text-wrap: balance;
+}
+.tps-quote__line + .tps-quote__line {
+  margin-top: 0.14em;
+}
+.tps-quote .tpi-ch {
+  position: relative;
+  display: inline-block;
+}
+/* The same word again in the accent colour, faded in over it: only opacity moves. */
+.tps-quote .tps-nw__a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--tpi-accent);
+  opacity: 0;
+}
+.tps-attr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin: clamp(1.2rem, 3vh, 2rem) 0 0;
+  color: var(--tpi-text-soft);
+}
+.tps-attr i {
+  width: 1.6rem;
+  height: 1px;
+  background: var(--tpi-line-strong);
+}
+
+/* -- How it works: the head (tag, heading, counter) -- */
+
+.tps-head {
+  position: absolute;
+  left: var(--tpi-gutter);
+  top: var(--tps-top);
+  width: var(--tps-col);
+}
+.tps-head .tpi-tag {
+  margin: 0 0 0 -2.5px;
+}
+.tps-h2 {
+  margin: 0.95rem 0 0 1.35rem;
+  font-size: calc(var(--tpi-fs-h3) * 0.94);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.tps-count {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 1.05rem 0 0 1.35rem;
+  color: var(--tpi-text-soft);
+}
+.tps-count__n {
+  position: relative;
+  display: inline-grid;
+}
+.tps-count__n > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  color: var(--tpi-text);
+}
+.tps-count i {
+  flex: 1;
+  max-width: 5.5rem;
+  height: 1px;
+  background: var(--tpi-line-strong);
+}
+
+/* -- A chapter: kicker and text bottom-left, one instrument on the right -- */
+
+.tps-copy {
+  position: absolute;
+  left: var(--tps-in);
+  bottom: calc(var(--tps-foot) + clamp(2.6rem, 7vh, 4.6rem));
+  width: var(--tps-col);
+}
+.tps-kicker {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.62vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.tps-text {
+  margin: 0.8rem 0 0;
+  font-size: var(--tpi-fs-body);
+  line-height: 1.5;
+  color: var(--tpi-text-soft);
+  text-wrap: pretty;
+}
+
+.tps-card {
+  position: absolute;
+  right: calc(var(--tps-in) + 2.4rem);
+  top: 50%;
+  width: var(--tps-col);
+  translate: 0 -50%;
+  padding: 1.15rem 1.2rem 1.1rem;
+  background: var(--tps-card-bg);
+  border: 1px solid var(--tps-card-line);
+  border-radius: var(--tpi-radius-lg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  pointer-events: auto;
+}
+.tps-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.85rem;
+}
+.tps-card__title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.tps-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 0.85rem;
+}
+.tps-note {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--tpi-text-faint);
+}
+.tps-note::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+/* The project rows: real buttons, the chosen one is marked. */
+.tps-rows {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tps-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+  width: 100%;
+  padding: 0.72rem 0.8rem;
+  border: 1px solid var(--tps-card-line);
+  border-radius: var(--tpi-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.3s var(--tpi-ease),
+    background-color 0.3s var(--tpi-ease);
+}
+.tps-row:hover {
+  border-color: var(--tpi-line-strong);
+}
+.tps-row[aria-pressed="true"] {
+  border-color: var(--tpi-accent);
+  background: rgb(184 229 186 / 0.09);
+}
+.tps-row__mark {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1px solid var(--tpi-line-strong);
+  border-radius: 50%;
+}
+.tps-row__mark::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tpi-accent);
+  scale: 0;
+  transition: scale 0.4s var(--tpi-ease-out);
+}
+.tps-row[aria-pressed="true"] .tps-row__mark {
+  border-color: var(--tpi-accent);
+}
+.tps-row[aria-pressed="true"] .tps-row__mark::after {
+  scale: 1;
+}
+.tps-row__name {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.tps-row__name small {
+  margin-left: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--tpi-text-soft);
+}
+.tps-row__sub {
+  grid-column: 2;
+  color: var(--tpi-text-faint);
+}
+.tps-row__state {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  color: var(--tpi-text-faint);
+}
+.tps-row[aria-pressed="true"] .tps-row__state {
+  color: var(--tpi-accent);
+}
+
+.tps-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--tps-top) + 0.1rem);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--tpi-text-soft);
+  white-space: nowrap;
+}
+.tps-hint svg {
+  width: 1.5rem;
+  height: 0.7rem;
+}
+
+/* -- Trace: the steps and the record -- */
+
+.tps-card--trace {
+  padding-bottom: 1rem;
+}
+.tps-steps {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tps-step;
+}
+.tps-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem 1fr auto;
+  align-items: start;
+  gap: 0 0.55rem;
+  padding: 0.42rem 0;
+  opacity: 0.34;
+}
+.tps-step__n {
+  padding-top: 0.2rem;
+  color: var(--tpi-text-soft);
+}
+.tps-step__label {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.tps-step__detail {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: var(--tpi-text-soft);
+}
+.tps-step__check {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.12rem;
+  color: var(--tps-teal);
+  opacity: 0;
+}
+
+.tps-rec {
+  margin: 0.75rem 0 0;
+  padding: 0.8rem 0 0;
+  border-top: 1px solid var(--tps-card-line);
+}
+.tps-rec__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+}
+.tps-rec dl {
+  display: grid;
+  gap: 0.28rem;
+  margin: 0;
+}
+.tps-rec dl > div {
+  display: grid;
+  grid-template-columns: 5.4rem 1fr;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+.tps-rec dt,
+.tps-rec dd {
+  margin: 0;
+  font-family: var(--tpi-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.tps-rec dt {
+  text-transform: uppercase;
+  color: var(--tpi-text-faint);
+}
+.tps-rec dd {
+  color: var(--tpi-text);
+  opacity: 0;
+  overflow-wrap: anywhere;
+}
+.tps-rec dd[data-row="status"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--tps-teal);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.tps-rec dd[data-row="status"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--tpi-line-strong);
+  border-radius: var(--tpi-radius);
+  color: var(--tpi-text);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    border-color 0.3s var(--tpi-ease),
+    background-color 0.3s var(--tpi-ease);
+}
+.tps-link:hover {
+  border-color: var(--tpi-text);
+  background: var(--tpi-glass);
+}
+.tps-link svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* -- Grow: the figures, the small chart, the quiet note -- */
+
+.tps-figs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+}
+.tps-figs > div {
+  min-width: 0;
+}
+.tps-figs dt {
+  margin: 0;
+}
+.tps-figs dd {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.35rem, 1.9vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tps-figs dd small {
+  margin-left: 0.22em;
+  font-size: 0.44em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--tpi-text-soft);
+}
+.tps-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.9rem;
+  overflow: visible;
+}
+.tps-chart text {
+  font-family: var(--tpi-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  fill: var(--tpi-text-faint);
+  text-transform: uppercase;
+}
+.tps-chart .tps-chart__axis {
+  stroke: var(--tpi-line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.tps-chart .tps-chart__grid {
+  stroke: var(--tpi-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.tps-chart .tps-chart__line {
+  fill: none;
+  stroke: var(--tpi-accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.tps-chart .tps-chart__rest {
+  fill: none;
+  stroke: var(--tpi-line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+.tps-chart .tps-chart__dot {
+  fill: var(--tpi-accent);
+}
+.tps-charity {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0 0;
+  border-top: 1px solid var(--tps-card-line);
+}
+.tps-charity p {
+  margin: 0;
+}
+.tps-charity__text {
+  margin-top: 0.4rem !important;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--tpi-text-soft);
+  text-wrap: pretty;
+}
+.tps-charity__src {
+  margin-top: 0.4rem !important;
+}
+
+/* ---------- Always there: rail, readout, skip, scroll cue ---------- */
+
+.tps-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.tps-hud [data-tone] {
+  transition: color 0.3s var(--tpi-ease);
+}
+
+.tps-rail {
+  position: absolute;
+  right: calc(var(--tpi-gutter) - 1px);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tps-rail button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  height: 1.65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tpi-text-faint);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tps-rail button span {
+  font-family: var(--tpi-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 4px 0;
+  transition:
+    opacity 0.35s var(--tpi-ease),
+    translate 0.5s var(--tpi-ease-out);
+}
+.tps-rail button i {
+  display: block;
+  width: 0.7rem;
+  height: 1px;
+  background: currentColor;
+  transition:
+    width 0.5s var(--tpi-ease-out),
+    background-color 0.3s var(--tpi-ease);
+}
+.tps-rail button:hover,
+.tps-rail button:focus-visible,
+.tps-rail button[aria-current="step"] {
+  color: var(--tpi-text);
+}
+.tps-rail button:hover span,
+.tps-rail button:focus-visible span,
+.tps-rail button[aria-current="step"] span {
+  opacity: 1;
+  translate: 0 0;
+}
+.tps-rail button[aria-current="step"] i {
+  width: 1.7rem;
+  background: var(--tpi-accent);
+}
+
+.tps-rail {
+  transition: opacity var(--tpi-t-fade) var(--tpi-ease) 1.1s;
+}
+.tps-pin[data-intro="0"] .tps-rail {
+  opacity: 0;
+  transition: none;
+}
+
+.tps-readout {
+  position: absolute;
+  right: var(--tps-in);
+  bottom: var(--tps-foot);
+  margin: 0;
+  color: var(--tpi-text-soft);
+  white-space: nowrap;
+}
+.tps-readout b {
+  font-weight: 400;
+  color: var(--tpi-text);
+}
+
+/* First focusable thing on the page. Hidden during the hero, then bottom right. */
+.tps-skip {
+  position: absolute;
+  z-index: 11;
+  right: var(--tps-in);
+  bottom: calc(var(--tps-foot) + 1.55rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-family: var(--tpi-mono);
+  font-size: var(--tpi-fs-mono);
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--tpi-text-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--tpi-t-fade) var(--tpi-ease),
+    color 0.3s var(--tpi-ease);
+}
+.tps-skip svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.tps-skip[data-on="1"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.tps-skip:hover {
+  color: var(--tpi-text);
+}
+.tps-skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  color: var(--tpi-text);
+}
+.tps-skip:not([data-on="1"]):focus-visible {
+  right: auto;
+  bottom: auto;
+  left: var(--tps-in);
+  top: 1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--tpi-night);
+  color: var(--tpi-cream);
+  border-radius: var(--tpi-radius);
+}
+
+/* The small cue that comes back whenever the film holds. */
+.tps-scroll {
+  position: absolute;
+  right: calc(var(--tpi-gutter) - 0.72rem);
+  top: calc(50% + 6.4rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--tpi-text-soft);
+  opacity: 0;
+  transition: opacity var(--tpi-t-fade) var(--tpi-ease);
+}
+.tps-scroll[data-on="1"] {
+  opacity: 1;
+}
+.tps-scroll i {
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 1px solid var(--tpi-line-strong);
+  border-radius: 50%;
+}
+.tps-scroll svg {
+  width: 0.6rem;
+  height: 0.6rem;
+  animation: tps-nudge 2.2s var(--tpi-ease-inout) infinite;
+}
+.tps-scroll span {
+  writing-mode: vertical-rl;
+  font-family: var(--tpi-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@keyframes tps-nudge {
+  0%,
+  100% {
+    transform: translateY(-1.5px);
+  }
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+
+/* ---------- The loading layer and the first second ---------- */
+
+.tps-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  background: var(--tpi-night);
+  color: var(--tpi-cream);
+  /* If scripts never run, the layer leaves by itself. */
+  animation: tps-loader-out 0.5s linear 9s forwards;
+}
+.tps-loader[data-state="out"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.55s var(--tpi-ease),
+    visibility 0s linear 0.55s;
+}
+.tps-loader[data-state="gone"] {
+  display: none;
+}
+@keyframes tps-loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.tps-loader__mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  transition: opacity 0.35s var(--tpi-ease);
+}
+.tps-loader[data-state="ready"] .tps-loader__mid,
+.tps-loader[data-state="out"] .tps-loader__mid {
+  opacity: 0;
+}
+.tps-loader__mark {
+  width: 2.1rem;
+  height: auto;
+  color: var(--tpi-light);
+}
+.tps-loader__bar {
+  position: relative;
+  width: clamp(7rem, 12vw, 10rem);
+  height: 1px;
+  background: rgb(242 239 232 / 0.16);
+  overflow: hidden;
+}
+.tps-loader__bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--tpi-light);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--tpi-ease-out);
+}
+
+/* ---------- Tall and mid screens ---------- */
+
+/* Tablets and small laptops: the same film, tighter columns. */
+.tps-story[data-layout="mid"] {
+  --tps-col: clamp(15.5rem, 30vw, 19rem);
+  --tps-claim: clamp(3.4rem, 13vw, 9.5rem);
+}
+.tps-story[data-layout="mid"] .tps-card {
+  right: calc(var(--tps-in) + 1.6rem);
+}
+.tps-story[data-layout="mid"] .tps-name {
+  width: min(56vw, 34rem);
+}
+
+/* Phones: the plant above, the reading below, one block at a time. */
+.tps-story[data-layout="tall"] {
+  --tps-in: var(--tpi-gutter);
+  --tps-col: calc(100vw - 2 * var(--tpi-gutter));
+  --tps-top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 2.15rem);
+  --tps-foot: 1rem;
+  --tps-claim: clamp(3.3rem, 17.2vw, 6.4rem);
+  --tps-claim-y: -19svh;
+  --tps-read: 55svh;
+  --tps-chip: 4.4rem;
+}
+.tps-story[data-layout="tall"] .tps-claim {
+  white-space: normal;
+  width: 100%;
+}
+.tps-story[data-layout="tall"] .tps-shade {
+  height: 62%;
+}
+.tps-story[data-layout="tall"] .tps-hero {
+  bottom: calc(var(--tps-foot) + 3.1rem);
+  width: calc(100% - 2 * var(--tpi-gutter));
+}
+.tps-story[data-layout="tall"] .tps-h1 {
+  font-size: clamp(1.9rem, 8.4vw, 2.7rem);
+  line-height: 1.02;
+}
+.tps-story[data-layout="tall"] .tps-hero__cta {
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+}
+.tps-story[data-layout="tall"] .tps-hero__cta .tpi-btn {
+  width: 100%;
+}
+.tps-story[data-layout="tall"] .tps-corner--tr,
+.tps-story[data-layout="tall"] .tps-corner--bl {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-corner--tl {
+  left: var(--tpi-gutter);
+}
+.tps-story[data-layout="tall"] .tps-cue {
+  left: var(--tpi-gutter);
+  translate: 0 0;
+  flex-direction: row;
+  align-items: center;
+  bottom: calc(var(--tps-foot) + 0.2rem);
+}
+.tps-story[data-layout="tall"] .tps-cue i {
+  width: 1.4rem;
+  height: 1px;
+  animation: none;
+}
+.tps-story[data-layout="tall"] .tps-name {
+  top: var(--tps-read);
+  width: var(--tps-col);
+  translate: 0 0;
+}
+.tps-story[data-layout="tall"] .tps-name__label {
+  margin: 0 0 0.9rem -2.5px;
+}
+.tps-story[data-layout="tall"] .tps-quote {
+  font-size: clamp(1.32rem, 6.1vw, 2rem);
+  line-height: 1.18;
+}
+.tps-story[data-layout="tall"] .tps-attr {
+  margin-top: 0.95rem;
+}
+.tps-story[data-layout="tall"] .tps-head {
+  width: auto;
+  right: var(--tpi-gutter);
+}
+.tps-story[data-layout="tall"] .tps-h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tps-story[data-layout="tall"] .tps-count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin: 0;
+}
+.tps-story[data-layout="tall"] .tps-count i {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-copy {
+  top: var(--tps-read);
+  bottom: auto;
+}
+.tps-story[data-layout="tall"] .tps-kicker {
+  font-size: 1.28rem;
+}
+.tps-story[data-layout="tall"] .tps-text {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.42;
+}
+.tps-story[data-layout="tall"] .tps-card {
+  right: var(--tpi-gutter);
+  top: auto;
+  bottom: calc(var(--tps-foot) + var(--tps-chip));
+  translate: 0 0;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--tpi-radius-md);
+}
+.tps-story[data-layout="tall"] .tps-card__head {
+  margin-bottom: 0.55rem;
+}
+.tps-story[data-layout="tall"] .tps-card__title {
+  font-size: 0.9rem;
+}
+.tps-story[data-layout="tall"] .tps-card__foot {
+  margin-top: 0.55rem;
+}
+.tps-story[data-layout="tall"] .tps-card--plant .tps-card__foot {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-rows {
+  grid-template-columns: 1fr 1fr;
+}
+.tps-story[data-layout="tall"] .tps-row {
+  grid-template-columns: auto 1fr;
+  padding: 0.55rem 0.6rem;
+  gap: 0.1rem 0.55rem;
+}
+.tps-story[data-layout="tall"] .tps-row__name small,
+.tps-story[data-layout="tall"] .tps-row__state {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-row__sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tps-story[data-layout="tall"] .tps-hint {
+  top: auto;
+  bottom: calc(100svh - var(--tps-read) + 0.9rem);
+}
+/* The trace list becomes a strip: the active step, four dots, the record in two rows. */
+.tps-story[data-layout="tall"] .tps-steps {
+  display: grid;
+}
+.tps-story[data-layout="tall"] .tps-step {
+  grid-area: 1 / 1;
+  padding: 0;
+  opacity: 0;
+}
+.tps-story[data-layout="tall"] .tps-rec {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+}
+.tps-story[data-layout="tall"] .tps-rec__title {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-rec dl {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 0.8rem;
+}
+.tps-story[data-layout="tall"] .tps-rec dl > div {
+  grid-template-columns: 1fr;
+  gap: 0.05rem;
+}
+.tps-story[data-layout="tall"] .tps-rec dl > div[data-wide="0"] {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-rec dt,
+.tps-story[data-layout="tall"] .tps-rec dd {
+  font-size: 0.64rem;
+}
+.tps-dots {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-dots {
+  display: flex;
+  gap: 0.3rem;
+}
+.tps-dots i {
+  width: 1.05rem;
+  height: 2px;
+  background: var(--tpi-line-strong);
+}
+.tps-dots i[data-on="1"] {
+  background: var(--tps-teal);
+}
+.tps-story[data-layout="tall"] .tps-figs dd {
+  font-size: 1.4rem;
+}
+.tps-story[data-layout="tall"] .tps-chart {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-charity {
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+}
+.tps-story[data-layout="tall"] .tps-charity__text {
+  font-size: 0.8rem;
+  margin-top: 0.25rem !important;
+}
+.tps-story[data-layout="tall"] .tps-charity__src {
+  margin-top: 0.25rem !important;
+}
+/* The rail: a compact row of ticks under the navigation. */
+.tps-story[data-layout="tall"] .tps-rail {
+  left: 50%;
+  right: auto;
+  top: calc(var(--tpi-nav-top) + var(--tpi-nav-h) + 0.5rem);
+  translate: -50% 0;
+  flex-direction: row;
+  gap: 0.3rem;
+}
+.tps-story[data-layout="tall"] .tps-rail button {
+  width: 1.9rem;
+  height: 1.5rem;
+  justify-content: center;
+}
+.tps-story[data-layout="tall"] .tps-rail button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tps-story[data-layout="tall"] .tps-rail button i {
+  width: 100%;
+  height: 2px;
+  opacity: 0.6;
+}
+.tps-story[data-layout="tall"] .tps-rail button[aria-current="step"] i {
+  width: 100%;
+  opacity: 1;
+}
+.tps-story[data-layout="tall"] .tps-readout {
+  right: auto;
+  left: var(--tpi-gutter);
+  top: calc(var(--tps-top) + 1.5rem);
+  bottom: auto;
+  font-size: 0.6rem;
+}
+.tps-story[data-layout="tall"] .tps-readout [data-r="id"] {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-skip {
+  bottom: calc(var(--tps-foot) + 0.75rem);
+  font-size: 0.62rem;
+}
+.tps-story[data-layout="tall"] .tps-scroll {
+  display: none;
+}
+.tps-story[data-layout="tall"] .tps-frame .tpi-mark {
+  display: none;
+}
+
+/* ---------- Reduced motion: states, not scrubbing ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tps-story {
+    /* Without the hand-over the next section simply follows. */
+    --tps-budget: 620;
+  }
+  .tps-story .tps-blk,
+  .tps-story .tps-claim,
+  .tps-story .tps-stills img,
+  .tps-story .tps-step,
+  .tps-story .tps-rec dd,
+  .tps-story .tps-nw__a,
+  .tps-story .tps-count__n > span {
+    transition: opacity var(--tpi-t-fade) var(--tpi-ease);
+  }
+  .tps-h1 .tps-w > span {
+    transition: none;
+    transform: none !important;
+  }
+  .tps-cue i,
+  .tps-scroll svg {
+    animation: none;
+  }
+  .tps-cue i {
+    transform: none;
+  }
+}

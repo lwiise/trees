@@ -46,7 +46,9 @@ const ANCHOR = [0, 1.4, 2.4, 3.4];
 const SPAN = 3.9;
 /** The scroll counts as "pinned" two pixels early, so that a jump to exactly the top of the section does too. */
 const EARLY = 2;
-const PHONE = "(max-width: 899px)";
+/** How long the interface takes to arrive: after it, its timings are the ordinary ones again. Milliseconds. */
+const ARRIVAL = 2700;
+const PHONE = "(max-width: 1099px)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 const BY_ID = Object.fromEntries(projects.map((p) => [p.id, p])) as Record<ProjectId, TpiProject>;
@@ -56,6 +58,19 @@ function targetOf(v: View): Target {
   if (v.level === 1) return { mode: "site", project: "ma", tree: null };
   if (v.level === 2) return { mode: "tree", project: "ma", tree: v.tree ?? whereTourTree };
   return v.tree ? { mode: "tree", project: "id", tree: v.tree } : { mode: "site", project: "id", tree: null };
+}
+
+/**
+ * Where the mark of the level gauge sits for a scroll position (window heights after the lead):
+ * on a level's tick at its anchor, half way to the next tick at the moment the level changes.
+ */
+function gaugeAt(p: number): number {
+  if (p <= ANCHOR[0]) return 0;
+  for (let i = 0; i < EDGE.length; i++) {
+    if (p < EDGE[i]) return i + (0.5 * (p - ANCHOR[i])) / (EDGE[i] - ANCHOR[i]);
+    if (p < ANCHOR[i + 1]) return i + 0.5 + (0.5 * (p - EDGE[i])) / (ANCHOR[i + 1] - EDGE[i]);
+  }
+  return EDGE.length;
 }
 
 const noop = () => () => {};
@@ -273,7 +288,8 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
         left: !phone && col ? col.right - s.left : 0,
         top: phone ? 70 : 0,
         bottom: phone && sheet ? sheet.top - s.top : s.height,
-        figure: { x: cap ? cap.left - s.left : w.left - s.left, y: cap ? cap.top - s.top : w.bottom - s.top + 44, w: phone ? 200 : 262, h: phone ? 46 : 62 },
+        // On phones there is no cell under the window: the sheet carries the figures.
+        figure: cap && cap.width > 0 ? { x: cap.left - s.left, y: cap.top - s.top, w: cap.width, h: cap.height } : null,
       };
     };
 
@@ -401,29 +417,65 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    const stage = stageRef.current;
+    if (!section || !stage) return;
     const reduced = window.matchMedia(REDUCED).matches;
 
-    const begin = () => setPhase((p) => (p === "pre" ? (reduced ? "on" : "in") : p));
+    // Two arrivals. The globe turns into place when the stage becomes pinned (`phase`).
+    // The interface arrives when the stage is pinned AND fully revealed: with a lead, the
+    // story is still opening its circle on this stage for the first `lead` window heights
+    // (`held`), and through that circle only the Earth and the hairline frame are seen.
+    // Both are plain attributes on the stage, so crossing the line costs no render.
+    let begun = false;
+    let held = lead > 0;
+    let ui: "pre" | "in" | "on" = "pre";
+    let timer = 0;
 
-    // During the lead the story is still opening its circle on this stage: nothing here
-    // filters what lies behind it meanwhile (see "held" in the styles).
-    const stage = stageRef.current;
-    const hold = (on: boolean) => {
-      if (stage) stage.dataset.held = on ? "1" : "0";
+    const arrange = () => {
+      // While the circle is opening nothing here filters what lies behind it either:
+      // see "held" in the styles.
+      stage.dataset.held = held ? "1" : "0";
+      const show = begun && !held;
+      if (show === (ui !== "pre")) return;
+      window.clearTimeout(timer);
+      ui = !show ? "pre" : reduced ? "on" : "in";
+      stage.dataset.ui = ui;
+      if (ui === "in") timer = window.setTimeout(settle, ARRIVAL);
     };
-    hold(lead > 0);
+    // The arrival is over (or the visitor has moved on): ordinary timings from here.
+    const settle = () => {
+      if (ui !== "in") return;
+      window.clearTimeout(timer);
+      ui = "on";
+      stage.dataset.ui = ui;
+    };
+    const begin = () => {
+      begun = true;
+      setPhase((p) => (p === "pre" ? (reduced ? "on" : "in") : p));
+      arrange();
+    };
+    const place = (self: ScrollTrigger) => {
+      const p = (self.scroll() - self.start - EARLY) / window.innerHeight - lead;
+      held = p < 0;
+      arrange();
+      stage.style.setProperty("--tpm-at", gaugeAt(p).toFixed(3));
+      return p;
+    };
+    stage.dataset.ui = ui;
+    arrange();
 
     const sync = (self: ScrollTrigger) => {
-      const p = (self.scroll() - self.start - EARLY) / window.innerHeight - lead;
-      hold(p < 0);
+      const p = place(self);
       const n: Level = p < EDGE[0] ? 0 : p < EDGE[1] ? 1 : p < EDGE[2] ? 2 : 3;
       const lock = travel.current;
       if (lock) {
         if (n === lock.level || performance.now() > lock.until) travel.current = null;
         else return;
       }
-      if (n > 0) setPhase((ph) => (ph === "in" ? "on" : ph));
+      if (n > 0) {
+        settle();
+        setPhase((ph) => (ph === "in" ? "on" : ph));
+      }
       setView((v) => (v.level === n ? v : { level: n, tree: n === 2 ? whereTourTree : null }));
     };
 
@@ -439,11 +491,10 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
       onUpdate: sync,
       onRefresh: (self) => {
         pinned.current = self.isActive;
-        hold((self.scroll() - self.start - EARLY) / window.innerHeight - lead < 0);
         if (self.isActive) {
           begin();
           sync(self);
-        }
+        } else place(self);
       },
     });
     triggerRef.current = st;
@@ -455,9 +506,23 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
     window.addEventListener("wheel", release, { passive: true });
     window.addEventListener("touchmove", release, { passive: true });
 
+    // Keyboard focus that lands on the stage while its interface is not there yet (the
+    // stage is not pinned, or still being revealed) brings the page to where it is.
+    const onFocus = (e: FocusEvent) => {
+      // Only for the keyboard: a press of the mouse on the map must not move the page.
+      if (!(e.target instanceof Element) || !e.target.matches(":focus-visible")) return;
+      const y = st.scroll();
+      const first = Math.round(st.start + EARLY + lead * window.innerHeight);
+      if (y < first) scrollToTarget(first, { immediate: true });
+      else if (y > st.end) scrollToTarget(Math.round(st.end), { immediate: true });
+    };
+    stage.addEventListener("focusin", onFocus);
+
     return () => {
       window.removeEventListener("wheel", release);
       window.removeEventListener("touchmove", release);
+      stage.removeEventListener("focusin", onFocus);
+      window.clearTimeout(timer);
       st.kill();
       triggerRef.current = null;
     };
@@ -565,6 +630,7 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
         </div>
         <span className="tpm-leader" aria-hidden="true" />
 
+        {/* ---- Under the window, between its two hairlines: the one big figure of the level ---- */}
         <div ref={capRef} className="tpm-caption">
           <div className="tpm-figure" key={`${here}:${target.tree ?? ""}`}>
             {mode === "earth" ? (
@@ -573,7 +639,12 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
                   {projects.length} <small>{V.projects}</small>
                 </p>
                 <p className="tpm-figure__sub">
-                  <b className="tpi-num">{formatCount(totals.funded)}</b> {V.funded} · <b className="tpi-num">{formatCount(totals.inGround)}</b> {V.inGround}
+                  <span>
+                    <b className="tpi-num">{formatCount(totals.funded)}</b> {V.funded}
+                  </span>
+                  <span>
+                    <b className="tpi-num">{formatCount(totals.inGround)}</b> {V.inGround}
+                  </span>
                 </p>
               </>
             ) : mode === "site" && project ? (
@@ -582,20 +653,25 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
                   {formatCount(project.trees)} <small>{V.funded}</small>
                 </p>
                 <p className="tpm-figure__sub">
-                  <b className="tpi-num">{formatCount(project.inGround)}</b> {V.inGround} · <span className="tpm-code">{project.code}</span>
+                  <span>
+                    <b className="tpi-num">{formatCount(project.inGround)}</b> {V.inGround}
+                  </span>
+                  <span className="tpm-code">{project.code}</span>
                 </p>
               </>
             ) : record ? (
               <>
                 <p className="tpm-figure__big tpm-figure__big--id tpi-num">{record.id}</p>
                 <p className="tpm-figure__sub">
-                  {record.species} · {record.planted ? `${whereUi.record.planted.toLowerCase()} ${record.plantedOn}` : whereUi.record.pending.toLowerCase()}
+                  <span>{record.species}</span>
+                  <span>{record.planted ? `${whereUi.record.planted.toLowerCase()} ${record.plantedOn}` : whereUi.record.pending.toLowerCase()}</span>
                 </p>
               </>
             ) : null}
           </div>
-          <p className="tpm-touch tpm-k">{whereUi.gesture.mobile}</p>
+          <i className="tpm-caption__marks" aria-hidden="true" />
         </div>
+        <p className="tpm-touch tpm-k">{whereUi.gesture.mobile}</p>
         <div ref={hoverRef} className="tpm-hover" data-on="0" aria-hidden="true" />
 
         {/* ---- The frame of the page: tag left, sample note right ---- */}
@@ -606,7 +682,7 @@ export default function WhereSection({ lead = 0 }: { lead?: number }) {
         </p>
 
         <div ref={sheetRef} className="tpm-sheet">
-          <nav className="tpm-tabs" aria-label={whereUi.levelsLabel} style={{ "--tpm-at": level } as CSSProperties}>
+          <nav className="tpm-tabs" aria-label={whereUi.levelsLabel}>
             {whereLevels.map((l, i) => (
               <button key={l.key} type="button" aria-current={level === i ? "step" : undefined} onClick={() => goLevel(i as Level)}>
                 <span className="tpi-num">{String(i + 1).padStart(2, "0")}</span>

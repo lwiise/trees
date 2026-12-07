@@ -1,14 +1,26 @@
-import { Logo } from "@/components/tpi/brand";
+import SmoothScroll from "@/components/SmoothScroll";
+import WhereSection from "@/components/tpi/map/WhereSection";
+import Chip from "@/components/tpi/shell/Chip";
+import Nav from "@/components/tpi/shell/Nav";
+import Story from "@/components/tpi/story/Story";
 
-/** Then Plant It: the landing page. Sections are added below. */
+/**
+ * Then Plant It: the landing page, four sections.
+ * 1 Opening and 2 How it works are one scroll film (Story) on the 3D sapling.
+ * 3 Where it grows is the map; it lies over the end of the story, which opens it
+ *   through a growing circle.
+ * 4 The platform closes the page.
+ */
 export default function ThenPlantItPage() {
   return (
     <main>
-      <div className="tpi-wrap" style={{ paddingBlock: "6rem" }}>
-        <Logo style={{ width: 240, height: "auto" }} mark="#B8E5BA" word="#F2EFE8" />
-        <h1 className="tpi-display" style={{ fontSize: "4rem", marginTop: "3rem" }}>
-          Empowering Muslims to combat climate change through <em>tree planting.</em>
-        </h1>
+      <SmoothScroll />
+      {/* The story comes first in the document, so "Skip story" is the first thing the Tab key reaches. */}
+      <Story reveal='[data-tpi-stage="where"]' />
+      <Nav />
+      <Chip />
+      <div className="tpi-over">
+        <WhereSection lead={1} />
       </div>
     </main>
   );

@@ -21,7 +21,7 @@ const mono = localFont({
 
 const title = "Then Plant It · Sowing Sustainability, Reaping Blessings";
 const description =
-  "Plant trees in Morocco and Indonesia, follow each one from the nursery to the canopy, and share the reward. " +
+  "Plant trees in Morocco and Indonesia and follow each one from the nursery to the canopy, on the record. " +
   "A trusted platform for individuals, businesses, mosques and schools.";
 
 // Metadata from the root layout is merged shallowly: `openGraph` and `twitter` are
