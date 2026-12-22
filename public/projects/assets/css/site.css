@@ -587,6 +587,9 @@ html:not(.js) :is(.plot-total,.plot .btn){display:none}
 
 .bar{position:fixed;z-index:15;inset-inline:0;bottom:0;padding:.7rem var(--gutter) calc(.7rem + env(safe-area-inset-bottom));background:rgb(242 239 232/.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:transform .4s var(--ease),visibility .4s}
 .bar.is-away{transform:translateY(110%);visibility:hidden}
+/* Netlify's free plan lays a badge over this corner of the live site. While it is there, the button ends beside it */
+body:has(> #nl-badge-frame) .bar{padding-inline-end:12.5rem}
+body:has(> #nl-badge-frame) .bar .btn{padding-inline:.5rem;font-size:1rem;line-height:1.2;white-space:normal}
 /* a control reached with the keyboard must not end up under the bar */
 @media (max-width:39.99rem){.page-region :is(.sheet,.steps-section,.gallery,.where,.plant,.others,.foot) :is(a,button,input,textarea){scroll-margin-bottom:6.5rem}}
 /* wider windows show a button in the header instead */
