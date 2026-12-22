@@ -1,0 +1,338 @@
+# Opens the site in the real Safari of a simulated iPhone, on GitHub's free Mac.
+# You get a small table on the run's page, plus pictures, short films and a report to download.
+# Red: something on a page is broken. Green: all fine, unless a yellow warning on the run's page says it was not (fully) checked.
+name: Safari check
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      address:
+        description: Site to open (the live site or one of its previews)
+        type: string
+        default: https://plant-it1.netlify.app
+
+permissions:
+  statuses: read # only to read Netlify's report on a commit
+
+concurrency: # one run per branch, a newer one replaces the older one
+  group: safari-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    name: Safari on an iPhone
+    # Only while the repository is public (then the Mac is free), and never for pull requests from strangers.
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: macos-26
+    timeout-minutes: 65
+    steps:
+      - name: Find the address to open
+        id: site
+        timeout-minutes: 12
+        continue-on-error: true # if GitHub does not answer, that is not the site's fault
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          ADDRESS: ${{ inputs.address }}
+        run: |
+          not_checked() {
+            echo "::warning title=Not checked::$1"
+            echo "**Not checked.** $1" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          if [ -n "$COMMIT" ]; then # a pull request: wait for the preview of exactly this commit, at most 10 minutes
+            while [ $SECONDS -lt 600 ]; do
+              reply=$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/status" --jq \
+                '.statuses[] | select(.context == "netlify/plant-it1/deploy-preview") | .state + " " + .target_url') || reply=""
+              state=${reply%% *}
+              ADDRESS=${reply#* }
+              echo "Netlify says: ${state:-nothing yet}"
+              case "$state" in success | failure | error) break ;; esac
+              sleep 10
+            done
+            [ "$state" = success ] || not_checked "Netlify has no finished preview for this commit (last word: ${state:-none})."
+          fi
+          allowed='^https://(deploy-preview-[0-9]+--)?plant-it1\.netlify\.app/?$'
+          [[ $ADDRESS =~ $allowed ]] || not_checked "Only the live site and its previews may be opened. (A canceled Netlify build has no preview.)"
+          echo "address=${ADDRESS%/}" >> "$GITHUB_OUTPUT"
+
+      - name: Look at the pages in Safari
+        if: steps.site.outputs.address
+        timeout-minutes: 48
+        env:
+          SITE: ${{ steps.site.outputs.address }}
+          PAGES: /projects/ /projects/indonesia/region-01/ / # the heavy home page comes last
+        shell: node {0}
+        run: |
+          const { execFile, spawn } = require('node:child_process');
+          const fs = require('node:fs');
+          const { SITE, PAGES } = process.env, OUT = 'safari-check', SAFARI = 'com.apple.mobilesafari', BEGAN = Date.now();
+          const report = { site: SITE, phone: '', notes: [], pages: PAGES.split(' ').map((path) => ({ path,
+            name: path.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'home', result: 'not checked', problems: [], pictures: [] })) };
+          let phone, driver, session, finished;
+
+          const ignore = () => {};
+          const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+          const plain = (text) => String(text).replace(/[\s|<>`[\]]+/g, ' ').trim().slice(0, 300); // no links or commands from a page
+          const say = (text) => console.log(`[${Math.round((Date.now() - BEGAN) / 1000)} s] ${plain(text)}`);
+          const note = (text) => { say(text); if (!report.notes.includes(plain(text))) report.notes.push(plain(text)); };
+          // Every program and every question to Safari has a time limit, in seconds.
+          const run = (seconds, ...command) => new Promise((done, fail) => execFile(command[0], command.slice(1),
+            { timeout: seconds * 1000, killSignal: 'SIGKILL', maxBuffer: 5e7 }, (error, output) => (error ? fail(error) : done(output))));
+          const simctl = (seconds, ...words) => run(seconds, 'xcrun', 'simctl', ...words);
+          async function ask(method, path, body, seconds = 130) {
+            const reply = await fetch(`http://127.0.0.1:4444${path}`, { method, body: body && JSON.stringify(body),
+              headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(seconds * 1000) });
+            const { value } = await reply.json();
+            if (!reply.ok) throw new Error(`${value?.error}: ${value?.message}`);
+            return value;
+          }
+          const inPage = (code, ...args) => ask('POST', `/session/${session}/execute/sync`, { script: `return (${code}).apply(null, arguments)`, args });
+
+          // A normal iPhone with the newest iOS on this Mac, prepared so that nothing covers the page.
+          async function startPhone() {
+            const { devices } = JSON.parse(await simctl(180, 'list', 'devices', 'available', '-j'));
+            const systems = Object.keys(devices).filter((name) => /\.iOS-\d/.test(name)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+            const phones = systems.flatMap((system) => devices[system].filter((d) => /^iPhone \d+$/.test(d.name)).map((d) => ({ ...d, system })));
+            if (!phones.length) throw new Error('this Mac has no simulated iPhone');
+            const chosen = phones.find((d) => d.system === phones[0].system && d.name === 'iPhone 17') || phones[0];
+            phone = chosen.udid;
+            report.phone = `${chosen.name}, iOS ${chosen.system.match(/\d+/g).join('.')}`;
+            say(`Starting ${report.phone}`);
+            const boot = () => simctl(480, 'bootstatus', phone, '-b');
+            await boot().catch(async () => {
+              note('The simulated iPhone did not start, trying once more');
+              for (const word of ['shutdown', 'erase']) await simctl(60, word, phone).catch(ignore);
+              await boot().catch(() => { throw new Error('the simulated iPhone did not start, twice'); });
+            });
+            for (const settings of [
+              ['spawn', phone, 'defaults', 'write', SAFARI, 'com.apple.TipKit.HideAllTips', '-bool', 'YES'], // no tip bubble over the page
+              ['status_bar', phone, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100'],
+              ['spawn', phone, 'launchctl', 'disable', 'user/foreground/com.apple.apsd'], // a busy helper that Safari does not need
+              ['spawn', phone, 'launchctl', 'bootout', 'user/foreground/com.apple.apsd'],
+            ]) await simctl(60, ...settings).catch(ignore);
+            await run(30, 'sudo', 'safaridriver', '--enable').catch(ignore);
+            await freshSafari();
+          }
+          async function freshSafari() {
+            driver?.kill();
+            driver = session = null;
+            await simctl(300, 'launch', '--terminate-running-process', phone, SAFARI).catch(ignore);
+            await sleep(15);
+          }
+
+          // Takes control of Safari. The first tries often fail while the phone is still busy: that is normal.
+          async function connect(minutes) {
+            const wanted = { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': phone };
+            for (const end = Date.now() + minutes * 60e3; Date.now() < end; await sleep(15)) {
+              try {
+                driver ??= spawn('safaridriver', ['--port', '4444'], { stdio: 'ignore' }).on('error', ignore);
+                for (let i = 0; i < 90 && !(await ask('GET', '/status', undefined, 5).then(() => true, () => false)); i++) await sleep(2);
+                session = (await ask('POST', '/session', { capabilities: { alwaysMatch: wanted } }, 150)).sessionId;
+                await ask('POST', `/session/${session}/timeouts`, { script: 60000, pageLoad: 120000 });
+                return say('Safari is ready');
+              } catch (error) {
+                say(`Safari is not ready yet: ${error.message}`);
+                if (!/timed out while connecting/.test(error.message)) await freshSafari();
+              }
+            }
+            throw new Error('Safari could not be controlled');
+          }
+
+          // The ending hides Netlify's own toolbar, which only previews have.
+          const address = (page) => SITE + page.path + (SITE.includes('deploy-preview') ? '?ntl-drawer-state=hidden' : '');
+          async function open(url) { // and wait until nothing new has loaded for 2 seconds, at most 45 seconds
+            await inPage(() => { window.oldPage = true; }).catch(ignore); // this mark disappears together with the old page
+            await ask('POST', `/session/${session}/url`, { url }).catch((error) => {
+              if (!/^timeout/.test(error.message)) throw error; // a page still loading after 2 minutes is looked at as it is
+            });
+            let shown, state, files, before;
+            for (let i = 0; i < 22 && !(shown && state === 'complete' && files === before); i++) {
+              await sleep(2);
+              before = files;
+              [shown, state, files] = await inPage(() => [/^http/.test(location) && !window.oldPage, document.readyState, performance.getEntriesByType('resource').length]);
+            }
+            if (!shown) throw new Error(`Safari did not show ${url}`); // but the page before, or its own error page
+          }
+          // Step by step, so that animations and late pictures start. Stops if the page has sent us to another website, and returns that.
+          async function scrollDown(steps, atStep = ignore) {
+            for (let step = 0; step <= steps; step++) {
+              const website = await inPage((part) => {
+                const w = window.safariCheck || window;
+                w.scrollTo({ top: part * (w.document.documentElement.scrollHeight - w.innerHeight), behavior: 'instant' });
+                return location.origin;
+              }, step / steps);
+              if (website !== SITE) return website;
+              await sleep(0.5);
+              await atStep(step);
+            }
+          }
+          async function picture(page) { // the whole phone screen, with Safari's bars
+            const file = `${page.name}-${String(page.pictures.length + 1).padStart(2, '0')}.jpg`;
+            const shoot = () => simctl(120, 'io', phone, 'screenshot', '--type=jpeg', '--mask=ignored', `${OUT}/${file}`);
+            await shoot().catch(shoot).then(() => page.pictures.push(file), () => note(`${page.path} a picture could not be taken`));
+          }
+
+          async function answer(page) { // 200 means the page is there. Any other answer must come three times, 20 seconds apart.
+            const get = () => fetch(address(page), { redirect: 'manual', signal: AbortSignal.timeout(30000) }).then((reply) => reply.status);
+            for (let i = 0; i < 2; i++, await sleep(20)) if ((await get().catch(ignore)) === 200) return 200;
+            return get();
+          }
+
+          // One visit: scroll down, once more with 9 pictures on the way, then list what is broken.
+          async function visit(page, withPictures) {
+            const status = await answer(page);
+            if (status !== 200) return [`does not open: answer ${status}`];
+            await open(address(page));
+            // The number of scroll steps from one picture to the next. A step is a bit less than a screen.
+            const gap = await inPage(() => Math.max(1, Math.ceil((document.documentElement.scrollHeight / innerHeight - 1) / 0.8 / 8)));
+            let elsewhere = await scrollDown(8 * gap); // without pictures: late pictures load, an opening screen goes away
+            if (withPictures) elsewhere ??= await scrollDown(8 * gap, async (step) => { if (step % gap === 0) { await sleep(1); await picture(page); } });
+            if (elsewhere) return [`does not open: sends visitors to ${elsewhere}`];
+            const seen = await inPage(() => {
+              const html = document.documentElement;
+              return {
+                load: performance.getEntriesByType('navigation')[0].loadEventEnd / 1000,
+                wider: Math.max(html.scrollWidth, document.body.scrollWidth) - html.clientWidth,
+                cutOff: [html, document.body].some((e) => /hidden|clip/.test(getComputedStyle(e).overflowX)),
+                pictures: [...document.images].filter((i) => i.complete && i.currentSrc && !i.naturalWidth && !/\.svg/.test(i.currentSrc)).map((i) => i.currentSrc),
+                videos: [...document.querySelectorAll('video')].filter((v) => v.error || v.networkState === 3).map((v) => v.currentSrc || v.src),
+              };
+            });
+            page.loadSeconds ??= seen.load > 0 ? Number(seen.load.toFixed(1)) : 'over 45';
+            const problems = [...seen.pictures.map((p) => `broken picture: ${p}`), ...seen.videos.map((v) => `failed video: ${v}`)];
+            if (seen.wider > 1 && !seen.cutOff) problems.push(`sideways scrolling: ${seen.wider} px too wide`);
+            if (seen.wider > 1 && seen.cutOff) note(`${page.path} is ${seen.wider} px wider than the phone, cut off at the edge`);
+            const errors = await scriptErrors(page).catch((error) => note(`${page.path} script errors could not be read: ${error.cause?.message || error.message}`));
+            page.scriptsRead = Boolean(errors);
+            return [...new Set([...problems, ...(errors || [])].map(plain))];
+          }
+
+          // Safari hands out no error list. So the page is opened once more, in a frame that listens from its first line on.
+          async function scriptErrors(page) {
+            await open(`${SITE}/favicon.ico`); // a tiny file at the same address, as an empty stage
+            await inPage((path) => {
+              history.replaceState(null, '', path);
+              document.body.innerHTML = '<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>';
+              const frame = document.querySelector('iframe').contentWindow, heard = (window.heard = []);
+              fetch(path).then((reply) => reply.text()).then((html) => {
+                frame.document.open();
+                frame.addEventListener('error', ({ target: t, message, filename, lineno }) => heard.push(t.tagName
+                  ? `${t.tagName} ${t.currentSrc || t.src || t.href}` : `script error: ${message} ${filename}:${lineno}`), true);
+                frame.addEventListener('unhandledrejection', (e) => heard.push(`script error: ${e.reason?.message || e.reason}`));
+                frame.document.write(html);
+                frame.document.close();
+                window.safariCheck = frame;
+              });
+            }, page.path);
+            for (let i = 0; i < 20 && !(await inPage(() => window.safariCheck?.document.readyState === 'complete')); i++) await sleep(2);
+            await scrollDown(20);
+            await inPage(() => { window.safariCheck.setTimeout('throw new Error("safari-check-test")'); }); // a test: do we hear errors at all?
+            await sleep(2);
+            const heard = await inPage(() => window.heard);
+            if (!heard.some((h) => h.includes('safari-check-test'))) return null;
+            // Not the page's fault: other people's servers, Netlify's toolbar, lost connections and the Mac's graphics.
+            const harmless = /ResizeObserver loop|Script error\.|Load failed|abort|not allowed|WebGL|\/\.netlify\//i;
+            const real = heard.filter((h) => !h.includes('safari-check-test'));
+            const ours = real.filter((h) => /^(script error|IMG|SCRIPT)/.test(h) && !harmless.test(h) && (h.includes(SITE) || !/https?:/.test(h)));
+            real.filter((h) => !ours.includes(h)).slice(0, 5).forEach((h) => note(`${page.path} ignored: ${h}`));
+            return ours.map((h) => h.replace(/^IMG/, 'broken picture:').replace(/^SCRIPT/, 'script error: missing file'));
+          }
+
+          async function film(page) { // 8 seconds of smooth scrolling, nice to have
+            await open(address(page));
+            await sleep(10); // an opening screen needs this time to go away
+            const file = `${OUT}/${page.name}-film.mp4`;
+            const camera = spawn('xcrun', ['simctl', 'io', phone, 'recordVideo', '--codec=h264', '--force', file], { stdio: ['ignore', 'ignore', 'pipe'] }).on('error', ignore);
+            const closed = new Promise((done) => camera.on('close', () => done('closed')));
+            const started = new Promise((done) => camera.stderr.on('data', (text) => /Recording started/.test(text) && done('started')));
+            const filming = (await Promise.race([started, closed, sleep(30)])) === 'started';
+            if (filming) {
+              await inPage(() => {
+                const end = document.documentElement.scrollHeight - innerHeight, from = performance.now();
+                const move = () => { const part = Math.min(1, (performance.now() - from) / 8000); scrollTo({ top: end * part, behavior: 'instant' }); if (part < 1) requestAnimationFrame(move); };
+                move();
+              }).catch(ignore);
+              await sleep(9);
+            }
+            camera.kill('SIGINT'); // the polite way: the film file is completed first
+            if ((await Promise.race([closed, sleep(60)])) && filming) return;
+            camera.kill('SIGKILL');
+            fs.rmSync(file, { force: true });
+            throw new Error('no film');
+          }
+
+          async function check(page) {
+            if (!session) await connect(4);
+            page.pictures = []; // a repeated try takes the full set again
+            const first = await visit(page, true);
+            if (first.length) say(`${page.path} looking again, because only what is broken twice counts`);
+            // Two looks may differ in the reason why a page does not open, and in the numbers of widths and script errors.
+            const kind = (p) => (p.startsWith('does not open') ? 'does not open' : /^(sideways|script error)/.test(p) ? p.replace(/\d+/g, '') : p);
+            const second = first.length ? await visit(page, !page.pictures.length) : [];
+            const twice = (p) => [first, second].every((look) => look.some((q) => kind(q) === kind(p)));
+            page.problems = first.filter(twice);
+            [...first, ...second].filter((p) => !twice(p)).forEach((p) => note(`${page.path} seen only once: ${p}`));
+            page.result = page.problems.length ? 'broken' : page.scriptsRead ? 'fine' : 'fine, but script errors could not be read';
+            say(`${page.path} ${page.result} ${page.problems.join(', ')}`);
+          }
+
+          async function main() {
+            fs.mkdirSync(OUT, { recursive: true });
+            await startPhone();
+            let controlled = await connect(9).then(() => true, (error) => note(error.message));
+            for (const page of report.pages) {
+              for (let attempt = 1; controlled && attempt <= 2 && page.result === 'not checked'; attempt++) {
+                await check(page).catch(async (error) => {
+                  note(`${page.path} was interrupted: ${error.cause?.message || error.message}`);
+                  controlled = !/could not be controlled/.test(error.message);
+                  await freshSafari();
+                });
+              }
+              if (page.loadSeconds !== undefined && session) await film(page).catch(() => note(`${page.path} no film this time`));
+            }
+            // Safari could not be controlled: open the page like a tapped link and take at least one picture.
+            const missing = report.pages.filter((page) => page.result === 'not checked' && !page.pictures.length);
+            if (missing.length) await freshSafari();
+            for (const page of missing) {
+              const status = await answer(page).catch(() => 200);
+              if (status !== 200) { Object.assign(page, { result: 'broken', problems: [`does not open: answer ${status}`] }); continue; }
+              const tap = () => simctl(90, 'openurl', phone, address(page));
+              await tap().catch(() => sleep(10).then(tap)).catch(ignore);
+              await sleep(25);
+              await picture(page);
+            }
+          }
+
+          function finish(trouble) {
+            if (finished) return;
+            finished = true;
+            if (trouble) note(`Stopped early: ${trouble.message}`);
+            const bad = report.pages.filter((p) => p.result === 'broken'), unclear = report.pages.filter((p) => !/^(broken|fine)$/.test(p.result));
+            fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [`### Safari on ${report.phone || 'an iPhone'}`, SITE, '',
+              '| Page | Result | Load time | Problems | Pictures |', '|-|-|-|-|-|',
+              ...report.pages.map((p) => `| ${p.path} | ${p.result} | ${p.loadSeconds ?? '?'} s | ${p.problems.join('<br>') || '-'} | ${p.pictures.length} |`), '',
+              'Pictures, films and report: under "Artifacts" on this page. The orange address field only shows that Safari is remote controlled.',
+              '"Not checked" is no verdict: the Mac had trouble, or the page stops Safari.', '',
+              ...report.notes.map((n) => `- ${n}`), ''].join('\n'));
+            for (const p of bad) console.log(`::error title=Broken in Safari::${p.path} ${p.problems.join(', ')}`);
+            for (const p of unclear) console.log(`::warning title=Not fully checked::${p.path} ${p.result}. See the summary.`);
+            driver?.kill();
+            simctl(60, 'shutdown', phone).catch(ignore).then(() => process.exit(bad.length ? 1 : 0));
+          }
+          setTimeout(() => finish(new Error('the time was up')), 45 * 60e3);
+          process.on('uncaughtException', finish); // a slip in this script must not turn the run red
+          main().then(() => finish(), finish);
+
+      - name: Keep pictures, films and report
+        if: ${{ !cancelled() && steps.site.outputs.address }}
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: safari-check
+          path: safari-check/
+          if-no-files-found: ignore
+          retention-days: 14
