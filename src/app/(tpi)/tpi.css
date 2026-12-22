@@ -415,6 +415,28 @@ html:has(.tpi) {
     width: calc(100vw - 1.5rem);
     justify-content: space-between;
   }
+  /* The sections of this page are a scroll away. The last link, Projects, is another page: it stays. */
+  .tpi-nav__links li:not(:last-child) {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .tpi-nav {
+    gap: 0.25rem;
+    padding-left: 0.8rem;
+  }
+  .tpi-nav__link {
+    padding: 0.6rem 0.5rem;
+  }
+  .tpi-nav__cta {
+    padding: 0 0.8rem;
+    letter-spacing: 0.06em;
+  }
+  .tpi-nav__cta svg {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
   .tpi-nav__links {
     display: none;
   }

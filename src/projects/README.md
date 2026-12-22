@@ -1,0 +1,66 @@
+# The project pages
+
+- `/projects/`: all projects, Morocco with six regions and Indonesia with three
+- `/projects/indonesia/region-01/`: one region in Indonesia, and the template for all the others
+
+They are plain HTML pages with one stylesheet and one script (`public/projects/assets`), without React or other
+libraries. `build.mjs` writes them into `public/projects`. The finished HTML is not kept in git: `npm run dev` and
+`npm run build` write it first, so a changed text is online after the next push.
+
+## Changing things
+
+Every word, number and photo is in `content.mjs`. Change it there, never in the HTML files. While `npm run dev` is
+running, write the pages again with the line below, then reload the browser.
+
+```bash
+npm run projects
+```
+
+If something is wrong, for example a figure without a date, the build stops and says what to correct.
+
+| You want to | Do this in `content.mjs` |
+|---|---|
+| Put in a final text | Replace `todo('...')` with `'...'`. The dotted line goes away. |
+| Hide all labels and dotted lines for a presentation | `showMarks = false` |
+| Add a region page | Give the region a `slug` in the country list, then copy the `'indonesia/region-01'` entry under its own name, for example `'indonesia/region-02'`. Change `title` and `description` too. For a region in Morocco set `map: null` until its outline is there. The card becomes a link by itself. |
+| Put in a real figure | `{ label: 'Trees planted', value: 12500, asOf: 'March 2027' }` |
+| Put in prices | Set `currency`, for example `'USD'`, then a `price` for each species |
+| Use the real place on the map | Set `province` and `areas`, then `example: false` |
+
+To replace a photo (needs Python with Pillow 11.3 or newer):
+
+```bash
+python src/projects/photo.py "C:/Pictures/new photo.jpg" river
+```
+
+It crops the photo to the right shape and makes all the sizes. Without anything after `photo.py` it lists the names.
+`hero`, `lake` and `forest` have a second version for phones: replace `hero-phone`, `lake-phone` and `forest-phone` too.
+Afterwards correct the description of that photo in `content.mjs` and set `standIn: false`.
+
+## What is not real yet
+
+- **Photos.** All of them are placeholders, to be replaced with photos from the regions before launch. Morocco has none
+  yet, so its cards show dotted land.
+- **Text with a dotted line under it.** It says what belongs there.
+- **The place on the map.** The lit province and the three planting areas are examples.
+- **Morocco's map.** Still to come.
+- **The cart.** It only counts, in the open browser tab. Nothing is sent and nothing is charged.
+
+The two hadith are exactly as supplied. The home page shows another translation of the first one: settle on one wording
+before launch.
+
+## Good to know
+
+- The menu copies the glass pill of the home page (`.tpi-nav` in `src/app/(tpi)/tpi.css`, texts in
+  `src/lib/tpi-brand.ts`). After a change there, change it here too: `menu` in `content.mjs`, `.menu` in `site.css`.
+- The script looks for the same class names as the stylesheet. Rename a class in both files, or in neither.
+- With reduced motion switched on, or without JavaScript, everything is shown in a plain, readable order.
+- Remove the `robots` line in `build.mjs` when search engines may list the pages.
+
+## Where the parts come from
+
+- Logo, icons, colours and pattern: the Then Plant It brand files
+- Photos: the Then Plant It brand guidelines, except `family` and `terraces`. Those two are cut from
+  `story/story-3.jpg` and `map/site-5.jpg`, listed with their licences in `src/data/image-credits.json`
+- Manrope, and Noto Naskh Arabic for the sign ﷺ: SIL Open Font License 1.1
+- Outline of Indonesia: Natural Earth, public domain

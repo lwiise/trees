@@ -17,7 +17,8 @@ export default function Nav() {
   const { ready, current } = useShell();
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // Only sections of this page are scrolled to. Another page opens like any link.
+    if (!href.startsWith("#") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const el = document.querySelector<HTMLElement>(href);
     if (!el) return;
     e.preventDefault();

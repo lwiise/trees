@@ -1,0 +1,225 @@
+{
+ "hero": {
+  "sizes": [
+   [
+    1280,
+    802
+   ],
+   [
+    1920,
+    1203
+   ],
+   [
+    2400,
+    1504
+   ]
+  ],
+  "preview": "UklGRlAAAABXRUJQVlA4IEQAAACwAQCdASoQAAoAA8BgJagCdAD2FBDgAP6C1LNUu2f8l+61UqT1dwcvSYEoDSGd9yzC15+w8pNZnTlyLT6MRp0toKloAA=="
+ },
+ "hero-phone": {
+  "sizes": [
+   [
+    600,
+    1067
+   ],
+   [
+    900,
+    1600
+   ]
+  ],
+  "preview": "UklGRqAAAABXRUJQVlA4IJQAAABQBACdASoQABwAPwFqrE8rJiQiMAgBYCAJbACdACB/Rz31mL7k9UTI23AAAP48LVAjE8adKX/6SeaWICQPtxntKD4EjZgD99cFwZD7TIkScKQIY0PUnz7DVTpqnSQP7DCLKrbdRp1cGhaamEjzRnUvGPJctkLC6wz7EC37kUwx4SBCoyXvqzhGU1kKNc9Dy4LQcAAA"
+ },
+ "forest": {
+  "sizes": [
+   [
+    960,
+    539
+   ],
+   [
+    1600,
+    899
+   ],
+   [
+    2400,
+    1348
+   ]
+  ],
+  "preview": "UklGRk4AAABXRUJQVlA4IEIAAACwAQCdASoQAAkAA8BgJZACdACZwDOgAP7PYaNmwlLTJ4YIxLlNtGfRJlGU6QgQiQ4NmITm6ve9oE6iXEN7liESAAA="
+ },
+ "forest-phone": {
+  "sizes": [
+   [
+    700,
+    702
+   ],
+   [
+    1100,
+    1103
+   ]
+  ],
+  "preview": "UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQABAAA8BgJZgCdAEUTnADBjaAAP7PHosH8+Gp0CrF1CFFTajgieqryCiTflds5x8lepFzWW7l74dpdwOrcULGiFnTQPByIkrykg1O0l0MmAAA"
+ },
+ "terraces": {
+  "sizes": [
+   [
+    960,
+    483
+   ],
+   [
+    1500,
+    754
+   ]
+  ],
+  "preview": "UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAgAA8BgJbAC7ACC6GJAAP7dakLu/FG50iHP330BH6qUOj3uOQc/9KpPSIXrsikOfHBW7w7QDgAA"
+ },
+ "terraces-tall": {
+  "sizes": [
+   [
+    480,
+    428
+   ],
+   [
+    960,
+    856
+   ],
+   [
+    1122,
+    1000
+   ]
+  ],
+  "preview": "UklGRmIAAABXRUJQVlA4IFYAAACwAQCdASoQAA4AA8BgJbACw7D5vmkAAPjl8Kf61oacpRQS5vzRv6ougxwVDrNTXNP5ERn/0GRRKHKLWyCilnMUMd+WQiqQ5H86Far+UQJro6MlhkQAAA=="
+ },
+ "seedling": {
+  "sizes": [
+   [
+    480,
+    572
+   ],
+   [
+    960,
+    1144
+   ]
+  ],
+  "preview": "UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoQABMAPwFqrE8rJiQiMAgBYCAJYgCdACLvow8Idyd7uEAA/lRKGJHzK3gqx307mkOajIUeabF7FrM+elBRdE730Hvznr5gnuM0w33/r/F6F/7+kcJ4VUAA"
+ },
+ "family": {
+  "sizes": [
+   [
+    480,
+    475
+   ],
+   [
+    960,
+    950
+   ],
+   [
+    1500,
+    1484
+   ]
+  ],
+  "preview": "UklGRlQAAABXRUJQVlA4IEgAAACwAQCdASoQABAAA8BgJaAC7ABqX/EAAP4VHTkcIxjfxY7UO8Xbce1J8FyVmCrifvMC5OtiN/gDhCFSUGdnq1u2bcFdOGzgIAA="
+ },
+ "hands": {
+  "sizes": [
+   [
+    480,
+    390
+   ],
+   [
+    960,
+    780
+   ],
+   [
+    1500,
+    1219
+   ]
+  ],
+  "preview": "UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoQAA0AA8BgJZACdADdKLh+BegA+k4x0gyvBr1wD1oaGT2vzQYWb+NL99yOHpkKu42id4McouxmnknTKpVRFEuBNxqSEKrH8bvpNuLpbfk1hfGxAAA="
+ },
+ "mangroves": {
+  "sizes": [
+   [
+    480,
+    332
+   ],
+   [
+    912,
+    630
+   ]
+  ],
+  "preview": "UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAsAA8BgJZACdAELPFzMriAA/u2NKx3MHqrmKeIWYYKQandIKLwIjhx1WWtDhlT2Mwz85PAL4kABNAA="
+ },
+ "mangrove": {
+  "sizes": [
+   [
+    480,
+    356
+   ],
+   [
+    702,
+    520
+   ]
+  ],
+  "preview": "UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoQAAwAA8BgJZgCdAD6lMtLWAD+6x4QO9q6uXQ9efvMmcigiTJTNLTglNXdvZRcBo4gX2NuCqhhjs4S3ai/uy1v8S9hqKQA"
+ },
+ "river": {
+  "sizes": [
+   [
+    480,
+    551
+   ],
+   [
+    960,
+    1102
+   ]
+  ],
+  "preview": "UklGRmQAAABXRUJQVlA4IFgAAACQAwCdASoQABIAPwForE8rJaQiMAgBYCAJZACw7CHZhLdkm9A4AP4ZthT/NyMVl4eclT3bnVLoKmepQvByqndvWI78k17x0mwpExKBMf4FG0CohpNbAAAA"
+ },
+ "bird": {
+  "sizes": [
+   [
+    480,
+    561
+   ],
+   [
+    960,
+    1123
+   ],
+   [
+    1368,
+    1600
+   ]
+  ],
+  "preview": "UklGRpYAAABXRUJQVlA4IIoAAADQAwCdASoQABMAPwFqrE8rJaQiMAgBYCAJQBdgBDv/xQ6hliECiywA/ufx320sDVoKFkglE7rHLFVyvyYwPGn2nHW52FLiaJW6eB4TiqZC5Y8UXzitQIk58xTvEzrS04sZD/Sv2xfmgJxDRZWUbuvVS6CQWNTogG1zhghojDBzXYPY0YgGtIWAAAA="
+ },
+ "lake": {
+  "sizes": [
+   [
+    1280,
+    853
+   ],
+   [
+    1920,
+    1279
+   ],
+   [
+    2400,
+    1599
+   ]
+  ],
+  "preview": "UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAsAA8BgJaACdAEO5i43pugAAP7gC5UkkHe3yl33oK9OwQCUt8BMW1Uq1p/8w2wIxRvVFzWmupRxQhgC7tspou9DkiPuK+wYAA=="
+ },
+ "lake-phone": {
+  "sizes": [
+   [
+    600,
+    754
+   ],
+   [
+    900,
+    1131
+   ]
+  ],
+  "preview": "UklGRnYAAABXRUJQVlA4IGoAAAAQBACdASoQABQAPwFqrE8rJiQiMAgBYCAJZgCdOUAA4zZY/734R+xe4AD+5xQ4D03geMVYdHLgfnKfcXybSs6SQx1anlynxHM/yNvxahtSOERZ21Lt7z69vhw74ozm777tTf7BNQR8t5IA"
+ }
+}

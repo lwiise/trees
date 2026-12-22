@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "projects": "node src/projects/build.mjs",
+    "predev": "npm run projects",
     "dev": "next dev",
+    "prebuild": "npm run projects",
     "build": "next build",
     "start": "serve out -l 3000 --no-clipboard",
     "lint": "eslint"

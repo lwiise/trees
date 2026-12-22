@@ -2138,13 +2138,8 @@
 
 /* ---------- Narrower and shorter desktops ---------- */
 
-/* Between the sheet layout and a full desktop: the nav pill leaves little of the top row, so
-   the sample note takes two lines; the window moves a little to the right and the level rail
-   drops its numbers, so that the rail and the latitude clear the left column. */
-@media (min-width: 1100px) and (max-width: 1239px) {
-  .tpm-stage {
-    --tpm-cx: 52%;
-  }
+/* The nav pill leaves little of the top row, so the sample note takes two lines. */
+@media (min-width: 1100px) and (max-width: 1399px) {
   .tpm-sample {
     align-items: flex-start;
     max-width: 9.2rem;
@@ -2152,6 +2147,20 @@
   }
   .tpm-sample::before {
     margin-top: 0.42em;
+  }
+}
+/* Between the sheet layout and a full desktop: the tag gives its place to the pill and the note
+   takes three lines; the window moves a little to the right and the level rail drops its
+   numbers, so that the rail and the latitude clear the left column. */
+@media (min-width: 1100px) and (max-width: 1239px) {
+  .tpm-stage {
+    --tpm-cx: 52%;
+  }
+  .tpm-tag {
+    display: none;
+  }
+  .tpm-sample {
+    max-width: 7rem;
   }
   .tpm-tabs button span {
     display: none;

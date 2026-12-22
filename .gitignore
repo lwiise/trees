@@ -20,6 +20,9 @@
 # production
 /build
 
+# project pages, written by `npm run projects` from src/projects
+/public/projects/**/index.html
+
 # misc
 .DS_Store
 *.pem

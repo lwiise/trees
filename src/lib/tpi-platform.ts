@@ -307,6 +307,7 @@ export const footer = {
       links: [
         { label: "How it works", href: "#how" },
         { label: "Where it grows", href: "#where" },
+        { label: "Projects", href: "/projects/" },
         { label: "Calculate carbon footprint", href: "#footprint" },
       ],
     },

@@ -39,6 +39,12 @@ The site is a static export, so Netlify only has to run the build and publish `o
   picture's address follows the new name.
 - The pages ask search engines not to list them, because this is a concept preview with sample content.
 
+## The project pages
+
+`/projects/` (all regions) and `/projects/indonesia/region-01/` (one region, and the template for the others) are plain
+HTML pages without React. `npm run dev` and `npm run build` first write them into `public/projects` from
+`src/projects/content.mjs`, which holds every word, number and photo. How to change them: `src/projects/README.md`.
+
 ## Presenting
 
 - The opening (hadith and sapling) plays once on load and takes about ten seconds. Press `R` to replay it.
@@ -57,7 +63,9 @@ The site is a static export, so Netlify only has to run the build and publish `o
 - `src/components/map/`: the case-study map. `src/data/caseStudies.ts` holds its sample data.
   It runs on MapLibre GL with free OpenFreeMap tiles, so no account or key is needed. Moving to Mapbox later
   is a small change, described at `createMap` in `MapSection.tsx`.
-- `src/data/image-credits.json`: source and licence of every placeholder photograph.
+- `src/data/image-credits.json`: source and licence of the placeholder photographs. For those on the project pages see
+  `src/projects/README.md`.
+- `src/projects/`: the project pages (see above). Their stylesheet, script, fonts and photos are in `public/projects/assets`.
 - `/lab`: a bare stage for tuning the sapling and re-rendering the fallback frames (`public/plant/frames`).
 - `scripts/`: the two commands that re-render those frames. Run them again whenever the sapling or its
   camera changes, otherwise the fallback no longer matches the live plant. Usage is at the top of
@@ -66,4 +74,5 @@ The site is a static export, so Netlify only has to run the build and publish `o
 ## Placeholders to replace before launch
 
 Brand name, all photography, the case studies (people, numbers, stories), and the contact address.
+On the project pages: everything with a dotted line under it or a small label such as "Stand-in".
 Also remove the `robots` line in `src/app/layout.tsx` so search engines can list the real site.

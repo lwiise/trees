@@ -50,6 +50,7 @@ export const nav = {
     { label: "How it works", href: "#how" },
     { label: "Where it grows", href: "#where" },
     { label: "Platform", href: "#platform" },
+    { label: "Projects", href: "/projects/" },
   ],
   cta: { label: "Plant a tree", href: "#plant" },
 };
