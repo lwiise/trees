@@ -48,8 +48,10 @@
     const shrink = (img, w) => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 2 / 3); const p = c.getContext('2d'); p.imageSmoothingQuality = 'high'; p.drawImage(img, 0, 0, c.width, c.height); return c; };
     const fetchPhotos = async () => {
       const kind = tall.matches ? 'tall' : 'wide'; if (asked === kind) return; asked = kind;
-      const load = async (name) => { const img = new Image(); img.src = new URL(`${name}${kind === 'tall' ? '-phone' : ''}.webp`, assets); await img.decode(); return img; };
-      try { const all = await load('nursery'), a = shrink(all, all.naturalWidth), b = shrink(a, a.width / 2); levels = [a, b, shrink(b, b.width / 2)]; again(); fine = { img: await load('one'), at: prints[kind] }; again(); } catch { asked = ''; } early();
+      const load = async (name, small = kind === 'tall') => { const img = new Image(); img.src = new URL(`${name}${small ? '-phone' : ''}.webp`, assets); await img.decode(); return img; };
+      const lay = (all) => { const a = shrink(all, all.naturalWidth), b = shrink(a, a.width / 2); levels = [a, b, shrink(b, b.width / 2)]; again(); };
+      /* the small photo is there from the start (ending.css uses it as well). Then comes the one seedling, which is seen first, and then the large photo */
+      try { lay(await load('nursery', true)); fine = { img: await load('one'), at: prints[kind] }; again(); if (kind === 'wide') lay(await load('nursery')); } catch { asked = ''; } early();
     };
     const fit = (s) => {
       const box = stage.getBoundingClientRect(), fs = parseFloat(getComputedStyle(digits[0]).fontSize), phone = tall.matches;
