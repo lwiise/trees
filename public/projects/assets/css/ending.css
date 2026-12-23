@@ -1,4 +1,4 @@
-/* Then Plant It, the last part of the projects page: the goal, the founding hadith and the way home. Loaded on that page only, after opening.css.
+/* Then Plant It, the last part of the projects page: the goal and the founding hadith. Loaded on that page only, after opening.css.
    One drawn sky stands still behind the goal and the hadith. js/ending.js moves both scenes with the scroll position.
    Without scripts, or when less motion is wanted, everything stands still, one thing under the other. */
 
@@ -46,18 +46,6 @@
 .saying-go{position:absolute;z-index:3;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-height:62px;padding:0 2.4rem;border-radius:99px;background:var(--leaf);color:#fff;font-weight:700;font-size:1.1875rem;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;transition:background-color .25s}
 .saying-go:hover{background:#12604f}
 @media (forced-colors:active){.saying-fill{color:CanvasText;background:none}}
-
-/* ---------- 3. The way home ---------- */
-.leave{position:relative;z-index:2;margin-top:-1px;background:#ffeecb;color:var(--night);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif}
-.leave-photo{overflow:hidden;overflow:clip}
-.leave-photo img{width:100%;height:auto;max-height:calc(96*var(--s));min-height:calc(66*var(--s));object-fit:cover;object-position:50% 100%;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%)}
-.leave-in{position:relative;margin-top:-34px;padding:34px clamp(24px,4vw,64px) calc(28px + env(safe-area-inset-bottom));border-radius:34px 34px 0 0;background:#fff;display:grid;gap:20px 40px;align-items:center}
-.leave-logo{width:11rem}
-.leave-links{display:flex;flex-wrap:wrap;gap:4px 26px}
-.leave-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;letter-spacing:-.01em;text-decoration:none}
-.leave-links a:hover{text-decoration:underline;text-underline-offset:.3em}
-.leave-note{font-size:.875rem;color:#4b5f5a}
-@media (min-width:64rem){.leave-in{grid-template-columns:auto 1fr;padding-block:36px 32px}.leave-links{justify-content:flex-end}.leave-note{grid-column:1/-1}}
 
 /* ==================== with motion ==================== */
 @media (prefers-reduced-motion:no-preference){

@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
 };
 
 // The project pages are ready-made files in public/projects (see src/projects). A static host finds
-// /projects/ and /projects/indonesia/region-01/ by itself. `next dev` has to be told where they are, and
+// /projects/ and /projects/indonesia/jambi/ by itself. `next dev` has to be told where they are, and
 // says that rewrites do not work with "output: export": that is fine, the finished site does not need them.
 if (process.env.NODE_ENV === "development") {
   nextConfig.rewrites = async () => [{ source: "/projects/:path*", destination: "/projects/:path*/index.html" }];

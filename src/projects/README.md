@@ -1,7 +1,7 @@
 # The project pages
 
 - `/projects/`: all projects, Morocco with six regions and Indonesia with three
-- `/projects/indonesia/region-01/`: one region in Indonesia, and the template for all the others
+- `/projects/indonesia/jambi/`: one region in Indonesia, and the template for all the others
 
 They are plain HTML pages with one stylesheet and one script (`public/projects/assets`), without React or other
 libraries. `build.mjs` writes them into `public/projects`. The finished HTML is not kept in git: `npm run dev` and
@@ -31,7 +31,7 @@ If something is wrong, for example a figure without a date, the build stops and 
 | Name a region on the projects page | Add `name: '...'` to its `view`, next to the short `line` |
 | Change the goal | `site.goal` |
 | Hide all labels and dotted lines for a presentation | `showMarks = false` |
-| Add a region page | Give the region a `slug` in the country list, then copy the `'indonesia/region-01'` entry under its own name, for example `'indonesia/region-02'`. Change `title` and `description` too. For a region in Morocco set `map: null` until its outline is there. The card becomes a link by itself. |
+| Add a region page | Give the region a `slug` in the country list, then copy the `'indonesia/jambi'` entry under its own name, for example `'indonesia/region-02'`. Change `title` and `description` too. For a region in Morocco set `map: null` until its outline is there. The card becomes a link by itself. |
 | Put in a real figure | `{ label: 'Trees planted', value: 12500, asOf: 'March 2027' }` |
 | Put in prices | Set `currency`, for example `'USD'`, then a `price` for each species |
 | Use the real place on the map | Set `province` and `areas`, then `example: false` |
@@ -91,3 +91,7 @@ before launch.
   `story/story-3.jpg` and `map/site-5.jpg`, listed with their licences in `src/data/image-credits.json`
 - Manrope, and Noto Naskh Arabic for the sign ﷺ: SIL Open Font License 1.1
 - Outline of Indonesia: Natural Earth, public domain
+
+## Films and photos
+
+Each region keeps its media in `public/projects/assets/<slug>/`. A film has a wide cut (`name.mp4`), a tall cut for phones (`name-tall.mp4`) and a still picture of each (`.webp`). A photo on the wall also needs a small copy (`name-small.webp`, 760 px wide). Save web sizes only, without sound, location or other hidden data, and without recognisable faces. Photos by others keep their credit in `credits` of the region file.

@@ -41,7 +41,7 @@ The site is a static export, so Netlify only has to run the build and publish `o
 
 ## The project pages
 
-`/projects/` (all regions) and `/projects/indonesia/region-01/` (one region, and the template for the others) are plain
+`/projects/` (all regions) and `/projects/indonesia/jambi/` (one region, and the template for the others) are plain
 HTML pages without React. `npm run dev` and `npm run build` first write them into `public/projects` from
 `src/projects/content.mjs`, which holds every word, number and photo. How to change them: `src/projects/README.md`.
 
