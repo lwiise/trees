@@ -7,9 +7,12 @@ They are plain HTML pages with one stylesheet and one script (`public/projects/a
 libraries. `build.mjs` writes them into `public/projects`. The finished HTML is not kept in git: `npm run dev` and
 `npm run build` write it first, so a changed text is online after the next push.
 
-The projects page opens with one full-screen view: sky, big words, land. It has a stylesheet of its own
-(`public/projects/assets/css/opening.css`) and a script of its own (`src/projects/opening.js`, which `build.mjs` puts into
-the page).
+The projects page has two parts, each with a stylesheet and a script of its own:
+
+- The lands: the opening, then one region after the other (`public/projects/assets/css/opening.css` and
+  `src/projects/opening.js`, which `build.mjs` puts into the page)
+- The end: the goal, the founding hadith and the footer (`public/projects/assets/css/ending.css` and
+  `public/projects/assets/js/ending.js`)
 
 ## Changing things
 
@@ -25,6 +28,8 @@ If something is wrong, for example a figure without a date, the build stops and 
 | You want to | Do this in `content.mjs` |
 |---|---|
 | Put in a final text | Replace `todo('...')` with `'...'`. The dotted line goes away. |
+| Name a region on the projects page | Add `name: '...'` to its `view`, next to the short `line` |
+| Change the goal | `site.goal` |
 | Hide all labels and dotted lines for a presentation | `showMarks = false` |
 | Add a region page | Give the region a `slug` in the country list, then copy the `'indonesia/region-01'` entry under its own name, for example `'indonesia/region-02'`. Change `title` and `description` too. For a region in Morocco set `map: null` until its outline is there. The card becomes a link by itself. |
 | Put in a real figure | `{ label: 'Trees planted', value: 12500, asOf: 'March 2027' }` |
@@ -41,16 +46,22 @@ It crops the photo to the right shape and makes all the sizes. Without anything 
 `hero`, `lake` and `forest` have a second version for phones: replace `hero-phone`, `lake-phone` and `forest-phone` too.
 Afterwards correct the description of that photo in `content.mjs` and set `standIn: false`.
 
-The two views of the opening are different: their sky is cut away, so that the words can stand behind the ridge.
-Each country has one for wide windows and one for tall ones (`public/projects/assets/opening`). After replacing one, set
-`--shape` (width divided by height) and `--peak` (where the ridge is, from the top) for it in `opening.css`, and its
-description (`view`) in `content.mjs`. The present ones are placeholders: Morocco is unsplash.com/photos/i-P1lmY_e1w,
-Indonesia is unsplash.com/photos/unogQeShuqA, both recoloured.
+The photos of the lands are different: their sky is cut away, so that the country's name can stand behind the ridge. Every
+region has one for wide windows and one for tall ones (`public/projects/assets/opening`), named in the region's `view`.
+`data/views.json` holds what the page must know about each of them. `cuts` is one line for the wide and one for the tall
+photo: width divided by height, how far down the ridge begins (0 to 1), and which part from left to right stays in view.
+`outline` is the ridge of the tall photo, 17 heights from left to right in thousandths. `at` says how far the photo is
+pushed up, and `tone` is the colour under it. A new photo needs new values there.
+
+The photos of the last part are in `public/projects/assets/ending`. `nursery.webp` repeats without a seam: its left edge
+fits its right edge, its top fits its bottom. `one.webp` is a finer print of the one seedling in its middle.
 
 ## What is not real yet
 
-- **Photos.** All of them are placeholders, to be replaced with photos from the regions before launch. Morocco has none
-  yet, so its cards show dotted land.
+- **Photos on the projects page.** All six of Morocco and the first one of Indonesia are placeholders.
+- **Photos on the region page.** All of them are placeholders. The cards for Morocco show dotted land.
+- **Names of the regions.** Only Jambi and Bengkulu have one, and both still have to be confirmed.
+- **The goal.** One goal for both countries, or one for each: still open.
 - **Text with a dotted line under it.** It says what belongs there.
 - **The place on the map.** The lit province and the three planting areas are examples.
 - **Morocco's map.** Still to come.
@@ -71,7 +82,12 @@ before launch.
 ## Where the parts come from
 
 - Logo, icons, colours and pattern: the Then Plant It brand files
-- Photos: the Then Plant It brand guidelines, except `family` and `terraces`. Those two are cut from
+- Projects page, supplied for this website: Jambi, Bengkulu, the seedlings, the hands and the people walking home
+- Projects page, placeholders under the Unsplash or Pexels licence, all recoloured, sky cut away: Morocco 1
+  unsplash.com/photos/i-P1lmY_e1w, 2 unsplash.com/photos/qV_R0_JGMGo, 3 pexels.com/photo/33722291,
+  4 unsplash.com/photos/JCGDd-IRFpM, 5 pexels.com/photo/37538524, 6 unsplash.com/photos/E6QT35zL4UM,
+  Indonesia 1 unsplash.com/photos/unogQeShuqA
+- Photos of the region page: the Then Plant It brand guidelines, except `family` and `terraces`. Those two are cut from
   `story/story-3.jpg` and `map/site-5.jpg`, listed with their licences in `src/data/image-credits.json`
 - Manrope, and Noto Naskh Arabic for the sign ﷺ: SIL Open Font License 1.1
 - Outline of Indonesia: Natural Earth, public domain

@@ -1,0 +1,97 @@
+/* Then Plant It, the last part of the projects page: the goal, the founding hadith and the way home. Loaded on that page only, after opening.css.
+   One drawn sky stands still behind the goal and the hadith. js/ending.js moves both scenes with the scroll position.
+   Without scripts, or when less motion is wanted, everything stands still, one thing under the other. */
+
+.rest{position:relative;z-index:1;background:#ffeecb;color:var(--night);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif;--full:calc(max(100*var(--l),340px) + var(--more))}
+.rest-sky{position:sticky;top:0;height:var(--full);margin-bottom:calc(-1*var(--full));background:#53a2ef linear-gradient(#53a2ef,#8fc6f9 24%,#c6e0fc 47%,#eef1f0 66%,#ffeecb 88%)}
+/* the light turns to early morning for the hadith */
+.rest-dawn{position:absolute;inset:0;background:linear-gradient(#8cc6fa,#c5e2fc 26%,#e9f2f8 52%,#fff3da 74%,#ffe3ae 96%);opacity:0}
+
+/* ---------- 1. The goal: one seedling, then a hundred, then a million ---------- */
+.million,.saying{position:relative}
+.million-stage{position:relative;display:grid;gap:clamp(2rem,6*var(--s),4rem);justify-items:center;align-content:center;padding:calc(var(--top) + 3rem) 20px 4rem;text-align:center}
+.million-one{font-size:min(15.5vw,9rem);font-weight:600;line-height:.98;letter-spacing:-.05em}
+.million-one>span{display:block;overflow:hidden;overflow:clip;overflow-clip-margin:.1em;padding-block:.06em .16em;margin-block:-.06em -.16em}
+.million-one>span>span{display:inline-block;padding-inline-end:.05em}
+.million-sum{--fs:min(20.4vw,39*var(--s));display:grid;justify-items:center}
+.million-sum h2{color:var(--night);font-size:clamp(1.25rem,1rem + 1.1vw,1.9rem);font-weight:700;line-height:1.2;letter-spacing:-.03em}
+.million-number{display:grid;justify-items:center;color:var(--night)}
+.million-digits{display:block;font-family:Manrope,system-ui,sans-serif;font-size:var(--fs);font-weight:800;line-height:.98;letter-spacing:-.045em;white-space:nowrap;padding-inline-end:.045em;color:transparent;background:#14663d url(../ending/nursery-phone.webp) 40% 30%/calc(var(--fs)*1.08) auto;background-blend-mode:lighten;-webkit-background-clip:text;background-clip:text}
+.million-digits i{font-style:normal}
+.million-unit{font-size:calc(var(--fs)*.56);font-weight:600;line-height:.95;letter-spacing:-.055em;padding-inline-end:.055em}
+@media (max-aspect-ratio:1/1){
+  .million-sum{--fs:min(44.5vw,18.4*var(--s))}
+  .million-digits{line-height:.86}
+  .million-digits span{display:block}
+  .million-digits i{margin-inline-end:-.3em}
+  .million-number{gap:calc(var(--fs)*.12)}
+  .million-unit{font-size:min(calc(var(--fs)*.8),35vw)}
+}
+@media (forced-colors:active){.million-digits{color:CanvasText;background:none}}
+
+/* ---------- 2. The founding hadith. Two of its words become the name ---------- */
+.saying-stage{position:relative;display:grid;justify-items:center;gap:2.5rem;padding:5rem 24px 0}
+.saying-text{max-width:46rem;color:var(--deep)}
+.saying-who{font-size:clamp(1.0625rem,.9rem + .8vw,1.5rem);font-weight:600;letter-spacing:-.015em;margin-bottom:.9em}
+.saying-quote{font-size:clamp(1.7rem,1rem + 2.7vw,3.4rem);font-weight:600;line-height:1.24;letter-spacing:-.035em}
+.saying-fill{color:transparent;background:linear-gradient(var(--deep),var(--deep)) no-repeat 0 0/calc(var(--p,1)*100%) 100%,linear-gradient(rgba(7,77,67,.36),rgba(7,77,67,.36));-webkit-background-clip:text;background-clip:text}
+.saying-source{margin-top:1.1em;font-size:clamp(1rem,.9rem + .4vw,1.2rem);font-weight:600}
+/* the ground gets light at the end, where the way home begins */
+.saying-stage::after{content:"";position:absolute;z-index:2;inset-inline:0;bottom:0;height:calc(16*var(--s));background:linear-gradient(rgba(255,238,203,0),#ffeecb 92%);opacity:var(--end,1);pointer-events:none}
+.saying [data-word]{white-space:nowrap}
+@media (min-width:22rem){.saying-keep{white-space:nowrap}}
+.saying-logo{position:relative;width:min(100%,44rem);aspect-ratio:686.62/162.79}
+.saying-logo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.saying-hands{width:min(86vw,26rem);height:auto}
+.saying-go{position:absolute;z-index:3;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-height:62px;padding:0 2.4rem;border-radius:99px;background:var(--leaf);color:#fff;font-weight:700;font-size:1.1875rem;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;transition:background-color .25s}
+.saying-go:hover{background:#12604f}
+@media (forced-colors:active){.saying-fill{color:CanvasText;background:none}}
+
+/* ---------- 3. The way home ---------- */
+.leave{position:relative;z-index:2;margin-top:-1px;background:#ffeecb;color:var(--night);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif}
+.leave-photo{overflow:hidden;overflow:clip}
+.leave-photo img{width:100%;height:auto;max-height:calc(96*var(--s));min-height:calc(66*var(--s));object-fit:cover;object-position:50% 100%;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%)}
+.leave-in{position:relative;margin-top:-34px;padding:34px clamp(24px,4vw,64px) calc(28px + env(safe-area-inset-bottom));border-radius:34px 34px 0 0;background:#fff;display:grid;gap:20px 40px;align-items:center}
+.leave-logo{width:11rem}
+.leave-links{display:flex;flex-wrap:wrap;gap:4px 26px}
+.leave-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;letter-spacing:-.01em;text-decoration:none}
+.leave-links a:hover{text-decoration:underline;text-underline-offset:.3em}
+.leave-note{font-size:.875rem;color:#4b5f5a}
+@media (min-width:64rem){.leave-in{grid-template-columns:auto 1fr;padding-block:36px 32px}.leave-links{justify-content:flex-end}.leave-note{grid-column:1/-1}}
+
+/* ==================== with motion ==================== */
+@media (prefers-reduced-motion:no-preference){
+  /* the goal begins a little before this part does: it comes over the last land */
+  .js .rest-sky{margin-bottom:calc(-1*var(--full) - var(--over))}
+  .js .million{height:calc(var(--full) + 250*var(--s))}
+  .js .million-stage{position:sticky;top:0;height:var(--full);padding:0;display:block;overflow:hidden;overflow:clip}
+  .million-field{position:absolute;inset:0;width:100%;height:100%}
+  /* the first words: white, over the shade around the one seedling */
+  .js .million-one{position:absolute;z-index:1;color:#fff;font-size:min(8.6vw,17*var(--s));text-align:start;inset-inline-start:max(4.6vw,20px);top:calc(52*var(--s));transform:translateY(-50%);will-change:opacity}
+  .js .million-one>span>span{transform:translateY(120%);will-change:transform}
+  .js .million-sum{position:absolute;z-index:1;inset-inline:0;top:calc(50*var(--s) + 34px);transform:translateY(-50%)}
+  .js .is-drawn .million-digits{opacity:0}
+  .js .million-sum :is(h2,.million-unit){opacity:0;will-change:opacity,transform}
+
+  .js .saying{height:calc(var(--full) + 270*var(--s))}
+  /* the leaves never reach the words or the name */
+  .js .saying-stage{--hands:min(100*var(--s),58vw);--name:min(57vw,130*var(--s),90vw - .606*var(--hands));position:sticky;top:0;height:var(--full);padding:0;display:block;overflow:hidden;overflow:clip}
+  .js .saying-text{position:absolute;z-index:2;inset-inline-start:max(5vw,24px);top:calc(52*var(--s));transform:translateY(-50%);width:min(56vw,50rem);max-width:none}
+  .js .saying-quote{font-size:min(3.5vw,6.6*var(--s))}
+  .js .saying-logo{position:absolute;z-index:1;inset-inline-start:max(5vw,24px);top:calc(42*var(--s));transform:translateY(-50%);width:var(--name)}
+  .js .saying-stage::after{height:calc(100*var(--l) - 100*var(--s) + var(--more) + 18*var(--s))}
+  .js .saying-logo svg{opacity:0;will-change:transform,opacity;transform-origin:var(--ox,0) var(--oy,0)}
+  .js .saying-icon{transform-origin:9.1% 98%}
+  .js .saying-hands{position:absolute;inset-inline-end:max(3.4vw,8px);bottom:calc(100*var(--l) - 100*var(--s) + var(--more) - 7*var(--s));width:auto;height:var(--hands);max-width:none;transform:translateY(100%);will-change:transform}
+  .js .saying-go{left:max(5vw,24px);bottom:auto;top:calc(47*var(--s) + .1185*var(--name));transform:none;opacity:0;visibility:hidden}
+}
+@media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
+  .js .million-one{font-size:min(17.4vw,11.6*var(--s));inset-inline:20px;text-align:center;top:calc(24.5*var(--s))}
+  .js .million-sum{top:calc(50*var(--s) + 30px)}
+  .js .saying-text{inset-inline:24px;width:auto;top:calc(max(16px,env(safe-area-inset-top)) + 56px + 3.4*var(--s));transform:none}
+  .js .saying-quote{font-size:min(7.5vw,4.15*var(--s))}
+  .js .saying-stage{--name:min(90vw,72*var(--s));--hands:min(146vw,75.9*var(--s) - 34px - .1185*var(--name))}
+  .js .saying-logo{inset-inline:0;margin-inline:auto;top:calc(22.5*var(--s))}
+  .js .saying-hands{inset-inline:0;margin-inline:auto;bottom:calc(100*var(--l) - 100*var(--s) + var(--more) + 34px)}
+  .js .saying-go{left:12px;right:12px;margin-inline:auto;max-width:560px;top:auto;bottom:calc(100*var(--l) - 100*var(--s) + var(--more) + 18px)}
+}

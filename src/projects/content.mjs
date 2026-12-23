@@ -14,7 +14,8 @@ const question = (text) => ({ todo: text, marksOnly: true });
 const photo = (file, alt, caption, extra = {}) => ({ file, alt, caption, standIn: true, ...extra });
 
 export const site = {
-  goal: { label: 'Our goal', value: 1000000, text: 'trees, and every dot stands for a hundred of them.', note: question('One goal for both countries, or one for each: to be confirmed') },
+  // Still open: one goal for both countries, or one for each.
+  goal: { first: ['It starts', 'with one.'], label: 'Our goal', value: 1000000, unit: 'trees' },
   // The founding hadith, exactly as supplied. Do not edit or re-type it. The home page carries another translation (src/lib/tpi-brand.ts).
   founding: {
     says: ['The Prophet Muhammad ', 'ﷺ', ' said:'],
@@ -37,31 +38,32 @@ export const menu = [
   { label: 'Projects', href: '/projects/' },
 ];
 
-/* ---------- Page A: all projects ---------- */
+/* ---------- Page A: all projects ----------
+   "view" is what the projects page shows of a region: its photo, one short line (up to 70 letters) and, once it is known, its real name.
+   The photo files are assets/opening/<country>-<photo>.webp and the same with -phone. The first region of a country has the country's opening picture.
+   Their measurements are in data/views.json. A region with a page of its own (see "pages") becomes a link to it. */
 const waiting = (n, look) => ({ name: todo(`Region 0${n}`), line: todo('Nearest town or district, then one sentence about the place'), look });
 
 export const countries = [
   {
-    slug: 'morocco', name: 'Morocco', count: 'Six regions at launch.',
+    slug: 'morocco', name: 'Morocco',
     view: 'A large palm grove in the Draa valley, Morocco, between an old village of red earth and mountains in soft evening light',
-    intro: todo('One or two sentences on what planting means here: the land, the people, the season.'),
     regions: [
-      waiting(1, { from: 'soil', to: 'sand', ground: 'sand' }),
-      waiting(2, { from: 'soil', to: 'sky', ground: 'sky' }),
-      waiting(3, { from: 'olive', to: 'sand', ground: 'olive' }),
-      waiting(4, { from: 'sand', to: 'soil', ground: 'soil' }),
-      waiting(5, { from: 'water', to: 'sky', ground: 'sky' }),
-      waiting(6, { from: 'soil', to: 'olive', ground: 'sand' }),
+      { ...waiting(1, { from: 'soil', to: 'sand', ground: 'sand' }), view: { line: 'Palm grove and old village' } },
+      { ...waiting(2, { from: 'soil', to: 'sky', ground: 'sky' }), view: { photo: 'valley', line: 'Green valley under snow peaks', alt: 'A green valley with a river near Asni, Morocco, with snow peaks of the High Atlas behind the hills' } },
+      { ...waiting(3, { from: 'olive', to: 'sand', ground: 'olive' }), view: { photo: 'lake', line: 'Blue lake among the fields', alt: 'A blue lake near Taounate, Morocco, between low mountains, fields and trees' } },
+      { ...waiting(4, { from: 'sand', to: 'soil', ground: 'soil' }), view: { photo: 'hills', line: 'Red hills and terraced fields', alt: 'Red hills with small terraced fields in the Atlas mountains, Morocco' } },
+      { ...waiting(5, { from: 'water', to: 'sky', ground: 'sky' }), view: { photo: 'peaks', line: 'Snow peaks above green terraces', alt: 'Snow peaks of the Atlas mountains above green terraces and trees near Tachdirt, Morocco' } },
+      { ...waiting(6, { from: 'soil', to: 'olive', ground: 'sand' }), view: { photo: 'bay', line: 'Bay on the Atlantic coast', alt: 'The bay of Imsouane, Morocco, seen from above: blue sea, a long beach and a small white and red town' } },
     ],
   },
   {
-    slug: 'indonesia', name: 'Indonesia', count: 'Three regions at launch.', map: true,
+    slug: 'indonesia', name: 'Indonesia',
     view: 'Green hills in West Java, Indonesia, with trees and tea fields, as the sun comes up behind the ridge',
-    intro: todo('One or two sentences on what planting means here: the land, the people, the season.'),
     regions: [
-      { ...waiting(1), slug: 'region-01', photo: photo('river', 'Aerial view of a river winding through mangrove forest') },
-      { ...waiting(2), slug: 'region-02', photo: photo('mangrove', 'A single mangrove tree standing in shallow sea') },
-      { ...waiting(3), slug: 'region-03', photo: photo('terraces-tall', 'Green terraced fields and a small village below wooded hills') },
+      { ...waiting(1), slug: 'region-01', photo: photo('river', 'Aerial view of a river winding through mangrove forest'), view: { line: 'Tea hills at sunrise' } },
+      { ...waiting(2), slug: 'region-02', photo: photo('mangrove', 'A single mangrove tree standing in shallow sea'), view: { name: 'Jambi', photo: 'jambi', line: 'Meribung, green fields under misty hills', alt: 'Meribung in Jambi, Indonesia, seen from above: red roofs and a winding road between green fields, under hills in the mist' } },
+      { ...waiting(3), slug: 'region-03', photo: photo('terraces-tall', 'Green terraced fields and a small village below wooded hills'), view: { name: 'Bengkulu', photo: 'bengkulu', line: 'Cinta Makmur, planting beside the forest', alt: 'A man digs a hole for a tree in Cinta Makmur, Bengkulu, Indonesia. In front of him waits the sapling with its roots in earth' } },
     ],
   },
 ];
@@ -70,7 +72,9 @@ export const projects = {
   title: 'Projects | Then Plant It',
   description: 'Where Then Plant It plants trees: Morocco and Indonesia, region by region.',
   heading: 'Where we plant',
-  noteWithMarks: 'Sample page. The two views at the top and the photos marked “Stand-in” are placeholders. Text with a dotted line under it is waiting for the final words.',
+  handsAlt: 'Two hands hold out a young tree with earth around its roots',
+  walkAlt: 'Four people walk home in a row past young trees, with baskets and seedlings on their backs, in Bengkulu, Indonesia',
+  note: 'Sample page. Regions that have no name yet show a placeholder photo.',
 };
 
 /* ---------- Page B: one entry per region ----------
@@ -175,7 +179,7 @@ export const pages = {
 /* ---------- labels, buttons and messages ---------- */
 export const ui = {
   skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', projects: 'Projects', plantTree: 'Plant a tree', plantHere: 'Plant trees here', shortcut: 'Shortcut to the form',
-  regions: 'regions', countries: 'Countries', breadcrumb: 'Breadcrumb', otherProjects: 'Other projects', allProjects: 'All projects', soon: 'Page coming soon', readMore: 'Read more',
+  regions: 'regions', breadcrumb: 'Breadcrumb', otherProjects: 'Other projects', allProjects: 'All projects', soon: 'Page coming soon', readMore: 'Read more',
   standIn: 'Stand-in', photoToCome: 'Photo to come', quoteToCome: 'Quote to come', example: 'Example position',
   asOf: 'as of',
   species: 'Species', price: '{price} per tree', priceToCome: todo('Price per tree to come'), season: 'Planting window: {season}', seasonToCome: todo('Planting window to come'), howMany: 'How many trees', fewer: 'One tree fewer', more: 'One tree more',

@@ -9,7 +9,7 @@ import { site, menu, countries, projects, pages, ui, showMarks } from './content
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../public/projects');
 const home = '/projects/', assets = `${home}assets/`;
 const read = (p) => readFileSync(join(here, p), 'utf8');
-const sizes = JSON.parse(read('data/photos.json'));
+const sizes = JSON.parse(read('data/photos.json')), views = JSON.parse(read('data/views.json'));
 
 /* ---------- small helpers ---------- */
 const fail = (message) => { throw new Error(message); };
@@ -53,20 +53,6 @@ const picture = (p, { sizes: vw = '100vw', cls = '', eager = false } = {}) => {
 };
 
 /* ---------- land drawn as dots ---------- */
-const ground = (() => {
-  const w = 1600, h = 640, rand = rng('skyline'), n = 60, g = Array.from({ length: (n + 1) * 200 }, rand);
-  const grain = (x, y) => { const a = x / 9, b = y / 9, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, at = (p, q) => g[(((q % n) + n) % n) * 200 + (((p % 200) + 200) % 200)]; return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; };
-  const skyline = (x) => 205 - 60 * Math.exp(-(((x - 1360) / 330) ** 2)) + 40 * Math.exp(-(((x - 800) / 260) ** 2)) + 14 * Math.sin(x / 71) + 9 * Math.sin(x / 29);
-  const { dots } = terrain({
-    w, h, seed: 'ground', levels: 30, count: 10000, rough: 0.15, roughSize: 220,
-    hills: [{ x: 250, y: 470, rx: 330, ry: 190, h: 1, turn: -0.2 }, { x: 810, y: 600, rx: 300, ry: 150, h: 0.55, turn: 0.25 }, { x: 1345, y: 385, rx: 330, ry: 215, h: 1.05, turn: 0.18 }, { x: 640, y: 330, rx: 180, ry: 90, h: 0.24, turn: 0.4 }],
-    keep: (x, y) => grain(x, y) < (y - skyline(x)) / 120 + 0.08,
-  });
-  const rows = Array.from({ length: 8 }, () => []);
-  for (const p of dots) rows[Math.min(7, Math.floor(p[2] * 8))].push(p);
-  return `<svg class="ground-art" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="earth" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="0"><stop offset="0" stop-color="${colour.soil}"/><stop offset=".5" stop-color="${colour.mid}"/><stop offset="1" stop-color="${colour.water}"/></linearGradient></defs>${rows.map((r, i) => `<path data-level="${i}" d="${path(r)}" stroke="url(#earth)" stroke-width="${(2.4 + i * 0.42).toFixed(1)}"/>`).join('')}</svg>`;
-})();
-
 let artCount = 0;
 const landscape = (seed, { from, to }, { w = 400, h = 500, count = 980, levels = 11, size = 3 } = {}) => {
   const r = rng(seed), id = `art${++artCount}`;
@@ -82,7 +68,6 @@ const MAP = { west: 94.6, north: 6.4, scale: 24, w: 1122, h: 422 }, NEAR = 5.2;
 const toMap = ([x, y]) => [(x - MAP.west) * MAP.scale, (MAP.north - y) * MAP.scale];
 const provinces = JSON.parse(read('data/indonesia-provinces.json')).features;
 const farDots = mapDots(provinces, [95, -11.2, 141.2, 6.1], 0.36);
-const wideMap = () => `<svg class="map map-wide" viewBox="0 0 ${MAP.w} ${MAP.h}" aria-hidden="true"><path class="map-land" d="${path(farDots.map(toMap))}"/></svg>`;
 const regionMap = ({ province, areas }) => {
   const lit = provinces.find((f) => f.properties.name === province) ?? fail(`There is no province called "${province}" in src/projects/data.`);
   for (const a of areas) if (!contains(lit.geometry, ...a.at)) fail(`${a.name} (${a.at}) is outside ${province}.`);
@@ -113,7 +98,13 @@ const preview = (path, title, description) => (address ? `
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${address}/brand/og-then-plant-it.jpg">
 <meta name="twitter:card" content="summary_large_image">` : '');
-const page = ({ path, title, description, body, bodyClass, header = '', head = '', note = showMarks ? ui.noteWithMarks : ui.noteWithoutMarks }) => `<!doctype html>
+const foot = () => `<footer class="foot">
+<div class="foot-in">
+<a class="foot-logo" href="/" aria-label="${ui.home}">${logo()}</a>
+<p class="foot-note">${showMarks ? ui.noteWithMarks : ui.noteWithoutMarks}</p>
+</div>
+</footer>`;
+const page = ({ path, title, description, body, bodyClass, header = '', head = '', footer = foot() }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -131,12 +122,7 @@ const page = ({ path, title, description, body, bodyClass, header = '', head = '
 <a class="skip" href="#main">${ui.skip}</a>
 ${header}
 ${body}
-<footer class="foot">
-<div class="foot-in">
-<a class="foot-logo" href="/" aria-label="${ui.home}">${logo()}</a>
-<p class="foot-note">${note}</p>
-</div>
-</footer>
+${footer}
 ${say}
 </body>
 </html>
@@ -159,57 +145,77 @@ ${open ? `<span class="card-go">${arrow()}</span>` : `<p class="card-soon">${ui.
 };
 
 const founding = site.founding;
-const origin = (href) => `<section class="origin" data-origin>
-<div class="origin-in">
-<p class="says">${esc(founding.says[0])}${honorific(founding.says[1])}${esc(founding.says[2])}</p>
-<blockquote class="big-quote" data-own-pace><p><span class="fill" data-fill>${esc(founding.before)}<span class="keep"><span class="lift" data-word="then">${founding.then}</span>${founding.middle}<span class="lift" data-word="plant">${founding.plant}</span>${founding.after}</span></span></p></blockquote>
-<p class="source">${founding.source}</p>
-<div class="origin-logo" role="img" aria-label="Then Plant It">
-<svg class="o-icon" viewBox="${logoBox}" aria-hidden="true">${draw(logoParts.icon, '#6B976D')}</svg>
-<svg class="o-then" viewBox="${logoBox}" aria-hidden="true">${draw(logoParts.then, '#074D43')}</svg>
-<svg class="o-plant" viewBox="${logoBox}" aria-hidden="true">${draw(logoParts.plant, '#074D43')}</svg>
-<svg class="o-tm" viewBox="${logoBox}" aria-hidden="true">${draw(logoParts.tm, '#074D43')}</svg>
-</div>
-<a class="btn" href="${href}">${ui.plantTree}</a>
-</div>
-</section>`;
 const goalBlock = (g) => `<p class="goal-label">${text(g.label)}</p><p class="goal-number"><span class="fill" data-fill>${num(g.value)}</span></p>${para(g.text, 'goal-text')}${g.note ? para(g.note, 'goal-note') : ''}`;
 
 /* ---------- Page A: all projects ---------- */
-/* The opening: one screen with sky, words and land. Two photos per country, one for wide and one for tall windows, their skies cut away. */
-const viewPicture = (c, i) => `<div class="view-land ${c.slug}"><picture><source media="(max-aspect-ratio:11/10)" srcset="${assets}opening/${c.slug}-phone.webp"><img fetchpriority="${i ? 'low' : 'high'}" src="${assets}opening/${c.slug}.webp" alt="${esc(c.view)}"></picture></div>`;
-const opening = () => `<section class="view is-${countries[0].slug}" data-view data-sky="${countries[0].slug}" aria-labelledby="view-title">
+const dots = '<svg class="view-arrow" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 11h0M9 11h0M15 11h0M21 11h0M27 11h0M21.6 5.6h0M21.6 16.4h0M16.2 2h0M16.2 20h0"/></svg>';
+/* One sky, nine lands: the opening, then the regions of both countries. Every land is a photo with its sky cut away, in one cut for wide and one for tall windows. */
+const viewPhoto = (file, alt, how) => `<picture><source media="(max-aspect-ratio:11/10)" srcset="${assets}opening/${file}-phone.webp"><img ${how} src="${assets}opening/${file}.webp" alt="${esc(alt)}"></picture>`;
+const viewRegion = (c, r, i) => {
+  const v = r.view, file = `${c.slug}-${v.photo}`, m = views[i ? file : c.slug] ?? fail(`There are no measurements for "${file}" in data/views.json.`), near = i || c.slug !== 'indonesia' ? null : views.near;
+  const pic = i ? `<div class="view-shot" style="--at:${m.at}%;--tone:${m.tone}">${viewPhoto(file, v.alt, 'loading="lazy" decoding="sync"')}</div>`
+    : `<div class="view-land ${c.slug}">${viewPhoto(c.slug, c.view, c === countries[0] ? 'fetchpriority="high"' : 'loading="lazy"')}${near ? `<img class="view-near" loading="lazy" decoding="sync" alt="" src="${assets}opening/${c.slug}-near.webp" style="--nx:${near.x}%;--ny:${near.y}%;--nw:${near.w}%;--nz:${near.h}%">` : ''}</div>`;
+  const link = ready(c, r) ? `href="${home}${key(c, r)}/" data-page` : `href="#${c.slug}-region-${i + 1}"`;
+  return `<li class="view-region is-shut" style="--k:${i}"><div class="view-win"><div class="view-cut"><div class="view-pic">${pic}</div></div></div><div class="view-tag"><a ${link}><b><span class="view-nm">${esc(v.name ?? `Region ${i + 1}`)}</span> <small>${v.name ? `${i + 1} of` : 'of'} ${c.regions.length}</small></b><span class="view-say">${esc(v.line)}</span><em>${dots}</em></a></div></li>`;
+};
+const trip = () => {
+  const measured = (what) => JSON.stringify(Object.fromEntries(countries.map((c) => [c.slug, c.regions.map((r, i) => views[i ? `${c.slug}-${r.view.photo}` : c.slug][what])])));
+  return `<section class="trip" aria-label="${esc(projects.heading)}">
+<div class="view is-${countries[0].slug}" data-sky="${countries[0].slug}" data-soon="${ui.soon}">
 <script>document.currentScript.parentElement.classList.add('is-start', 'is-away')</script>
-${countries.map((c) => `<div class="view-sky ${c.slug}"></div>`).join('')}
-<div class="view-words"><h1 id="view-title">${esc(projects.heading).replace(' ', '<br> ')}</h1></div>
-${countries.map(viewPicture).join('\n')}
+<div class="view-size"></div><div class="view-ground"></div>
+<div class="view-skies">${countries.map((c) => `<div class="view-sky ${c.slug}"></div>`).join('')}${countries.flatMap((c) => c.regions.map((r, i) => (i ? `<div class="view-light ${r.view.photo}" data-of="${c.slug}-${i + 1}"></div>` : ''))).join('')}</div>
+<div class="view-layer view-sinking"><div class="view-words"><h1>${esc(projects.heading).replace(' ', '<br> ')}</h1></div></div>
+<div class="view-foot"><ul class="view-bar">${countries.map((c, i) => `<li><button type="button" data-land="${c.slug}" aria-pressed="${!i}">${c.name} <span>${c.regions.length} ${ui.regions}</span></button></li>`).join('')}</ul></div>
+${countries.map((c) => `<div class="view-country ${c.slug}" data-land="${c.slug}">
+<div class="view-name"><h2 aria-label="${c.name}">${[...c.name].map((l) => `<i aria-hidden="true">${l}</i>`).join('')}</h2></div>
+<ol class="view-regions">
+${c.regions.map((r, i) => viewRegion(c, r, i)).join('\n')}
+</ol></div>`).join('\n')}
 <div class="view-dawn"></div>
-<div class="view-foot"><ul class="view-bar">${countries.map((c, i) => `<li><button type="button" data-country="${c.slug}" aria-pressed="${!i}">${c.name} <span>${c.regions.length} ${ui.regions}</span></button></li>`).join('')}</ul></div>
+<p class="view-said" role="status"></p>
+</div>
 </section>
-<script>${read('opening.js').replace(/^\/\*[\s\S]*?\*\/\s*/, '')}</script>`;
+<script>${read('opening.js').replace(/^(\/\*[\s\S]*?\*\/\s*)+/, '').replace('CUTS', () => measured('cuts')).replace('OUTLINES', () => measured('outline'))}</script>`;
+};
+
+/* After the regions one more sky, for the goal and for the founding hadith. Both scenes are in assets/js/ending.js. */
+const goal = (g) => `<section class="million" data-million aria-labelledby="million-title">
+<div class="million-stage">
+<p class="million-one">${g.first.map((l) => `<span><span>${esc(l)}</span></span>`).join(' ')}</p>
+<div class="million-sum"><h2 id="million-title">${esc(g.label)}</h2>
+<p class="million-number"><span class="million-digits">${num(g.value).split(/(?<=,)/).map((l) => `<span>${l.replace(',', '<i>,</i>')}</span>`).join('')}</span> <span class="million-unit">${esc(g.unit)}</span></p></div>
+</div>
+</section>`;
+const saying = (href) => `<section class="saying" data-saying aria-label="${esc(founding.source)}">
+<div class="saying-stage">
+<div class="saying-text"><p class="saying-who">${esc(founding.says[0])}${honorific(founding.says[1])}${esc(founding.says[2])}</p>
+<blockquote class="saying-quote"><p><span class="saying-fill">${esc(founding.before)}<span class="saying-keep"><span data-word="then">${founding.then}</span>${founding.middle}<span data-word="plant">${founding.plant}</span>${founding.after}</span></span></p></blockquote>
+<p class="saying-source">${founding.source}</p></div>
+<div class="saying-logo" role="img" aria-label="Then Plant It">${[['icon', '#6B976D'], ['then', '#074D43'], ['plant', '#074D43'], ['tm', '#074D43']].map(([k, fill]) => `<svg class="saying-${k}" viewBox="${logoBox}" aria-hidden="true">${draw(logoParts[k], fill)}</svg>`).join('')}</div>
+<img class="saying-hands" loading="lazy" decoding="async" src="${assets}ending/hands.webp" width="1100" height="1798" alt="${esc(projects.handsAlt)}">
+<a class="saying-go" href="${href}">${ui.plantTree}</a>
+</div>
+</section>`;
+const homeward = (href) => `<footer class="leave">
+<div class="leave-photo"><picture><source media="(max-aspect-ratio:1/1)" srcset="${assets}ending/walk-phone.webp"><img loading="lazy" decoding="async" src="${assets}ending/walk.webp" width="2000" height="1015" alt="${esc(projects.walkAlt)}"></picture></div>
+<div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
+<ul class="leave-links">${menu.filter((m) => m.href !== home).map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="${href}">${ui.plantTree}</a></li></ul>
+<p class="leave-note">${showMarks ? projects.note : ui.noteWithoutMarks}</p></div>
+</footer>`;
 
 const projectsPage = () => {
-  const first = Object.keys(pages)[0];
-  const lands = countries.map((c) => `<section class="land land-${c.slug}" id="${c.slug}" aria-labelledby="${c.slug}-name">
-<div class="land-head"><h2 class="giant" id="${c.slug}-name">${c.name}</h2>
-<div class="land-intro"><p class="land-count">${c.count}</p>${para(c.intro)}</div></div>
-${c.map ? `<div class="land-map">${wideMap()}</div>` : ''}
-<ul class="cards" data-rise>${c.regions.map((r, i) => card(c, r, i)).join('\n')}</ul>
-</section>`).join('\n');
+  const plant = `${home}${Object.keys(pages)[0]}/#plant`;
   return page({
     path: home, title: projects.title, description: projects.description, bodyClass: 'page-projects',
-    header: top('#lands', home), note: showMarks ? projects.noteWithMarks : ui.noteWithoutMarks,
-    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/opening.css">`,
+    header: top(plant, home), footer: homeward(plant),
+    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/opening.css">\n<link rel="stylesheet" href="${assets}css/ending.css">\n<script defer src="${assets}js/ending.js"></script>`,
     body: `<main id="main">
-${opening()}
-<div class="lands" id="lands">
-<nav class="index" aria-label="${ui.countries}"><div class="index-in" data-index><span class="index-pill" aria-hidden="true"></span>${countries.map((c) => `<a href="#${c.slug}">${c.name} <span class="index-n">${c.regions.length}<span class="sr"> ${ui.regions}</span></span></a>`).join('')}</div></nav>
-<div class="lands-body">${lands}</div>
+${trip()}
+<div class="rest"><div class="rest-sky"><div class="rest-dawn"></div></div>
+${goal(site.goal)}
+${saying(plant)}
 </div>
-<section class="ground" data-ground-scene>
-<div class="ground-stage">${ground}<div class="ground-goal" data-own-pace>${goalBlock(site.goal)}</div></div>
-</section>
-${origin(`${home}${first}/#plant`)}
 </main>`,
   });
 };

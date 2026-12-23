@@ -9,7 +9,7 @@
   const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
   const between = (p, a, b) => clamp((p - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;
   const smooth = (t) => t * t * (3 - 2 * t);
-  const moving = () => !calm.matches, pinned = () => moving() && wide.matches, held = () => moving() && tall.matches;
+  const moving = () => !calm.matches, pinned = () => moving() && wide.matches;
   const say = ((words) => (key, fill = {}) => words[key].replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? all))(JSON.parse($('#say').textContent));
   root.classList.toggle('move', moving());
 
@@ -45,7 +45,6 @@
 
   /* ---------- quotes fill with colour ---------- */
   for (const fill of $$('[data-fill]')) {
-    if (fill.closest('[data-own-pace]')) continue;
     const words = fill.closest('[data-hadith]');
     follow(fill.closest('blockquote,.figures-goal'), reading, (p) => {
       const q = moving() ? p : 1;
@@ -64,116 +63,6 @@
     }
   }, { rootMargin: '0px 0px -15% 0px' });
   for (const el of $$('[data-up]')) count.observe(el);
-
-  /* ---------- the goal: ten thousand dots, a hundred trees each ---------- */
-  const groundScene = $('[data-ground-scene]');
-  if (groundScene) {
-    const art = $('.ground-art', groundScene), stage = $('.ground-stage', groundScene), number = $('.goal-number', groundScene);
-    const [, , W, H] = art.getAttribute('viewBox').split(' ').map(Number), dots = [];
-    for (const p of $$('path[data-level]', art)) {
-      const level = +p.dataset.level;
-      for (const m of p.getAttribute('d').matchAll(/M(\d+) (\d+)/g)) dots.push({ x: +m[1], y: +m[2], r: 1.2 + level * 0.21, k: 0.62 * (m[1] / W) + 0.38 * (1 - level / 7) + 0.05 * Math.sin(m[1] * 12.9 + m[2] * 78.2) });
-    }
-    dots.sort((a, b) => a.k - b.k);
-    /* the graphics chip draws the dots, so scrolling stays light on phones. Without WebGL the drawing in the page simply stays. */
-    const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl', { antialias: false }), field = new Float32Array(dots.length * 4);
-    dots.forEach((d, i) => field.set([d.x, d.y, d.r, i / dots.length], i * 4));
-    const vec = (h) => `vec3(${[1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).join()})`;
-    const ramp = ([a, b, c]) => `(t<.5?mix(${vec(a)},${vec(b)},t*2.):mix(${vec(b)},${vec(c)},t*2.-1.))`;
-    /* the dots make room for the words, the way contour lines on a map break around a name */
-    const VERTEX = `attribute vec4 dot4;uniform vec4 place,words[2];uniform vec3 view;uniform float lit;varying float t,on,R,D;
-float room(vec2 p,vec4 box){return smoothstep(0.,20.,length(max(max(box.xy-p,p-box.zw),0.)));}
-void main(){on=clamp((lit-dot4.w)/.042+.5,0.,1.);vec2 p=vec2(dot4.x*place.x-place.y,place.z+dot4.y*place.x);float open=room(p,words[0])*room(p,words[1]),s=dot4.z*place.x*(.86+.44*on+.5*sin(3.14159*on))*view.z*open;
-gl_Position=open<.1?vec4(2.,2.,2.,1.):vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);R=s*place.w;D=R*2.+2.;gl_PointSize=D;t=dot4.x/${W}.;}`;
-    const FRAGMENT = `precision mediump float;varying float t,on,R,D;
-void main(){float a=1.-smoothstep(R-.7,R+.7,length(gl_PointCoord-.5)*D);vec3 pale=${ramp(['#D9C6A8', '#C9CDB9', '#A9C6E2'])},full=${ramp(['#8A6246', '#6B996D', '#3F7288'])};gl_FragColor=vec4(mix(pale,full,smoothstep(.2,.5,on))*a,a);}`;
-    let set = null, vw = 0, vh = 0, dpr = 1, k = 1, slack = 0, words = [];
-    const start = () => {
-      const program = gl.createProgram();
-      for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(program, sh); }
-      gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { set = null; return; }
-      gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, field, gl.STATIC_DRAW);
-      const at = gl.getAttribLocation(program, 'dot4'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      set = Object.fromEntries(['place', 'words', 'view', 'lit'].map((n) => [n, gl.getUniformLocation(program, n)]));
-    };
-    if (gl) {
-      stage.insertBefore(canvas, art.nextSibling); start();
-      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); set = null; art.classList.remove('is-drawn'); });
-      canvas.addEventListener('webglcontextrestored', () => { start(); refit(); });
-    }
-    const fit = () => {
-      vw = stage.clientWidth; vh = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
-      canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr); if (set) gl.viewport(0, 0, canvas.width, canvas.height);
-      k = Math.max(vw / W, (vh * 0.66) / H); slack = W * k - vw;
-      const at = stage.getBoundingClientRect(), range = document.createRange(), inside = (el) => { range.selectNodeContents(el); return range.getBoundingClientRect(); };
-      const digits = inside(number), line = number.getBoundingClientRect(), text = $$('.goal-text,.goal-note', groundScene).map(inside);
-      words = [digits.left, line.top, digits.right, line.bottom, Math.min(...text.map((b) => b.left)), Math.min(...text.map((b) => b.top)), Math.max(...text.map((b) => b.right)), Math.max(...text.map((b) => b.bottom))].map((n, i) => n - (i % 2 ? at.top : at.left));
-    };
-    const paint = (p) => {
-      canvas.hidden = !held() || !set; art.classList.toggle('is-drawn', !canvas.hidden);
-      if (!held()) { number.style.removeProperty('--p'); return; }
-      const part = between(p, 0.02, 0.88), pan = slack * smooth(part);
-      number.style.setProperty('--p', part.toFixed(4));
-      if (!set) return;
-      gl.uniform4f(set.place, k, pan, vh - H * k, dpr); gl.uniform3f(set.view, vw, vh, slack > 40 ? 1.12 : 1); gl.uniform1f(set.lit, part >= 1 ? 2 : part <= 0 ? -1 : part); gl.uniform4fv(set.words, words);
-      gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, dots.length);
-    };
-    refits.push(fit); fit(); follow(groundScene, stuck, paint);
-    if ('ResizeObserver' in window) new ResizeObserver(() => { if (stage.clientHeight !== vh || stage.clientWidth !== vw) refit(); }).observe(stage);
-  }
-
-  /* ---------- country index and cards ---------- */
-  const index = $('[data-index]');
-  if (index) {
-    const lands = $$('.land'), links = $$('a', index);
-    follow($('.lands'), (r, vh) => lands.reduce((at, l, i) => (l.getBoundingClientRect().top < vh * 0.45 ? i : at), 0), (at) => {
-      index.style.setProperty('--at', at);
-      links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    });
-  }
-  const rise = new IntersectionObserver((list) => {
-    const up = list.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.left - b.boundingClientRect.left);
-    up.forEach((e, i) => { e.target.style.setProperty('--n', i); e.target.classList.add('is-up'); rise.unobserve(e.target); });
-  }, { rootMargin: '0px 0px -12% 0px' });
-  for (const c of $$('[data-rise] > *')) { rise.observe(c); c.addEventListener('focusin', () => c.classList.add('is-up')); }
-
-  /* ---------- the hadith whose words become the logo ---------- */
-  const origin = $('[data-origin]');
-  if (origin) {
-    const box = $('.origin-logo', origin), fill = $('[data-fill]', origin), source = $('.source', origin), VW = 686.62, BASE = 126.48;
-    const words = ['then', 'plant'].map((n) => ({ el: $(`[data-word="${n}"]`, origin), svg: $(`.o-${n}`, origin) }));
-    let clear = 0;
-    const fit = () => {
-      const b = box.getBoundingClientRect(), k = b.width / VW, range = document.createRange(); range.selectNodeContents(source);
-      const line = range.getBoundingClientRect(), foot = [...fill.getClientRects()].at(-1).bottom, at = words.map((w) => w.el.getBoundingClientRect());
-      /* on one line of the hadith the words fall from their own places, side by side. From two lines they would cross, so there they come straight down */
-      const level = Math.abs(at[0].top - at[1].top) < 4;
-      clear = 0;
-      words.forEach((w, i) => {
-        const art = w.svg.getBBox(), t = at[i];                              // Manrope: ascent 1.066, descent 0.3
-        w.s = t.width / (art.width * k); w.ox = art.x * k; w.oy = BASE * k;
-        w.dx = level ? t.left - (b.left + w.ox) : 0; w.dy = t.top + t.height * (1.066 / 1.366) - (b.top + w.oy);
-        w.svg.style.setProperty('--ox', `${w.ox}px`); w.svg.style.setProperty('--oy', `${w.oy}px`);
-        /* nothing lies over the hadith or its source: both words stay unseen until both are below them */
-        for (let q = 0; q < 1; q += 0.01) {
-          const e = smooth(q), z = k * mix(w.s, 1, e), base = b.top + w.oy + (1 - e) * w.dy, top = base - (BASE - art.y) * z, bottom = base + (art.y + art.height - BASE) * z;
-          if (top < foot || (top < line.bottom && bottom > line.top && b.left + w.ox + (1 - e) * w.dx < line.right + 12)) clear = Math.max(clear, q + 0.01);
-        }
-      });
-    };
-    refits.push(fit); fit();
-    /* the section holds still: the hadith is read first, then its words come down as the logo and the sapling grows */
-    follow(origin, (r, vh) => clamp(-r.top / Math.max(1, r.height - vh), -1, 1), (p) => {
-      const still = !held(), q = still ? 1 : between(p, 0.34, 0.68), e = smooth(q), grow = still ? 1 : smooth(between(p, 0.62, 0.86));
-      fill.style.setProperty('--p', still ? 1 : between(p, -0.22, 0.32).toFixed(4));
-      for (const w of words) {
-        w.svg.style.transform = q >= 1 ? 'none' : `translate(${(1 - e) * w.dx}px, ${(1 - e) * w.dy}px) scale(${mix(w.s, 1, e)})`;
-        w.svg.style.opacity = still ? 1 : between(q, clear, Math.min(1, clear + 0.1)).toFixed(3);
-      }
-      origin.style.setProperty('--grow', grow.toFixed(4)); origin.classList.toggle('is-grown', grow > 0.4);
-    });
-  }
 
   /* ---------- three chapters that change as you scroll ---------- */
   const goTo = (scene, i, n) => { const r = scene.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * ((i + 0.5) / n), behavior: moving() ? 'smooth' : 'auto' }); };
