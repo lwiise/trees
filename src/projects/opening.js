@@ -10,7 +10,7 @@
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms)), wait = (ms) => sleep(calm ? 0 : ms);
   const seen = async () => { while (document.hidden) await sleep(300); };
   /* a photo gets at most 4 seconds, then the page goes on. A photo that cannot be loaded leaves only the sky and the words */
-  const photo = (country) => { const img = view.querySelector(`.view-land.${country} img`); return Promise.race([img.decode().catch(() => { img.style.visibility = 'hidden'; }), sleep(4000)]); };
+  const photo = (country) => { const img = view.querySelector(`.view-land.${country} img`); return Promise.race([img.decode().catch(() => { if (img.complete && !img.naturalWidth) img.parentElement.style.display = 'none'; }), sleep(4000)]); };
   const light = (country) => { view.dataset.sky = country; if (!below) tint.content = blue[country]; };
 
   async function show(country) {
