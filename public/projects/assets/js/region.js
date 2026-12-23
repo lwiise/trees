@@ -248,3 +248,10 @@
     gift.hidden = !isGift(); update();
   }
 })();
+
+// The photos further down come in while the opening is on screen, so none is missing on a slow connection
+(() => {
+  if (navigator.connection?.saveData) return;
+  const fetchAll = () => setTimeout(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }), 1500);
+  if (document.readyState === 'complete') fetchAll(); else addEventListener('load', fetchAll);
+})();
