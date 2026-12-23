@@ -7,6 +7,10 @@ They are plain HTML pages with one stylesheet and one script (`public/projects/a
 libraries. `build.mjs` writes them into `public/projects`. The finished HTML is not kept in git: `npm run dev` and
 `npm run build` write it first, so a changed text is online after the next push.
 
+The projects page opens with one full-screen view: sky, big words, land. It has a stylesheet of its own
+(`public/projects/assets/css/opening.css`) and a script of its own (`src/projects/opening.js`, which `build.mjs` puts into
+the page).
+
 ## Changing things
 
 Every word, number and photo is in `content.mjs`. Change it there, never in the HTML files. While `npm run dev` is
@@ -37,6 +41,12 @@ It crops the photo to the right shape and makes all the sizes. Without anything 
 `hero`, `lake` and `forest` have a second version for phones: replace `hero-phone`, `lake-phone` and `forest-phone` too.
 Afterwards correct the description of that photo in `content.mjs` and set `standIn: false`.
 
+The two views of the opening are different: their sky is cut away, so that the words can stand behind the ridge.
+Each country has one for wide windows and one for tall ones (`public/projects/assets/opening`). After replacing one, set
+`--shape` (width divided by height) and `--peak` (where the ridge is, from the top) for it in `opening.css`, and its
+description (`view`) in `content.mjs`. The present ones are placeholders: Morocco is unsplash.com/photos/i-P1lmY_e1w,
+Indonesia is unsplash.com/photos/unogQeShuqA, both recoloured.
+
 ## What is not real yet
 
 - **Photos.** All of them are placeholders, to be replaced with photos from the regions before launch. Morocco has none
@@ -53,6 +63,7 @@ before launch.
 
 - The menu copies the glass pill of the home page (`.tpi-nav` in `src/app/(tpi)/tpi.css`, texts in
   `src/lib/tpi-brand.ts`). After a change there, change it here too: `menu` in `content.mjs`, `.menu` in `site.css`.
+  The projects page already shows it in the new, rounder style (`opening.css`).
 - The script looks for the same class names as the stylesheet. Rename a class in both files, or in neither.
 - With reduced motion switched on, or without JavaScript, everything is shown in a plain, readable order.
 - Remove the `robots` line in `build.mjs` when search engines may list the pages.

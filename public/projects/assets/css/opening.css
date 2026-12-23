@@ -1,0 +1,87 @@
+/* Then Plant It, the opening of the projects page. Loaded on that page only, after site.css.
+   One screen: sky, words, land. The big words stand between the sky and the land.
+   The sky is drawn here. The land is a photo whose sky was cut away (assets/opening). */
+
+@font-face{font-family:"Manrope Wght";font-weight:200 800;font-display:block;src:url(../fonts/manrope-wght.woff2) format("woff2")}
+
+:root{--top:4.75rem;--night:#072f2a;--leaf:#0b3d35;--rise:cubic-bezier(.16,1,.3,1);--sink:cubic-bezier(.55,0,.85,.35)}
+@media (min-width:64rem){:root{--top:5rem}}
+/* the colour above the page (behind a phone's clock, and when the page is pulled down) is the sky, until the opening has gone */
+html{background:#53a2ef}
+html.is-below{background:var(--cream)}
+body{background:var(--cream)}
+
+.view{--s:1vh;--l:1vh;--h:max(100*var(--s),340px);--ridge:calc(var(--h)*.45);--dip:3.4vw;--type:min(13.6vw,38*var(--s));--away:calc(64*var(--s));position:relative;height:max(100*var(--l),340px);margin-top:calc(-1*var(--top));overflow:hidden;overflow:clip;isolation:isolate;background:#ffe6d6;font-family:"Manrope Wght",Manrope,system-ui,sans-serif}
+/* what matters is placed by the smallest window (toolbar out), the picture fills the largest (toolbar folded away) */
+@supports (height:1svh){.view{--s:1svh;--l:1lvh}}
+
+/* each sky is drawn from the top of the screen to below its end: the ridge is at 40% */
+.view-sky{position:absolute;inset:0;background-size:100% calc(var(--ridge)*2.5);background-repeat:no-repeat;--glow:80%;--sun:44.5%}
+.view-sky.morocco{background-color:#ffe6d6;background-image:radial-gradient(var(--glow) 26.5% at 66% 42%,rgba(255,253,248,1),rgba(255,247,236,.88) 24%,rgba(255,234,214,.5) 54%,rgba(255,226,204,0)),linear-gradient(#53a2ef,#9ccaf9 12.5%,#d2e0fc 22%,#f5e4ee 30%,#ffdfd3 38%,#ffd0a8 46%,#ffd8bb 66%,#ffe6d6 90%)}
+.view-sky.indonesia{background-color:#fff4de;background-image:radial-gradient(var(--glow) 26% at var(--sun) 40%,rgba(255,254,248,1),rgba(255,251,236,.88) 22%,rgba(255,246,220,.52) 48%,rgba(255,244,214,.16) 74%,rgba(255,244,214,0)),linear-gradient(#3d9cf0,#83c3f9 11.5%,#c3e2fc 21.5%,#eef2f4 29%,#fff3dc 36%,#ffe5b6 44%,#ffebc6 64%,#fff4de 90%)}
+/* the light changes first, while the old land goes down. Morocco's sky stays, Indonesia's fades over it */
+.view-sky.indonesia{opacity:0;transition:opacity 1.3s ease}
+[data-sky=indonesia] .view-sky.indonesia{opacity:1}
+
+.view-words{position:absolute;inset-inline:0;top:calc(var(--ridge) + var(--dip));text-align:center;pointer-events:none;transform:translateY(-100%)}
+.view-words h1{color:var(--night);font-size:var(--type);font-weight:600;line-height:.86;letter-spacing:-.045em;padding-right:.04em;transition:transform 1.7s var(--rise) .34s;will-change:transform}
+/* the words set behind the ridge a moment before the land goes */
+.is-away .view-words h1{transform:translate3d(0,calc(var(--away) + var(--type)*1.35),0);transition:transform .7s var(--sink)}
+
+/* --shape is the photo's width divided by its height, --peak is where its ridge is, --focus the part that stays in view */
+.view-land{position:absolute;top:var(--ridge);left:calc(var(--focus)*100%);width:max(var(--wide,103vw),calc((var(--h) - var(--ridge) + 24px)*var(--shape)/(1 - var(--peak))));aspect-ratio:var(--shape);transform:translate3d(calc(var(--focus)*-100%),calc(var(--peak)*-100%),0);transition:transform 1.7s var(--rise) .06s;visibility:hidden;will-change:transform}
+.is-away .view-land{transform:translate3d(calc(var(--focus)*-100%),calc(var(--peak)*-100% + var(--away)),0);transition:transform .9s var(--sink)}
+.view-land img{width:100%;height:100%;max-width:none;font-size:0;transform-origin:50% calc(var(--peak)*100%);animation:breathe 26s ease-in-out infinite alternate}
+.is-morocco .view-land.morocco,.is-indonesia .view-land.indonesia{visibility:visible}
+.view-land.morocco{--shape:1.8113;--peak:.186;--focus:.5}
+.view-land.indonesia{--shape:1.5;--peak:.47;--focus:.49;--wide:110vw;left:44.5%}
+.is-indonesia{--dip:1.3vw}
+@keyframes breathe{to{transform:scale(1.035)}}
+
+.view-dawn{position:absolute;inset:0;background:linear-gradient(#e6dcf6,#ffe7e1 46%,#ffe0d0);mix-blend-mode:multiply;opacity:0;transition:opacity 2.8s ease .1s;pointer-events:none}
+.is-start .view-dawn{opacity:.9;transition:none}
+
+/* the two countries */
+.view-foot{position:absolute;inset-inline:12px;bottom:calc(100*var(--l) - 100*var(--s) + 30px);display:flex;justify-content:center}
+.view-bar{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);transition:opacity .8s ease 1.1s,transform 1.1s var(--rise) 1s}
+.is-start .view-bar{opacity:0;transform:translateY(20px)}
+.view-bar::before{content:"";position:absolute;inset:5px 50% 5px 5px;border-radius:99px;background:#fff;transition:transform .9s var(--rise)}
+.view-bar.is-second::before{transform:translateX(100%)}
+.view-bar li{position:relative;display:flex}
+.view-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:54px;padding:0 28px;border-radius:99px;touch-action:manipulation;color:var(--leaf);font-weight:700;font-size:17px;line-height:1.45;letter-spacing:-.02em;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.view-bar button span{font-weight:500}
+.view-bar button:focus-visible{outline-offset:2px;border-radius:99px}
+
+/* the menu, in the same glass as the two countries. Below the opening the glass is denser: there it passes over text and photos */
+.page-projects .menu{top:max(16px,env(safe-area-inset-top));gap:6px;height:56px;max-width:calc(100% - 24px);padding:6px 6px 6px 20px;border:0;border-radius:99px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);font-family:"Manrope Wght",Manrope,system-ui,sans-serif;transition:background-color .5s,box-shadow .5s}
+.is-below .page-projects .menu{background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(11,61,53,.12)}
+.page-projects .menu .logo-art{height:27px}
+.page-projects .menu-links{gap:0;margin:0 10px 0 22px}
+.page-projects .menu-links a{padding:10px 14px;border-radius:99px;color:var(--leaf);font-size:15px;line-height:1.45}
+.page-projects .menu-links :is(a:hover,a[aria-current]){background:rgba(255,255,255,.55)}
+.is-below .page-projects .menu-links :is(a:hover,a[aria-current]){background:rgba(11,61,53,.09)}
+.page-projects .menu-plant{height:44px;padding:0 clamp(14px,5vw,20px);border-radius:99px;background:var(--leaf);color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+.page-projects .menu-plant:hover{background:#12604f;color:#fff}
+.page-projects .menu-plant svg{display:none}
+
+@media (max-width:760px),(max-aspect-ratio:11/10){
+  .page-projects .menu{width:calc(100% - 24px);max-width:560px}
+  .page-projects .menu-logo{margin-inline-end:auto}
+  .page-projects:not(.has-cart) .menu-links{display:none}
+}
+/* tall windows, first of all phones: their own cut of each photo, and the words on two lines */
+@media (max-aspect-ratio:11/10){
+  .view{--ridge:calc(var(--h)*.5);--dip:5.4vw;--type:min(23.9vw,16.8*var(--s))}
+  .is-indonesia{--dip:.9vw}
+  .view-sky{--sun:38.5%;--glow:120%}
+  .view-land.morocco{--shape:.8219;--peak:.164}
+  /* below the photo, seen only while the toolbar is folded away */
+  .view-land.morocco::after{content:"";position:absolute;top:calc(100% - 24px);inset-inline:0;height:154px;background:linear-gradient(rgba(169,80,44,0),#a9502c 24px)}
+  .view-land.indonesia{--shape:.78;--peak:.465;--focus:.4615;--wide:116vw;left:38.5%}
+  .view-foot{bottom:calc(100*var(--l) - 100*var(--s) + 18px)}
+  .view-bar{width:100%;max-width:560px}
+  .view-bar button{flex-direction:column;gap:0;height:62px;padding:0;line-height:1.25}
+}
+@media not all and (max-aspect-ratio:11/10){.view-words br{display:none}}
+@media (prefers-reduced-motion:reduce){.view *,.view *::before{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+@media (prefers-reduced-transparency:reduce){.view-bar,.page-projects .menu{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}

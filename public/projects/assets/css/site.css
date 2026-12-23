@@ -104,16 +104,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 @media (min-width:64rem){.foot-in{grid-template-columns:1fr 2fr;align-items:center;padding-block:3.5rem}.foot-note{justify-self:end}}
 
 /* ==================== Page A ==================== */
-.headline{font-size:clamp(3.1rem,1.7rem + 6.2vw,8.5rem);font-weight:800;line-height:.95;letter-spacing:-.045em}
-@media (max-width:39.99rem){.headline{font-size:21vw}}
 .ground{position:relative}
-.ground-intro{padding:clamp(2rem,6svh,4.5rem) var(--gutter) 2rem}
-.ground-intro .lead{margin-top:1rem}
-.jump{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
-.jump a{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.5rem .9rem .5rem 1.4rem;border-radius:2rem;background:#fff;color:var(--deep);font-weight:700;text-decoration:none;transition:background-color .25s,color .25s}
-.jump a:hover{background:var(--deep);color:#fff}
-.jump-n{font-weight:400}
-.jump .arrow{width:1.35rem;stroke-width:3.8}
 .ground-stage{position:relative}
 .ground-art{width:100%;height:clamp(20rem,40vw,40rem);fill:none;stroke-linecap:round}
 .ground-goal{padding:1.5rem var(--gutter) 4rem}
@@ -127,13 +118,12 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 
 .ground-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 @media (min-height:34rem){
-  .move .ground{height:320svh;margin-top:calc(-1*var(--top))}
-  .move .ground-intro{position:absolute;z-index:2;inset-inline:0;top:var(--top)}
+  .move .ground{height:250svh}
   /* pictures fill the window at its tallest (lvh), so nothing shows under them when a phone folds its toolbar away */
   .move .ground-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:clip}
   .move .ground-art{position:absolute;inset:0;height:100%}
   .move .ground-art.is-drawn{visibility:hidden}
-  .move .ground-goal{position:absolute;inset-inline:0;top:calc(var(--top) + 3.5svh);padding-block:0;opacity:var(--goal,0)}
+  .move .ground-goal{position:absolute;inset-inline:0;top:calc(var(--top) + 3.5svh);padding-block:0}
   .move .goal-number{font-size:min(18.4vw,30svh,17rem)}
 }
 @media (min-height:34rem) and (max-width:39.99rem){.move .goal-number{font-size:min(22vw,30svh)}}

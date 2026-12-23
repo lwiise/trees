@@ -113,7 +113,7 @@ const preview = (path, title, description) => (address ? `
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${address}/brand/og-then-plant-it.jpg">
 <meta name="twitter:card" content="summary_large_image">` : '');
-const page = ({ path, title, description, body, bodyClass, header = '' }) => `<!doctype html>
+const page = ({ path, title, description, body, bodyClass, header = '', head = '', note = showMarks ? ui.noteWithMarks : ui.noteWithoutMarks }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -123,7 +123,7 @@ const page = ({ path, title, description, body, bodyClass, header = '' }) => `<!
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F2EFE8">${preview(path, title, description)}
 <link rel="icon" type="image/svg+xml" href="${assets}icon.svg">
-<link rel="stylesheet" href="${assets}css/site.css">
+<link rel="stylesheet" href="${assets}css/site.css">${head}
 <script>document.documentElement.classList.add('js')</script>
 <script defer src="${assets}js/site.js"></script>
 </head>
@@ -134,7 +134,7 @@ ${body}
 <footer class="foot">
 <div class="foot-in">
 <a class="foot-logo" href="/" aria-label="${ui.home}">${logo()}</a>
-<p class="foot-note">${showMarks ? ui.noteWithMarks : ui.noteWithoutMarks}</p>
+<p class="foot-note">${note}</p>
 </div>
 </footer>
 ${say}
@@ -176,6 +176,18 @@ const origin = (href) => `<section class="origin" data-origin>
 const goalBlock = (g) => `<p class="goal-label">${text(g.label)}</p><p class="goal-number"><span class="fill" data-fill>${num(g.value)}</span></p>${para(g.text, 'goal-text')}${g.note ? para(g.note, 'goal-note') : ''}`;
 
 /* ---------- Page A: all projects ---------- */
+/* The opening: one screen with sky, words and land. Two photos per country, one for wide and one for tall windows, their skies cut away. */
+const viewPicture = (c, i) => `<div class="view-land ${c.slug}"><picture><source media="(max-aspect-ratio:11/10)" srcset="${assets}opening/${c.slug}-phone.webp"><img fetchpriority="${i ? 'low' : 'high'}" src="${assets}opening/${c.slug}.webp" alt="${esc(c.view)}"></picture></div>`;
+const opening = () => `<section class="view is-${countries[0].slug}" data-view data-sky="${countries[0].slug}" aria-labelledby="view-title">
+<script>document.currentScript.parentElement.classList.add('is-start', 'is-away')</script>
+${countries.map((c) => `<div class="view-sky ${c.slug}"></div>`).join('')}
+<div class="view-words"><h1 id="view-title">${esc(projects.heading).replace(' ', '<br> ')}</h1></div>
+${countries.map(viewPicture).join('\n')}
+<div class="view-dawn"></div>
+<div class="view-foot"><ul class="view-bar">${countries.map((c, i) => `<li><button type="button" data-country="${c.slug}" aria-pressed="${!i}">${c.name} <span>${c.regions.length} ${ui.regions}</span></button></li>`).join('')}</ul></div>
+</section>
+<script>${read('opening.js').replace(/^\/\*[\s\S]*?\*\/\s*/, '')}</script>`;
+
 const projectsPage = () => {
   const first = Object.keys(pages)[0];
   const lands = countries.map((c) => `<section class="land land-${c.slug}" id="${c.slug}" aria-labelledby="${c.slug}-name">
@@ -186,17 +198,17 @@ ${c.map ? `<div class="land-map">${wideMap()}</div>` : ''}
 </section>`).join('\n');
   return page({
     path: home, title: projects.title, description: projects.description, bodyClass: 'page-projects',
-    header: top('#lands', home),
+    header: top('#lands', home), note: showMarks ? projects.noteWithMarks : ui.noteWithoutMarks,
+    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/opening.css">`,
     body: `<main id="main">
-<section class="ground" data-ground-scene>
-<div class="ground-intro"><h1 class="headline">${projects.heading}</h1><p class="lead">${projects.lead}</p>
-<ul class="jump">${countries.map((c) => `<li><a href="#${c.slug}"><span>${c.name}</span> <span class="jump-n">${c.regions.length} ${ui.regions}</span>${arrow('down')}</a></li>`).join('')}</ul></div>
-<div class="ground-stage">${ground}<div class="ground-goal" data-own-pace>${goalBlock(site.goal)}</div></div>
-</section>
+${opening()}
 <div class="lands" id="lands">
 <nav class="index" aria-label="${ui.countries}"><div class="index-in" data-index><span class="index-pill" aria-hidden="true"></span>${countries.map((c) => `<a href="#${c.slug}">${c.name} <span class="index-n">${c.regions.length}<span class="sr"> ${ui.regions}</span></span></a>`).join('')}</div></nav>
 <div class="lands-body">${lands}</div>
 </div>
+<section class="ground" data-ground-scene>
+<div class="ground-stage">${ground}<div class="ground-goal" data-own-pace>${goalBlock(site.goal)}</div></div>
+</section>
 ${origin(`${home}${first}/#plant`)}
 </main>`,
   });

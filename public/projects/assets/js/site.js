@@ -65,10 +65,10 @@
   }, { rootMargin: '0px 0px -15% 0px' });
   for (const el of $$('[data-up]')) count.observe(el);
 
-  /* ---------- opening scene: ten thousand dots, a hundred trees each ---------- */
+  /* ---------- the goal: ten thousand dots, a hundred trees each ---------- */
   const groundScene = $('[data-ground-scene]');
   if (groundScene) {
-    const art = $('.ground-art', groundScene), stage = $('.ground-stage', groundScene), intro = $('.ground-intro', groundScene), number = $('.goal-number', groundScene);
+    const art = $('.ground-art', groundScene), stage = $('.ground-stage', groundScene), number = $('.goal-number', groundScene);
     const [, , W, H] = art.getAttribute('viewBox').split(' ').map(Number), dots = [];
     for (const p of $$('path[data-level]', art)) {
       const level = +p.dataset.level;
@@ -81,13 +81,13 @@
     const vec = (h) => `vec3(${[1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).join()})`;
     const ramp = ([a, b, c]) => `(t<.5?mix(${vec(a)},${vec(b)},t*2.):mix(${vec(b)},${vec(c)},t*2.-1.))`;
     /* the dots make room for the words, the way contour lines on a map break around a name */
-    const VERTEX = `attribute vec4 dot4;uniform vec4 place,words[2];uniform vec3 view;uniform float lit,shown;varying float t,on,R,D;
+    const VERTEX = `attribute vec4 dot4;uniform vec4 place,words[2];uniform vec3 view;uniform float lit;varying float t,on,R,D;
 float room(vec2 p,vec4 box){return smoothstep(0.,20.,length(max(max(box.xy-p,p-box.zw),0.)));}
-void main(){on=clamp((lit-dot4.w)/.042+.5,0.,1.);vec2 p=vec2(dot4.x*place.x-place.y,place.z+dot4.y*place.x);float open=mix(1.,room(p,words[0])*room(p,words[1]),shown),s=dot4.z*place.x*(.86+.44*on+.5*sin(3.14159*on))*view.z*open;
+void main(){on=clamp((lit-dot4.w)/.042+.5,0.,1.);vec2 p=vec2(dot4.x*place.x-place.y,place.z+dot4.y*place.x);float open=room(p,words[0])*room(p,words[1]),s=dot4.z*place.x*(.86+.44*on+.5*sin(3.14159*on))*view.z*open;
 gl_Position=open<.1?vec4(2.,2.,2.,1.):vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);R=s*place.w;D=R*2.+2.;gl_PointSize=D;t=dot4.x/${W}.;}`;
     const FRAGMENT = `precision mediump float;varying float t,on,R,D;
 void main(){float a=1.-smoothstep(R-.7,R+.7,length(gl_PointCoord-.5)*D);vec3 pale=${ramp(['#D9C6A8', '#C9CDB9', '#A9C6E2'])},full=${ramp(['#8A6246', '#6B996D', '#3F7288'])};gl_FragColor=vec4(mix(pale,full,smoothstep(.2,.5,on))*a,a);}`;
-    let set = null, vw = 0, vh = 0, dpr = 1, k = 1, slack = 0, from = 0.17, words = [];
+    let set = null, vw = 0, vh = 0, dpr = 1, k = 1, slack = 0, words = [];
     const start = () => {
       const program = gl.createProgram();
       for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(program, sh); }
@@ -95,7 +95,7 @@ void main(){float a=1.-smoothstep(R-.7,R+.7,length(gl_PointCoord-.5)*D);vec3 pal
       gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, field, gl.STATIC_DRAW);
       const at = gl.getAttribLocation(program, 'dot4'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      set = Object.fromEntries(['place', 'words', 'view', 'lit', 'shown'].map((n) => [n, gl.getUniformLocation(program, n)]));
+      set = Object.fromEntries(['place', 'words', 'view', 'lit'].map((n) => [n, gl.getUniformLocation(program, n)]));
     };
     if (gl) {
       stage.insertBefore(canvas, art.nextSibling); start();
@@ -106,19 +106,17 @@ void main(){float a=1.-smoothstep(R-.7,R+.7,length(gl_PointCoord-.5)*D);vec3 pal
       vw = stage.clientWidth; vh = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr); if (set) gl.viewport(0, 0, canvas.width, canvas.height);
       k = Math.max(vw / W, (vh * 0.66) / H); slack = W * k - vw;
-      /* the goal waits until the title and its buttons have left the screen */
-      from = clamp((intro.offsetHeight - 0.035 * innerHeight) / Math.max(1, groundScene.offsetHeight - innerHeight), 0.1, 0.5);
       const at = stage.getBoundingClientRect(), range = document.createRange(), inside = (el) => { range.selectNodeContents(el); return range.getBoundingClientRect(); };
       const digits = inside(number), line = number.getBoundingClientRect(), text = $$('.goal-text,.goal-note', groundScene).map(inside);
       words = [digits.left, line.top, digits.right, line.bottom, Math.min(...text.map((b) => b.left)), Math.min(...text.map((b) => b.top)), Math.max(...text.map((b) => b.right)), Math.max(...text.map((b) => b.bottom))].map((n, i) => n - (i % 2 ? at.top : at.left));
     };
     const paint = (p) => {
       canvas.hidden = !held() || !set; art.classList.toggle('is-drawn', !canvas.hidden);
-      if (!held()) { groundScene.style.removeProperty('--goal'); number.style.removeProperty('--p'); return; }
-      const part = between(p, from + 0.05, 0.88), pan = slack * smooth(between(p, from + 0.07, 0.88)), shown = between(p, from, from + 0.07);
-      groundScene.style.setProperty('--goal', shown.toFixed(3)); number.style.setProperty('--p', part.toFixed(4));
+      if (!held()) { number.style.removeProperty('--p'); return; }
+      const part = between(p, 0.02, 0.88), pan = slack * smooth(part);
+      number.style.setProperty('--p', part.toFixed(4));
       if (!set) return;
-      gl.uniform4f(set.place, k, pan, vh - H * k, dpr); gl.uniform3f(set.view, vw, vh, slack > 40 ? 1.12 : 1); gl.uniform1f(set.lit, part >= 1 ? 2 : part <= 0 ? -1 : part); gl.uniform4fv(set.words, words); gl.uniform1f(set.shown, shown);
+      gl.uniform4f(set.place, k, pan, vh - H * k, dpr); gl.uniform3f(set.view, vw, vh, slack > 40 ? 1.12 : 1); gl.uniform1f(set.lit, part >= 1 ? 2 : part <= 0 ? -1 : part); gl.uniform4fv(set.words, words);
       gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, dots.length);
     };
     refits.push(fit); fit(); follow(groundScene, stuck, paint);

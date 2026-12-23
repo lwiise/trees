@@ -43,6 +43,7 @@ const waiting = (n, look) => ({ name: todo(`Region 0${n}`), line: todo('Nearest 
 export const countries = [
   {
     slug: 'morocco', name: 'Morocco', count: 'Six regions at launch.',
+    view: 'A large palm grove in the Draa valley, Morocco, between an old village of red earth and mountains in soft evening light',
     intro: todo('One or two sentences on what planting means here: the land, the people, the season.'),
     regions: [
       waiting(1, { from: 'soil', to: 'sand', ground: 'sand' }),
@@ -55,6 +56,7 @@ export const countries = [
   },
   {
     slug: 'indonesia', name: 'Indonesia', count: 'Three regions at launch.', map: true,
+    view: 'Green hills in West Java, Indonesia, with trees and tea fields, as the sun comes up behind the ridge',
     intro: todo('One or two sentences on what planting means here: the land, the people, the season.'),
     regions: [
       { ...waiting(1), slug: 'region-01', photo: photo('river', 'Aerial view of a river winding through mangrove forest') },
@@ -68,7 +70,7 @@ export const projects = {
   title: 'Projects | Then Plant It',
   description: 'Where Then Plant It plants trees: Morocco and Indonesia, region by region.',
   heading: 'Where we plant',
-  lead: 'Morocco and Indonesia, region by region.',
+  noteWithMarks: 'Sample page. The two views at the top and the photos marked “Stand-in” are placeholders. Text with a dotted line under it is waiting for the final words.',
 };
 
 /* ---------- Page B: one entry per region ----------
