@@ -26,6 +26,15 @@
   addEventListener('resize', () => { for (const s of scenes) if (s.near) size(s); wake(); });
   document.fonts.ready.then(again);
 
+  /* the last two pictures come early, right after those of the goal, and each one shows when all of it is there */
+  const early = () => {
+    for (const img of $$('.saying-hands, .leave-photo img')) if (img.loading !== 'eager') {
+      img.loading = 'eager';
+      const here = () => img.decode().catch(() => {}).then(() => { img.classList.add('is-here'); again(); });
+      if (img.complete && img.naturalWidth) here(); else img.addEventListener('load', here, { once: true });
+    }
+  };
+
   /* ---------- the goal. The camera stands over one seedling and rises: more and more of them, until they fill the number ---------- */
   const million = $('[data-million]');
   if (million) {
@@ -40,7 +49,7 @@
     const fetchPhotos = async () => {
       const kind = tall.matches ? 'tall' : 'wide'; if (asked === kind) return; asked = kind;
       const load = async (name) => { const img = new Image(); img.src = new URL(`${name}${kind === 'tall' ? '-phone' : ''}.webp`, assets); await img.decode(); return img; };
-      try { const all = await load('nursery'), a = shrink(all, all.naturalWidth), b = shrink(a, a.width / 2); levels = [a, b, shrink(b, b.width / 2)]; again(); fine = { img: await load('one'), at: prints[kind] }; again(); } catch { asked = ''; }
+      try { const all = await load('nursery'), a = shrink(all, all.naturalWidth), b = shrink(a, a.width / 2); levels = [a, b, shrink(b, b.width / 2)]; again(); fine = { img: await load('one'), at: prints[kind] }; again(); } catch { asked = ''; } early();
     };
     const fit = (s) => {
       const box = stage.getBoundingClientRect(), fs = parseFloat(getComputedStyle(digits[0]).fontSize), phone = tall.matches;
@@ -112,6 +121,6 @@
       hands.style.transform = `translate3d(0,${(high - mix(peek * ease(-0.35, 0.75, t), high, ease(1.22, 2.06, t))).toFixed(1)}px,0)`;
       go.style.opacity = ask; go.style.visibility = ask > 0 ? 'visible' : ''; go.style.translate = `0 ${((1 - ask) * 22).toFixed(1)}px`;
     };
-    scene(saying, 2.7, fit, paint).open = () => { hands.loading = 'eager'; if (!hands.complete) hands.addEventListener('load', again, { once: true }); };
+    scene(saying, 2.7, fit, paint).open = early;
   }
 })();

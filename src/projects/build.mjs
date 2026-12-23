@@ -198,7 +198,7 @@ const saying = (href) => `<section class="saying" data-saying aria-label="${esc(
 </div>
 </section>`;
 const homeward = (href) => `<footer class="leave">
-<div class="leave-photo"><picture><source media="(max-aspect-ratio:1/1)" srcset="${assets}ending/walk-phone.webp"><img loading="lazy" decoding="async" src="${assets}ending/walk.webp" width="2000" height="1015" alt="${esc(projects.walkAlt)}"></picture></div>
+<div class="leave-photo"><picture><source media="(max-aspect-ratio:1/1)" srcset="${assets}ending/walk-phone.webp"><img loading="lazy" decoding="async" src="${assets}ending/walk.webp" width="1800" height="912" alt="${esc(projects.walkAlt)}"></picture></div>
 <div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.filter((m) => m.href !== home).map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="${href}">${ui.plantTree}</a></li></ul>
 <p class="leave-note">${showMarks ? projects.note : ui.noteWithoutMarks}</p></div>

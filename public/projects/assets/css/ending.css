@@ -83,6 +83,8 @@
   .js .saying-logo svg{opacity:0;will-change:transform,opacity;transform-origin:var(--ox,0) var(--oy,0)}
   .js .saying-icon{transform-origin:9.1% 98%}
   .js .saying-hands{position:absolute;inset-inline-end:max(3.4vw,8px);bottom:calc(100*var(--l) - 100*var(--s) + var(--more) - 7*var(--s));width:auto;height:var(--hands);max-width:none;transform:translateY(100%);will-change:transform}
+  .js :is(.saying-hands,.leave-photo img){transition:opacity .6s}
+  .js :is(.saying-hands,.leave-photo img):not(.is-here){opacity:0}
   .js .saying-go{left:max(5vw,24px);bottom:auto;top:calc(47*var(--s) + .1185*var(--name));transform:none;opacity:0;visibility:hidden}
 }
 @media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
