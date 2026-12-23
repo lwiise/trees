@@ -94,9 +94,10 @@
     // one touch, or one push on a touchpad, opens one more region at most, also when the page then runs on by itself. No region is skipped that way
     // (from + shift is the last place that was seen: the browser may already have moved the page when it tells about the wheel)
     let stay = false; const at = () => Math.max(0, scrollY - trip.offsetTop), goal = (y) => stay ? 0 : held ? clamp(read(y - shift), home - reach, home + reach) : read(y - shift);
-    const hold = (most) => { const y = from + shift; held = true; reach = most; if (y > end + 2 && aim > N - .5) { home = N; reach = shift = 0; from = y; return; } home = Math.round(aim); if (Math.abs(read(y - shift) - aim) > .01) { shift = y - rest(home); from = rest(home); } };
+    const hold = (most) => { const y = from + shift; held = true; reach = most; done = false; if (y > end + 2 && aim > N - .5) { home = N; reach = shift = 0; from = y; return; } home = Math.round(aim); done = !most && home === N; if (Math.abs(read(y - shift) - aim) > .01) { shift = y - rest(home); from = rest(home); } };
     // a strong push near the last land would run past it: the way gets longer for that moment, until the last land is open
-    let turned = 0, longer = false; const extra = (on) => { if (on !== longer) { longer = on; trip.style.setProperty('--extra', on ? '400vh' : '0px'); } };
+    // (used: the push that is running has already opened its land. done: that was the last land, and the push ends there)
+    let turned = 0, longer = false, used = false, done = false; const extra = (on) => { if (on !== longer) { longer = on; trip.style.setProperty('--extra', on ? '400vh' : '0px'); } };
     // a soft spring brings the picture to where the page is. From one country to the other it never hurries: that change takes about a second and a half, unless somebody wants to go further
     function move(dt) { const k = 10.5, p0 = pos, v0 = vel, d = pos - aim, e = Math.exp(-k * dt), n = (vel + k * d) * dt; pos = aim + (d + n) * e; vel = (vel - k * n) * e;
       if (p0 >= n1 && p0 <= n1 + 1 && Math.abs(d) < 1.1) { const most = Math.max(.85, Math.abs(v0) * Math.exp(-5 * dt)); if (Math.abs(vel) > most) { vel = Math.sign(vel) * most; pos = p0 + vel * dt; } }
@@ -109,10 +110,10 @@
     function settle() { if (finger || stay) return resting(); if (scrollY < trip.offsetTop - 2) return; const by = from - rest(home); let n = way > 0 ? Math.ceil(aim - .03) : Math.floor(aim + .03);
       // one turn of the wheel or one press of an arrow key is enough for the next land, in both directions
       if (way > 0 && by > 30 && n <= home) n = home + 1; if (way < 0 && by < -30 && n >= home) n = home - 1; if (held) n = clamp(n, home - reach, home + reach); n = clamp(n, 0, N);
-      if (n === N && at() > rest(N) && !longer) { home = n; shift = 0; held = false; from = at(); aim = n; wake(); return; } aim = n; jump(n); wake(); }
-    addEventListener('scroll', () => { const y = at(); const by = y - shift - from; if (by * way >= 0) turned = 0; else if ((turned += Math.abs(by)) > 12) { way = -way; turned = 0; } from = y - shift; aim = goal(y); if (held && home < N && y > end - H * .7) extra(true); resting(); wake(); }, { passive: true });
+      if (n === N && at() > rest(N) && !longer) { home = n; shift = 0; held = false; used = true; from = at(); aim = n; wake(); return; } if (n !== home) used = true; aim = n; jump(n); wake(); }
+    addEventListener('scroll', () => { const y = at(); const by = y - shift - from; if (by * way >= 0) turned = 0; else if ((turned += Math.abs(by)) > 12) { way = -way; turned = 0; } from = y - shift; aim = goal(y); if (held && (home < N || done) && y > end - H * .7) extra(true); resting(); wake(); }, { passive: true });
     addEventListener('touchstart', () => { finger = true; hold(1); }, { passive: true });
-    for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { finger = false; }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { finger = false; resting(); }, { passive: true });
     // a press ends the hold, so a jump that follows goes where it should
     addEventListener('click', () => { held = false; }, true);
     // a press while the page still runs on unseen: the browser only uses it to stop the page. Here it counts all the same
@@ -120,12 +121,13 @@
     addEventListener('touchstart', (e) => { const q = e.changedTouches[0]; press = performance.now() - ran < 120 && Math.abs(pos - aim) < .05 ? { x: q.clientX, y: q.clientY, on: e.target } : null; }, { passive: true });
     addEventListener('touchend', (e) => { const q = e.changedTouches[0], a = press; if (a && Math.hypot(q.clientX - a.x, q.clientY - a.y) < 10) setTimeout(() => { if (press === a) a.on.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: a.x, clientY: a.y })); }, 60); }, { passive: true });
     // the wheel: each new push opens one land. A touchpad goes on for a while after a push and gets weaker: that does not count any more. Somebody who keeps turning gets the next land as soon as this one is open
-    // (flow: how strong the push is just now, no matter in how many pieces the browser hands it over)
-    let spun = -1e4, since = 0, flow = 0, peak = 0, least = 0, size0 = 0;
-    addEventListener('wheel', (e) => { const t = e.timeStamp, d = Math.abs(e.deltaY), gap = t - spun; if (!d || e.ctrlKey) return; flow = flow * Math.exp(-gap / 60) + d;
-      if (gap > 500 || (gap > 140 && d > 30 && d === size0) || (t - since > 250 && flow > least * 1.7 + 20) || (t - since > 650 && flow > peak * .6 && Math.abs(pos - aim) < .04)) { since = t; peak = 0; hold(1); } else if (!held) hold(0);
+    // (flow: how strong the push is just now, no matter in how many pieces the browser hands it over. A busy computer hands over one big piece late: that is no new push, so it counts
+    // for the whole time that passed. A mouse wheel hands over equal pieces, and each one counts in full. rise: only two strong ones in a row are a new push)
+    let spun = -1e4, since = 0, flow = 0, peak = 0, least = 0, size0 = 0, rise = 0;
+    addEventListener('wheel', (e) => { const t = e.timeStamp, d = Math.abs(e.deltaY), gap = t - spun; if (!d || e.ctrlKey) return; const fade = Math.exp(-gap / 60); flow = flow * fade + d * (d === size0 || gap < 1 ? 1 : (1 - fade) * 60 / gap); rise = flow > least * 1.7 + 20 ? rise + 1 : 0;
+      if (gap > 500 || (gap > 140 && d > 30 && d === size0) || (t - since > 250 && rise > 1) || (t - since > 650 && flow > peak * .6 && Math.abs(pos - aim) < .04)) { since = t; peak = rise = 0; used = false; hold(1); } else if (!held) { if (used) hold(0); else { held = true; reach = 1; } }
       if (flow >= peak) peak = least = flow; else least = Math.min(least, flow); size0 = d; spun = t; }, { passive: true });
-    const go = (k) => { aim = k + 1; jump(k + 1); wake(); };
+    const go = (k) => { used = true; aim = k + 1; jump(k + 1); wake(); };
     // the space bar and the page keys go from land to land
     addEventListener('keydown', (e) => { if (!finger) held = false; const on = (list) => e.target.closest?.(list); if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || on('input,textarea,select,[contenteditable]')) return;
       const by = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : e.key === ' ' && !on('button') ? (e.shiftKey ? -1 : 1) : 0, n = Math.round(aim) + by; if (!by || n < 0 || n > N || scrollY - trip.offsetTop < -2 || at() > end + 2) return; e.preventDefault(); touched = true; go(n - 1); });
