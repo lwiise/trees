@@ -62,11 +62,14 @@ fits its right edge, its top fits its bottom. `one.webp` is a finer print of the
 ## What is not real yet
 
 - **Photos on the projects page.** All six of Morocco and the first one of Indonesia are placeholders.
-- **Photos on the region page.** All of them are placeholders. The cards for Morocco show dotted land.
+- **Texts.** Apart from the two hadith and the names of the places, the words on both pages were written for this sample.
+- **Photos on the region page.** The films and most photos were supplied for this website. The bird, the rambutan and the macaque
+  behind the hadith, and the siamang, the barbet, the simpai and the butterfly in the gallery are by others: see `credits` in the
+  region file.
 - **Names of the regions.** Only Jambi and Bengkulu have one, and both still have to be confirmed.
 - **The goal.** One goal for both countries, or one for each: still open.
 - **Text with a dotted line under it.** It says what belongs there.
-- **The place on the map.** The lit province and the three planting areas are examples.
+- **The place on the map.** Province and village are real. The exact planting areas inside the village are still to come.
 - **Morocco's map.** Still to come.
 - **The cart.** It only counts, in the open browser tab. Nothing is sent and nothing is charged.
 
@@ -90,8 +93,8 @@ before launch.
   unsplash.com/photos/i-P1lmY_e1w, 2 unsplash.com/photos/qV_R0_JGMGo, 3 pexels.com/photo/33722291,
   4 unsplash.com/photos/JCGDd-IRFpM, 5 pexels.com/photo/37538524, 6 unsplash.com/photos/E6QT35zL4UM,
   Indonesia 1 unsplash.com/photos/unogQeShuqA
-- Photos of the region page: the Then Plant It brand guidelines, except `family` and `terraces`. Those two are cut from
-  `story/story-3.jpg` and `map/site-5.jpg`, listed with their licences in `src/data/image-credits.json`
+- Films and photos of the region page: supplied for this website, except those listed under `credits` in the region file, with
+  their authors and licences
 - Manrope, and Noto Naskh Arabic for the sign ﷺ: SIL Open Font License 1.1
 - Outline of Indonesia: Natural Earth, public domain
 

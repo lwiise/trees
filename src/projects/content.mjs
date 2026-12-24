@@ -78,7 +78,7 @@ export const pages = { 'indonesia/jambi': jambi };
 /* ---------- labels, buttons and messages ---------- */
 export const ui = {
   skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', plantTree: 'Plant a tree',
-  regions: 'regions', otherProjects: 'Other projects', allProjects: 'All projects', soon: 'Page coming soon', howWeWork: 'How we work here',
+  regions: 'regions', otherProjects: 'Browse other projects', allProjects: 'All projects', soon: 'Page coming soon', howWeWork: 'How we work here',
   pause: 'Pause the film',
   species: 'Which tree', price: '{price} per tree', priceToCome: todo('Price and season to come'), season: 'Planted {season}', howMany: 'How many trees', fewer: 'One tree fewer', more: 'One tree more',
   who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', optional: '(optional)', sampleOnly: 'Sample only: nothing is sent and nothing is charged.',
