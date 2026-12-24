@@ -227,7 +227,7 @@
         const top = Math.max(1, Math.ceil(v.pos)), f = v.pos - top + 1, a = String(top - 1), b = live.has(String(top)) ? String(top) : a, zoom = (i) => { const z = 1 + 0.13 * Math.exp(-1.05 * age[i]) + 0.09 * part(0, 1, -v.t); return [(1 - 1 / z) / 2, (1 - 1 / z) / 2, 1 / z, 1 / z]; };
         const [ox, oy] = v.from[top] ?? [0, 0], reach = Math.hypot(Math.max(ox, v.W - ox), Math.max(oy, v.H - oy)) + 60, R = f <= 0 || a === b ? 0 : reach * f * f;
         live.look(0, a); live.look(1, b); live.set('oneAt', ...zoom(top - 1)); live.set('twoAt', ...zoom(Math.min(top, pics.length - 1))); live.set('drop', ox, oy, R, Math.min(v.W > v.H ? 150 : 90, 16 + R * 0.34)); live.set('sun', Math.cos(v.angle), Math.sin(v.angle));
-        const [px0, py0, hw, hh] = v.pane, w = Math.max(0, hw * (0.08 + 0.92 * wide.x)), h = Math.max(0, hh * (0.16 + 0.84 * high.x)), on = Math.min(1, wide.x * 6); live.set('pane', px0 - hw + w, py0 + hh - h, on > 0.02 ? w * on : 0, h * on); live.set('body', Math.min(v.round, h * on, w * on), Math.min(v.W > v.H ? 54 : 34, h * on), v.W > v.H ? 120 : 76, 12);
+        const [px0, py0, hw, hh] = v.pane, w = Math.max(0, hw * (0.08 + 0.92 * wide.x)), h = Math.max(0, hh * (0.16 + 0.84 * high.x)), on = Math.min(1, wide.x * 6); live.set('pane', px0 - hw + w, py0 + hh - h, on > 0.02 ? w * on : 0, h * on); live.set('body', Math.min(v.round, h * on, w * on), Math.min(v.W > v.H ? 54 : 34, h * on), v.W > v.H ? 120 : 76, v.W > v.H ? 19 : 14);
         live.draw();
       }
       if (more && v.seen) loop = requestAnimationFrame(step);

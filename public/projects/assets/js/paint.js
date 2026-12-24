@@ -16,10 +16,11 @@ float box(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + r; return length(max(d
 vec2 outward(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + r, s = vec2(q.x < 0. ? -1. : 1., q.y < 0. ? -1. : 1.); return s * (min(d.x, d.y) > 0. ? normalize(d) : (d.x > d.y ? vec2(1., 0.) : vec2(0., 1.))); }
 // how far a glass of that slope and height moves the light (Snell, n = 1.5)
 float bend(float n, float h, float s){ float e = 1./n, c1 = 1./sqrt(1. + s*s), s1 = s*c1, c2 = sqrt(1. - e*e*s1*s1); return h * s1 * (c2 - e*c1) / (c1*c2 + e*s1*s1); }
-// the picture seen through the glass: taken from the point "at - move", softened, and red bent a little less than blue
-vec3 gather(vec2 at, vec2 move, float soft, float split); vec3 outside(vec2 at);
+// the picture seen through the glass: taken from the point "at - move" and softened. Where the edge squeezes many points of the picture into one, all of them count, or it would glitter.
+// Red is bent a little less than blue, that is "split"
+vec3 gather(vec2 at, vec2 move, float soft, float squeeze, float split); vec3 outside(vec2 at);
 const int RAYS = 12;
-vec3 ray(int i, out vec2 off, out float bent){ float f = float(i), a = f*2.39996, w = fract(f*.618034); off = vec2(cos(a), sin(a))*sqrt((f + .5)/float(RAYS)); bent = w*2. - 1.; return vec3(max(0., -bent), 1. - abs(bent), max(0., bent))*vec3(3.6, 2.2, 3.6); }
+vec2 ray(int i){ float f = float(i), a = f*2.39996; return vec2(cos(a), sin(a))*sqrt((f + .5)/float(RAYS)); }
 // the edge of moulded glass: nearly flat for a long time, then round and steep. u goes from 0 on the flat top to 1 at the rim. Gives height and slope
 vec2 mould(float u){ float w = u*u, k = sqrt(sqrt(1. - w*w)); return vec2(k, w*u/(k*k*k)); }
 vec3 glass(vec3 c, vec2 at){
@@ -31,8 +32,9 @@ vec3 glass(vec3 c, vec2 at){
   float near = max(dot(on, to)/(a*far), 0.)/(1. + 1.5*a*a), away = max(dot(on, un)/(b*far), 0.)/(1. + 1.8*b*b);
   if (d < 0.) c = c*(1. - .20*smoothstep(-64., 6., -box(q - vec2(0., 16.), pane.zw, r))) + c*(.95*away)*exp(d/13.); // the shadow under it, and the gathered light
   if (d < -.75) return c;
-  float u = 1. - clamp(d/body.y, .002, 1.); vec2 m = mould(u);
-  vec3 g = gather(at, on*bend(1.5, body.z*(.35 + .65*m.x), m.y), body.w*(1. - .74*u), u > .02 ? 1. : 0.);
+  float u = 1. - clamp(d/body.y, .002, 1.), v = min(u + .03, .9985); vec2 m = mould(u), next = mould(v);
+  float move = bend(1.5, body.z*(.35 + .65*m.x), m.y), then = bend(1.5, body.z*(.35 + .65*next.x), next.y), squeeze = v > u + .002 ? min(abs(1. - (then - move)/((v - u)*body.y)), 14.) : 14.;
+  vec3 g = gather(at, on*move, body.w*(1. - .66*u), squeeze, smoothstep(.03, .45, u));
   // light glass: the middle is lifted into the light, so dark words can be read, and the colours shine through. Towards the edge it is clear
   float y = dot(g, vec3(.2126, .7152, .0722)); vec3 milk = clamp(vec3(tint.x + tint.y*pow(max(y, 0.), .8)) + (g - y)*tint.z, 0., 1.);
   g = mix(milk, clamp(mix(vec3(y), g, 1.16)*1.08 + .03, 0., 1.), smoothstep(.34, .94, u)*tint.w);
@@ -53,7 +55,8 @@ ${GLASS}
 float hash(vec2 q){ q = fract(q*vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x*q.y); }
 float noise(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3. - 2.*f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 q){ return noise(q)*.5 + noise(q*2.03 + 7.1)*.25 + noise(q*4.1 + 3.7)*.125 + noise(q*8.3 + 1.9)*.0625; }
-vec3 at(vec2 q){ return texture(film, cover.xy + clamp(q, vec2(.001), vec2(.999))*cover.zw).rgb; }
+vec3 raw(vec2 q, float lod){ return textureLod(film, cover.xy + clamp(q, vec2(.001), vec2(.999))*cover.zw, lod).rgb; }
+vec3 at(vec2 q){ return raw(q, 0.); }
 float light(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 // the colours of dry earth, from its shadows to its light
 vec3 earth(float y){ vec3 a = vec3(.150, .095, .070), b = vec3(.430, .285, .185), c = vec3(.770, .575, .385), d = vec3(.965, .865, .700); return y < .24 ? mix(a, b, y/.24) : y < .56 ? mix(b, c, (y - .24)/.32) : mix(c, d, clamp((y - .56)/.4, 0., 1.)); }
@@ -80,9 +83,12 @@ vec3 homes(vec3 c, vec2 q){
   g = vec3(1. - exp(-g.x*.80), min(g.y, 1.), 1. - exp(-g.z*.75)); return c*(1. + vec3(2.5, 1.45, .50)*g.x) + vec3(1., .80, .46)*g.y*1.35 + vec3(1., .56, .20)*g.z*.40;
 }
 vec2 back(vec2 at){ return (at - view.xy)/view.zw; }
-vec3 raw(vec2 q){ return texture(film, cover.xy + clamp(q, vec2(.001), vec2(.999))*cover.zw).rgb; }
-vec3 gather(vec2 at, vec2 move, float soft, float split){ vec3 c = vec3(0.), n = vec3(0.); for (int i = 0; i < RAYS; i++) { vec2 off; float bent; vec3 w = mix(vec3(1.), ray(i, off, bent), split); c += w*raw(back(at - move*(1. + .042*bent*split) + off*soft)); n += w; } return change(c/n, back(at - move), shade*.25); }
-vec3 outside(vec2 at){ return change(raw(back(at)), back(at), shade); }
+vec3 gather(vec2 at, vec2 move, float soft, float squeeze, float split){
+  vec3 c = vec3(0.); vec2 s = move*.036*split; float l = max(0., log2(max(soft*.62, squeeze*.8)*float(textureSize(film, 0).x)*cover.z/view.z));
+  for (int i = 0; i < RAYS; i++) { vec2 p = at - move + ray(i)*soft; if (split > 0.) c += vec3(raw(back(p + s), l).r, raw(back(p), l).g, raw(back(p - s), l).b); else c += raw(back(p), l); }
+  return change(c/float(RAYS), back(at - move), shade*.25);
+}
+vec3 outside(vec2 at){ return change(raw(back(at), 1.), back(at), shade); }
 void main(){
   // a little crisper than the film itself, never brighter or darker than its neighbours
   vec3 c = at(uv), n = at(uv + vec2(0., -texel.y)), s = at(uv + vec2(0., texel.y)), e = at(uv + vec2(texel.x, 0.)), w = at(uv - vec2(texel.x, 0.));
@@ -115,7 +121,11 @@ vec3 plain(vec2 at, float lod){
   vec2 v = at - drop.xy; float far = length(v), inside = drop.z - far; vec2 m = mould(1. - clamp(inside/drop.w, .002, 1.));
   return mix(pic(one, oneAt, at, lod), pic(two, twoAt, at - v/max(far, .001)*bend(1.5, drop.w*(.45 + .75*m.x), m.y), lod), smoothstep(-1., 1., inside));
 }
-vec3 gather(vec2 at, vec2 move, float soft, float split){ vec3 c = vec3(0.), n = vec3(0.); float l = soft < 1. ? -deep : log2(soft*.62); for (int i = 0; i < RAYS; i++) { vec2 off; float bent; vec3 w = mix(vec3(1.), ray(i, off, bent), split); c += w*plain(at - move*(1. + .042*bent*split) + off*soft, l); n += w; } return c/n; }
+vec3 gather(vec2 at, vec2 move, float soft, float squeeze, float split){
+  vec3 c = vec3(0.); vec2 s = move*.036*split; float l = log2(max(max(soft*.62, squeeze*.8), .5));
+  for (int i = 0; i < RAYS; i++) { vec2 p = at - move + ray(i)*soft; if (split > 0.) c += vec3(plain(p + s, l).r, plain(p, l).g, plain(p - s, l).b); else c += plain(p, l); }
+  return c/float(RAYS);
+}
 vec3 outside(vec2 at){ return dim(plain(at, 1.), at); }
 void main(){ vec2 at = uv*screen; vec3 c = both(at); c = glass(c, at); o = vec4(clamp(c, 0., 1.), 1.); }`;
 
@@ -141,8 +151,8 @@ void main(){ vec2 at = uv*screen; vec3 c = both(at); c = glass(c, at); o = vec4(
       size: (w, h) => { if (!on) return; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); },
       /* a picture goes to the graphics chip once, a film again and again. look(0, name) puts it in front of the first eye of the shader, look(1, name) of the second */
       picture: (name, source) => { if (!on) return; if (kind === 'land') kept.set(name, source); gl.activeTexture(gl.TEXTURE7); const known = textures[name], t = (textures[name] ??= gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, t);
-        if (!known) for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, kind === 'land' ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); if (kind !== 'land') gl.generateMipmap(gl.TEXTURE_2D); if (kind === 'land') me.look(0, name); },
+        if (!known) for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); gl.generateMipmap(gl.TEXTURE_2D); if (kind === 'land') me.look(0, name); },
       has: (name) => Boolean(textures[name]),
       look: (eye, name) => { gl.activeTexture(gl.TEXTURE0 + eye); gl.bindTexture(gl.TEXTURE_2D, textures[name]); },
       set: (name, ...v) => { const p = on && places[name]; if (!p) return; const [at, type] = p; if (v[0]?.length) gl.uniform4fv(at, v[0]); else if (type === gl.FLOAT) gl.uniform1f(at, v[0]); else if (type === gl.FLOAT_VEC2) gl.uniform2f(at, ...v); else if (type === gl.FLOAT_VEC3) gl.uniform3f(at, ...v); else gl.uniform4f(at, ...v); },
