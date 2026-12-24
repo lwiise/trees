@@ -120,7 +120,7 @@ ${c.regions.map((r, i) => viewRegion(c, r, i)).join('\n')}
 };
 
 /* After the regions one more sky, for the goal and for the founding hadith. Both scenes are in assets/js/ending.js. */
-const goal = (g) => `<section class="million" data-million aria-labelledby="million-title">
+const goal = (g) => `<section class="million" data-million data-soft="${soft.goal.join(' ')}" aria-labelledby="million-title">
 <div class="million-stage">
 <p class="million-one">${g.first.map((l) => `<span><span>${esc(l)}</span></span>`).join(' ')}</p>
 <div class="million-sum"><h2 id="million-title">${esc(g.label)}</h2>

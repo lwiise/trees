@@ -30,8 +30,9 @@
   const early = () => {
     for (const img of $$('.saying-hands, .leave-photo img')) if (img.loading !== 'eager') {
       img.loading = 'eager';
+      let tries = 0; const src = img.currentSrc || img.src;
       const here = () => img.decode().catch(() => {}).then(() => { img.classList.add('is-here'); again(); });
-      if (img.complete && img.naturalWidth) here(); else img.addEventListener('load', here, { once: true });
+      if (img.complete && img.naturalWidth) here(); else { img.addEventListener('load', here, { once: true }); img.addEventListener('error', () => { if (tries++ < 3) setTimeout(() => { img.src = `${src}?${tries}`; }, 700 * tries); }); }
     }
   };
 
@@ -43,15 +44,22 @@
     canvas.className = 'million-field'; canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); stage.classList.add('is-drawn');
     /* where the one seedling stands in the photo, how wide its leaves are, and which part of the photo the finer print shows (all in parts of the photo's width and height) */
     const seed = { x: 0.6195, y: 0.5869 }, leaves = 0.0935, prints = { wide: [0.6174, 0.5837, 0.3825, 0.3825], tall: [0.6174, 0.5837, 0.19125, 0.4781] };
-    let levels = [], fine = null, asked = '', glyphs = [], g = {}, dpr = 1;
+    let levels = [], fine = null, asked = '', sharp = false, glyphs = [], g = {}, dpr = 1;
     /* the photo in three sizes, so that it stays calm when it gets small */
     const shrink = (img, w) => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 2 / 3); const p = c.getContext('2d'); p.imageSmoothingQuality = 'high'; p.drawImage(img, 0, 0, c.width, c.height); return c; };
     const fetchPhotos = async () => {
       const kind = tall.matches ? 'tall' : 'wide'; if (asked === kind) return; asked = kind;
-      const load = async (name, small = kind === 'tall') => { const img = new Image(); img.src = new URL(`${name}${small ? '-phone' : ''}.webp`, assets); await img.decode(); return img; };
+      const open = async (src) => { const img = new Image(); img.src = src; await img.decode(); return img; };
+      /* a file that does not arrive is asked for again, and the others do not wait for it */
+      const load = async (name, small = kind === 'tall') => { const src = new URL(`${name}${small ? '-phone' : ''}.webp`, assets).href; for (let n = 0; ; n++) try { return await open(n ? `${src}?${n}` : src); } catch (e) { if (n === 3 || asked !== kind) throw e; await new Promise((r) => setTimeout(r, 700 * (n + 1))); } };
       const lay = (all) => { const a = shrink(all, all.naturalWidth), b = shrink(a, a.width / 2); levels = [a, b, shrink(b, b.width / 2)]; again(); };
-      /* the small photo is there from the start (ending.css uses it as well). Then comes the one seedling, which is seen first, and then the large photo */
-      try { lay(await load('nursery', true)); fine = { img: await load('one'), at: prints[kind] }; again(); if (kind === 'wide') lay(await load('nursery')); } catch { asked = ''; } early();
+      /* the scene is never empty: tiny blurred copies come with the page itself (written by soft.py) */
+      const [ground, wide, high] = million.dataset.soft.split(' ').map((data) => open(`data:image/webp;base64,${data}`)), print = (img) => { if (asked === kind) { fine = { img, at: prints[kind] }; again(); } };
+      try { if (!levels.length) { const all = await ground; levels = [all]; } print(await (kind === 'tall' ? high : wide)); } catch { /* then the photos themselves */ }
+      /* the one seedling is seen first. The small photo (ending.css uses it as well) comes with it, and then the large photo */
+      const all = await Promise.allSettled([load('one').then(print), load('nursery', true).then((img) => { if (!sharp) lay(img); })]);
+      if (kind === 'wide' && !sharp) all.push(...await Promise.allSettled([load('nursery').then((img) => { sharp = true; lay(img); })]));
+      if (all.some((r) => r.status === 'rejected') && asked === kind) asked = ''; early();
     };
     const fit = (s) => {
       const box = stage.getBoundingClientRect(), fs = parseFloat(getComputedStyle(digits[0]).fontSize), phone = tall.matches;
@@ -100,6 +108,8 @@
       late.forEach((el, i) => { const u = ease(1.78 + 0.07 * i, 2.08 + 0.07 * i, t); el.style.opacity = u; el.style.transform = `translateY(${((1 - u) * 26).toFixed(1)}px)`; });
     };
     scene(million, 2.5, fit, paint).open = fetchPhotos; tall.addEventListener('change', fetchPhotos);
+    /* they come as soon as the opening has what it needs, long before anybody is here */
+    if (document.readyState === 'complete') fetchPhotos(); else addEventListener('load', fetchPhotos, { once: true });
   }
 
   /* ---------- the founding hadith. It is read first. Then two of its words become the name, and the hands offer the tree ---------- */

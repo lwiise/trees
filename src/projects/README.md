@@ -57,7 +57,7 @@ it writes `data/soft.json`, the tiny blurred copies that are shown until the pho
 of the valley. The skies are colour gradients in `opening.css` (`.view-sky`): keep them deep behind the white words, at
 least 3 : 1, and let only the ridge glow.
 
-The photos of the last part are in `public/projects/assets/ending`. `nursery.webp` repeats without a seam: its left edge
+Run `soft.py` as well after changing the photos of the goal (`nursery`, `one`). The photos of the last part are in `public/projects/assets/ending`. `nursery.webp` repeats without a seam: its left edge
 fits its right edge, its top fits its bottom. `one.webp` is a finer print of the one seedling in its middle.
 
 ## What is not real yet
