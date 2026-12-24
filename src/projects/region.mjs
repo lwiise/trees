@@ -1,5 +1,6 @@
 // The page of one region. Every region has this same page: its words are in regions/<slug>.mjs, its films and photos in public/projects/assets/<slug>/.
-// The order: the flight and the four cards, the map, three chapters, the partner's words, the hadith, the wall of photos, planting, other projects.
+// The order: the flight and the four facts, the map, three chapters, the partner's words, the hadith, the wall of photos, planting, other projects.
+import { existsSync } from 'node:fs';
 import { contains, mapDots, path } from './dots.mjs';
 
 /* ---------- the map: land as dots, on one even grid. It travels as a short text: runs of sea (a), land (b) and the lit province (c), row by row ---------- */
@@ -28,26 +29,35 @@ export const regionPage = (r, at, kit) => {
   const own = `${assets}${r.slug}/`, fail = (message) => { throw new Error(`${r.name}: ${message}`); };
   const lit = provinces.find((f) => f.properties.name === r.map.province) ?? fail(`there is no province called "${r.map.province}" in src/projects/data.`);
   if (!contains(lit.geometry, ...r.map.at)) fail(`${r.map.place} lies outside ${r.map.province}.`);
-  const isTall = '(max-aspect-ratio:1/1)';
-  /* a film and its first picture. The script fetches the film when it comes near */
-  const film = (name, alt, { eager = false, once = false } = {}) => `<picture><source media="${isTall}" srcset="${own}${name}${once ? '-first' : ''}-tall.webp"><img src="${own}${name}${once ? '-first' : ''}.webp" width="1600" height="900" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture><video data-film="${name}" muted playsinline${once ? ' data-once' : ' loop'} preload="none" tabindex="-1" aria-hidden="true"></video>`;
+  const isTall = '(max-aspect-ratio:1/1)', has = (file) => existsSync(new URL(`../../public/projects/assets/${r.slug}/${file}`, import.meta.url));
+  /* a film and its first picture. The script fetches the film when it comes near. If there are the finer kinds (first picture .avif, film -av1.mp4), they are offered first */
+  const film = (name, alt, { eager = false, once = false } = {}) => { const first = `${name}${once ? '-first' : ''}`, fine = has(`${first}.avif`) ? `<source media="${isTall}" srcset="${own}${first}-tall.avif" type="image/avif"><source srcset="${own}${first}.avif" type="image/avif">` : ''; return `<picture>${fine}<source media="${isTall}" srcset="${own}${first}-tall.webp"><img src="${own}${first}.webp" width="1600" height="900" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture><video data-film="${name}"${has(`${name}-av1.mp4`) ? ' data-fine' : ''} muted playsinline${once ? ' data-once' : ' loop'} preload="none" tabindex="-1" aria-hidden="true"></video>`; };
   const photo = (p, { cls = '', small = true, vw = '100vw' } = {}) => `<img${cls ? ` class="${cls}"` : ''} src="${own}${p.file}.webp"${small ? ` srcset="${own}${p.file}-small.webp 760w, ${own}${p.file}.webp 1600w" sizes="${vw}"` : ''} alt="${esc(p.alt ?? '')}" loading="lazy" decoding="async"${p.focus ? ` style="object-position:${p.focus}"` : ''}>`;
   const hold = `<button type="button" class="hold" data-hold hidden aria-label="${ui.pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hold-on" d="M9 6v12M15 6v12"/><path class="hold-off" d="M8.5 5.5v13l10-6.5z"/></svg></button>`;
 
-  /* ---------- 1. The flight, the cards, the map ---------- */
+  /* ---------- 1. The flight, the four facts, the map ---------- */
   const degrees = ([x, y]) => `${Math.abs(y).toFixed(2)}° ${y < 0 ? 'S' : 'N'}, ${Math.abs(x).toFixed(2)}° ${x < 0 ? 'W' : 'E'}`;
   const share = ([year, n]) => `<span class="share"><b>${n}%</b><svg viewBox="0 0 199 7" aria-hidden="true"><path d="${Array.from({ length: 25 }, (_, i) => `M${3.5 + i * 8} 3.5h0`).join('')}"/><path class="share-lit" d="${Array.from({ length: Math.round(n / 4) }, (_, i) => `M${3.5 + i * 8} 3.5h0`).join('')}"/></svg><small>${year}</small></span>`;
-  const card = (f) => `<li class="land-card"><h2>${esc(f.label)}</h2><p class="land-say">${text(f.text)}</p>${f.share ? `<div class="land-share">${f.share.map(share).join('')}<p class="land-note">${text(f.note)}</p></div>` : para(f.note, 'land-note')}</li>`;
+  const rising = (t) => t.split(' ').map((w, i) => `<span class="rise" style="--i:${i}"><i>${esc(w)}</i></span>`).join(' ');
+  const flip = (a, b) => [...String(a)].map((c, i) => (c === String(b)[i] ? c : `<span class="flip" style="--i:${i}"><i>${c}</i><i>${String(b)[i]}</i></span>`)).join('');
+  const fact = (f) => `<li class="land-fact"><h2>${esc(f.label)}</h2><p class="land-say">${rising(f.text)}</p>${f.share ? `<div class="land-share">${f.share.map(share).join('')}<p class="land-note">${text(f.note)}</p></div>` : para(f.note, 'land-note')}</li>`;
+  /* the share of the forest, in large figures on the edge of the forest itself. The same is said in the list, so it is hidden from screen readers here */
+  const lost = r.facts.find((f) => f.share), [[y1, n1], [y2, n2]] = lost?.share ?? [[0, 0], [0, 0]];
+  const tells = { ...r.flight.tells, share: [n1, n2] };
   const figure = (f) => `<div><dt>${esc(f.label)}</dt><dd class="${isTodo(f.value) ? 'is-word' : /\d/.test(f.value) ? '' : 'is-word'}">${text(f.value)}</dd>${f.note ? `<dd class="land-more">${text(f.note)}</dd>` : ''}</div>`;
-  const land = `<section class="land" data-land data-ridge="${r.flight.ridge}" data-focus="${[...r.flight.focus.wide, ...r.flight.focus.tall].join()}" data-at="${r.map.at.join()}" data-map="${mapText(provinces, r.map.province)}" data-grid="${[GRID.west, GRID.north, GRID.gap].join()}">
+  const land = `<section class="land" data-land data-ridge="${r.flight.ridge}" data-focus="${[...r.flight.focus.wide, ...r.flight.focus.tall].join()}" data-at="${r.map.at.join()}" data-map="${mapText(provinces, r.map.province)}" data-grid="${[GRID.west, GRID.north, GRID.gap].join()}" data-tells="${esc(JSON.stringify(tells))}">
 <div class="land-stage">
 <div class="land-view">
 <div class="land-sky"></div>
 <div class="land-word"><h1 aria-label="${esc(r.name)}, ${esc(r.country)}">${[...r.country].map((l, i) => `<i aria-hidden="true" style="--i:${i}">${l}</i>`).join('')}</h1></div>
-<div class="land-lens"><div class="land-film" style="--from:${r.flight.ridge};--edge:url(${own}flight-edge.webp);--edge-tall:url(${own}flight-edge-tall.webp)">${film('flight', r.flight.alt, { eager: true, once: true })}</div></div>
+<div class="land-lens"><div class="land-film" style="--from:${r.flight.ridge};--edge:url(${own}flight-edge.webp);--edge-tall:url(${own}flight-edge-tall.webp)">${film('flight', r.flight.alt, { eager: true, once: true })}<canvas class="land-live" aria-hidden="true"></canvas></div></div>
 <div class="land-foot"><a class="land-bar" href="#where" data-where>${smallMap(provinces, r.map.at)}<span class="land-bar-words"><b>${esc(r.name)}</b><span>${esc(r.line)}</span></span><em>${dots}</em></a></div>
 </div>
-<ul class="land-cards">${r.facts.map(card).join('\n')}</ul>
+<div class="land-tells"><div class="land-shade"></div>
+<ol class="land-facts">${r.facts.map(fact).join('\n')}</ol>
+${lost ? `<div class="land-was" aria-hidden="true" style="--at:${100 - n1}%"><span>${y1}</span></div><div class="land-part" aria-hidden="true"><p class="land-year">${flip(y1, y2)}</p><p class="land-n">${flip(n1, n2)}<small>%</small></p><p class="land-of">${text(lost.note)}</p></div>` : ''}
+<p class="land-pin" aria-hidden="true"><span>${esc(r.map.place)}</span></p>
+<ul class="land-tabs glass">${r.facts.map((f, i) => `<li><button type="button" data-fact="${i}">${esc(f.label)}</button></li>`).join('')}</ul></div>
 <div class="land-where" id="where"><h2 class="land-region">${esc(r.name)}</h2>
 <p class="land-spot"><i></i><span><b>${esc(r.map.place)}</b><small>${degrees(r.map.at)}</small></span></p>
 <dl class="land-figures">${r.figures.map(figure).join('\n')}</dl></div>
@@ -71,8 +81,9 @@ ${hold}
   /* ---------- 4. The hadith. "a bird, or a person or an animal": the picture follows the words ---------- */
   const eats = `<section class="eats" data-eats aria-label="${esc(hadith.source)}">
 <div class="eats-stage">
-<div class="eats-pics">${r.eats.map((p, i) => `<picture class="eats-pic${i ? '' : ' is-on'}"${p.word ? ` data-word="${p.word}"` : ''} style="--wide:${p.focus[0]};--tall:${p.focus[1]}">${p.tall ? `<source media="${isTall}" srcset="${own}${p.tall}.webp">` : ''}<img src="${own}${p.file}.webp" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>`).join('')}</div>
-<div class="eats-words"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div>
+<div class="eats-pics">${r.eats.map((p, i) => `<picture class="eats-pic${i ? '' : ' is-on'}"${p.word ? ` data-word="${p.word}"` : ''} style="--wide:${p.focus[0]};--tall:${p.focus[1]}"><source media="${isTall}" type="image/avif" srcset="${own}eats-${p.file}-tall.avif"><source media="${isTall}" srcset="${own}eats-${p.file}-tall.webp"><source type="image/avif" srcset="${own}eats-${p.file}.avif"><img src="${own}eats-${p.file}.webp" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>`).join('')}</div>
+<canvas class="eats-live" aria-hidden="true"></canvas>
+<div class="eats-words glass"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div>
 </div>
 </section>`;
 
@@ -112,8 +123,8 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
   const more = `<section class="others" aria-labelledby="others-title"><div class="others-head"><h2 id="others-title">${ui.otherProjects}</h2><a href="${home}">${ui.allProjects}</a></div>
 <ul class="others-row">${others.map(other).join('\n')}</ul></section>`;
 
-  const DEEDS = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/' };
-  const credit = (c) => `<li><a href="${c.href}">${esc(c.what)}</a>, ${esc(c.by)}, <a href="${DEEDS[c.licence] ?? fail(`the licence "${c.licence}" is not in the list.`)}">${c.licence}</a></li>`;
+  const DEEDS = { Pexels: 'https://www.pexels.com/license/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+  const credit = (c) => `<li><a href="${c.href}">${esc(c.what)}</a>, ${c.by ? `${esc(c.by)}, ` : ''}<a href="${DEEDS[c.licence] ?? fail(`the licence "${c.licence}" is not in the list.`)}">${c.licence}</a></li>`;
   const footer = `<footer class="leave">
 <div class="leave-photo"><img loading="lazy" decoding="async" src="${own}${r.walk.file}.webp" srcset="${own}${r.walk.file}-small.webp 760w, ${own}${r.walk.file}.webp 1600w" sizes="100vw" width="1600" height="1067" alt="${esc(r.walk.alt)}"></div>
 <div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
@@ -124,7 +135,7 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
 
   return page({
     path: at, title: r.title, description: r.description, bodyClass: 'page-region', data: ` data-media="${own}"`, header: top('#plant', at), footer,
-    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/region.css">\n<script defer src="${assets}js/site.js"></script>\n<script defer src="${assets}js/region.js"></script>`,
+    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/region.css">\n<script defer src="${assets}js/site.js"></script>\n<script defer src="${assets}js/lens.js"></script>\n<script defer src="${assets}js/paint.js"></script>\n<script defer src="${assets}js/region.js"></script>`,
     body: `<main id="main">\n${[land, work, voice, eats, wall, plant, more].join('\n\n')}\n</main>`,
   });
 };

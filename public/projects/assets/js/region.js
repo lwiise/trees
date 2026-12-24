@@ -12,9 +12,12 @@
 
   /* ---------- films. Each one is fetched when its scene comes near, and runs only while it is seen ---------- */
   let held = false; const seen = new Set(), saving = navigator.connection?.saveData;
-  const play = (v) => { if (held || still || saving) return; const src = `${own}${v.dataset.film}${tall.matches ? '-tall' : ''}.mp4`; if (v.dataset.src !== src) { v.classList.remove('is-here'); v.dataset.src = src; v.src = src; } if (!v.ended) v.play().catch(() => v.dispatchEvent(new Event('refused'))); };
+  /* the finer kind of film (AV1) is taken where the graphics chip can play it */
+  let fine = false, known = false; const ways = navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.08M.10"', width: 1920, height: 1080, bitrate: 5e6, framerate: 30 } }).then((w) => { fine = w.supported && w.powerEfficient; }, () => {});
+  const knows = Promise.race([ways, new Promise((ok) => setTimeout(ok, 500))]).then(() => { known = true; }), file = (v) => `${own}${v.dataset.film}${tall.matches ? '-tall' : ''}${fine && 'fine' in v.dataset ? '-av1' : ''}.mp4`;
+  const play = (v) => { if (held || still || saving) return; if (!known) { knows.then(() => { if (seen.has(v)) play(v); }); return; } const src = file(v); if (v.dataset.src !== src) { v.classList.remove('is-here'); v.dataset.src = src; v.src = src; } if (!v.ended) v.play().catch(() => v.dispatchEvent(new Event('refused'))); };
   const film = (v, on) => { if (!v || on === seen.has(v)) return; if (on) { seen.add(v); play(v); } else { seen.delete(v); v.pause(); } };
-  const fetchFilm = (v) => { if (still || saving || v.src) return; v.dataset.src = `${own}${v.dataset.film}${tall.matches ? '-tall' : ''}.mp4`; v.preload = 'auto'; v.src = v.dataset.src; };
+  const fetchFilm = (v) => { if (still || saving || v.src) return; if (!known) { knows.then(() => fetchFilm(v)); return; } v.dataset.src = file(v); v.preload = 'auto'; v.src = v.dataset.src; };
   for (const v of $$('video[data-film]')) v.addEventListener('playing', () => v.classList.add('is-here'));
   const holds = $$('[data-hold]');
   for (const b of holds) { b.hidden = still || Boolean(saving); b.addEventListener('click', () => { held = !held; root.classList.toggle('is-held', held); for (const x of holds) x.setAttribute('aria-label', say(held ? 'play' : 'pause')); for (const v of seen) if (held) v.pause(); else play(v); }); }
@@ -40,35 +43,40 @@
   /* the corners of a scene are round while it comes over the one before */
   const round = (s, t) => { const r = 34 * (1 - ease(-0.3, -0.02, t)); s.stage.style.setProperty('--round', px(r)); };
 
-  /* ---------- 1. The flight, the cards, the map ---------- */
+  /* ---------- 1. The flight, the four facts, the map ---------- */
   const land = $('[data-land]');
   if (land) {
     const stage = land.firstElementChild, lens = $('.land-lens', land), frame = $('.land-film', land), flight = $('video', frame), first = $('img', frame), word = $('.land-word h1', land), wordBox = word.parentNode, sky = $('.land-sky', land), foot = $('.land-foot', land), view = $('.land-view', land), hold = $('.hold', land);
-    const list = $('.land-cards', land), cards = $$('.land-card', land), where = $('.land-where', land), region = $('.land-region', land), spot = $('.land-spot', land), figures = $('.land-figures', land), canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
+    const where = $('.land-where', land), region = $('.land-region', land), spot = $('.land-spot', land), figures = $('.land-figures', land), canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
     const [west, north, gap] = land.dataset.grid.split(',').map(Number), home = land.dataset.at.split(',').map(Number), focus = land.dataset.focus.split(',').map(Number), ridge = +land.dataset.ridge;
     /* the land as dots: runs of sea (a), land (b) and the lit province (c), row by row */
     const dots = { b: [], c: [] }; land.dataset.map.split('/').forEach((row, j) => { let i = 0; for (const [, k, n] of row.matchAll(/([abc])(\d+)/g)) { if (k !== 'a') for (let q = i; q < i + +n; q++) dots[k].push(west + (q + (j % 2) / 2) * gap, north - j * gap * 0.866); i += +n; } });
-    let g = {}, dpr = 1, landed = false;
+    let g = {}, dpr = 1;
     canvas.className = 'land-dots'; canvas.setAttribute('aria-hidden', 'true');
 
     const measure = (W, S) => (tall.matches
       ? { z: Math.min(0.086 * W, 0.05 * S), spot: { x: 0.6 * W, y: 0.42 * S }, lens: { x: 0.78 * W, y: 84 + 0.158 * W, r: Math.min(0.158 * W, 0.1 * S) } }
       : { z: Math.min(0.0455 * W, 0.105 * S), spot: { x: 0.365 * W, y: 0.44 * S }, lens: { x: 0.63 * W, y: 0.4 * S, r: Math.min(0.23 * S, 0.125 * W) } });
     const y1of = (g) => g.y1 + ridge * g.h * g.k;
+    /* the thousands of dots are drawn once, larger than needed. While the map moves only that picture is scaled, and when it rests the dots are drawn again exactly */
+    const plate = document.createElement('canvas'); let grain = 1, shown = '';
+    const press = (to, m, z, x0, y0, W, H) => { const r = gap * z * 0.29, at = (all, colour, alpha, more) => {
+      to.globalAlpha = alpha; to.fillStyle = colour; to.beginPath();
+      for (let i = 0; i < all.length; i += 2) { const x = x0 + (all[i] - home[0]) * z, y = y0 + (home[1] - all[i + 1]) * z; if (x > -r && x < W + r && y > -r && y < H + r) { to.moveTo(x + r * more, y); to.arc(x, y, r * more, 0, 6.2832); } }
+      to.fill(); }; at(dots.b, '#0b3d35', 0.27, 1); at(dots.c, '#17944d', 1, 1.24); to.globalAlpha = 1; };
+    const prepare = (W, H) => { grain = Math.min(2 * dpr, Math.sqrt(12e6 / (W * H))); plate.width = Math.round(W * grain); plate.height = Math.round(H * grain); const to = plate.getContext('2d'); to.setTransform(grain, 0, 0, grain, 0, 0); press(to, g.map, g.map.z, g.map.spot.x, g.map.spot.y, W, H); };
     const map = (W, H, S, u, lead) => {
+      const what = u <= 0.02 ? 'none' : `${W} ${H} ${dpr} ${u} ${lead}`; if (what === shown) return; shown = what;
       pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, H); if (u <= 0.02) return;
-      const m = g.map, z = m.z * 9 ** (1 - u), x0 = mix(W / 2, m.spot.x, u), y0 = mix(S / 2, m.spot.y, u), r = gap * z * 0.29, at = (all, colour, alpha, more) => {
-        pen.globalAlpha = alpha; pen.fillStyle = colour; pen.beginPath();
-        for (let i = 0; i < all.length; i += 2) { const x = x0 + (all[i] - home[0]) * z, y = y0 + (home[1] - all[i + 1]) * z; if (x > -r && x < W + r && y > -r && y < H + r) { pen.moveTo(x + r * more, y); pen.arc(x, y, r * more, 0, 6.2832); } }
-        pen.fill();
-      }, show = ease(0.1, 0.6, u);
-      at(dots.b, '#0b3d35', 0.27 * show, 1); at(dots.c, '#17944d', show, 1.24); pen.globalAlpha = 1;
+      const m = g.map;
+      if (u === 1 && lead % 1 === 0) press(pen, m, m.z, m.spot.x, m.spot.y, W, H);
+      else { const z = 9 ** (1 - u); pen.globalAlpha = ease(0.1, 0.6, u); pen.drawImage(plate, mix(W / 2, m.spot.x, u) - m.spot.x * z, mix(S / 2, m.spot.y, u) - m.spot.y * z, W * z, H * z); pen.globalAlpha = 1; }
       if (lead > 0) { /* a dotted line from the round window to its place on the map */
         const dx = m.spot.x - m.lens.x, dy = m.spot.y - m.lens.y, far = Math.hypot(dx, dy), from = m.lens.r + 16, to = far - 20, n = Math.floor((to - from) / 11); pen.fillStyle = '#0b3d35'; pen.beginPath();
         for (let i = 0; i <= n * lead; i++) { const v = (from + i * 11) / far, x = m.lens.x + dx * v, y = m.lens.y + dy * v; pen.moveTo(x + 2.3, y); pen.arc(x, y, 2.3, 0, 6.2832); } pen.fill();
       }
     };
-    const sharp = (w, h) => { dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); };
+    const sharp = (w, h) => { shown = ''; dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); };
 
     if (still) { /* only the finished map, as a picture above the figures */
       const draw = () => { const w = where.clientWidth, h = Math.round(Math.min(w * 0.62, innerHeight * 0.7)); canvas.style.cssText = `position:static;display:block;width:100%;height:${h}px`; sharp(w, h); g.map = { z: w * (tall.matches ? 0.08 : 0.045), spot: { x: w * 0.42, y: h * 0.5 } }; map(w, h, h, 1, 0); };
@@ -76,13 +84,66 @@
       new IntersectionObserver(([e]) => root.classList.toggle('is-below', !e.isIntersecting), { rootMargin: '-45% 0px 0px' }).observe(view);
     } else {
       wordBox.after(canvas);
+      const LATE = 0.95;
+      /* ---------- what the land tells. One fact after the other in large words, and the picture itself changes with them:
+         the forest shrinks to the share that is left, the green grows back from one place, and in the evening a lamp is lit at every home ---------- */
+      const tell = (() => {
+        const box = $('.land-tells', land), facts = $$('.land-fact', box), tabs = $('.land-tabs', box), picks = $$('button', tabs), part = $('.land-part', box), was = $('.land-was', box), pin = $('.land-pin', box), glass = $('.land-live', land);
+        const told = JSON.parse(land.dataset.tells), live = window.tpi.paint?.(glass, 'land'), lamps = new Float32Array(56), STEPS = [0.6, 1.22, 2.24, 2.88, 3.42], LESS = 1.72;
+        const now = { line: -0.08, heal: 0, evening: 0, bar: 0, shade: 0 }, goal = { ...now }, speed = { line: 0, heal: 0, evening: 0, bar: 0, shade: 0 }, RATE = { line: 3.3, heal: 2.1, evening: 2.4, bar: 5.5, shade: 5 };
+        let loop = 0, before = 0, ready = false, fresh = true, V = [0, 0, 1, 1], cover = [0, 0, 1, 1], bar = [0, 0, 0, 0], one = -1, less = false, seen = false, size = 0;
+        const painted = (yes) => { box.classList.toggle('is-painted', yes); stage.classList.toggle('is-painted', yes); };
+        const ask = () => { if (!loop && seen) { before = performance.now(); loop = requestAnimationFrame(step); } };
+        /* the film goes into the picture frame by frame. Until it runs, its first picture stands there */
+        const put = (source) => { if (!live?.ok) return; try { live.picture('film', source); } catch { return; } if (!ready) { ready = true; glass.classList.add('is-here'); painted(true); } fresh = true; ask(); };
+        const each = () => { put(flight); flight.requestVideoFrameCallback(each); };
+        if (live) { live.gone = () => painted(false); live.back = () => { ready = false; fit(); if (flight.readyState > 1 && flight.classList.contains('is-here')) put(flight); else if (first.complete && first.naturalWidth) put(first); };
+          const still = () => { if (flight.readyState < 2 || flight.classList.contains('is-here') === false) put(first); }; if (first.complete && first.naturalWidth) still(); first.addEventListener('load', still);
+          if (flight.requestVideoFrameCallback) flight.requestVideoFrameCallback(each); else flight.addEventListener('timeupdate', () => put(flight)); flight.addEventListener('ended', () => put(flight)); }
+        const place = (list) => { const T = told.times, t = flight.currentTime || 0, i = T.findIndex((v) => v > t); let [x, y] = i < 0 ? list.at(-1) : list[0]; if (i > 0) { const q = (t - T[i - 1]) / (T[i] - T[i - 1]); x = mix(list[i - 1][0], list[i][0], q); y = mix(list[i - 1][1], list[i][1], q); }
+          if (tall.matches) x = (x - told.tall[0]) / told.tall[1]; return [(x - cover[0]) / cover[2], (y - cover[1]) / cover[3]]; };
+        const fit = () => {
+          if (!g.w) return; const F = tall.matches ? 608 / 1080 : 16 / 9, A = g.w / g.h; cover = F > A ? [(1 - A / F) / 2, 0, A / F, 1] : [0, (1 - F / A) / 2, 1, F / A];
+          bar = [tabs.offsetLeft + (tall.matches ? 0 : -tabs.offsetWidth / 2) + tabs.offsetWidth / 2, tabs.offsetTop + tabs.offsetHeight / 2, tabs.offsetWidth / 2, tabs.offsetHeight / 2]; drop(Math.max(0, one));
+          if (!live?.ok) return; const sharp = Math.min(2, devicePixelRatio || 1) * g.k; live.size(Math.round(g.w * sharp), Math.round(g.h * sharp)); const high = 1080;
+          live.set('cover', ...cover); live.set('texel', 1 / (high * F * cover[2]), 1 / (high * cover[3])); live.set('ratio', A); live.set('screen', g.W, g.H); live.set('body', bar[3], 24, 54, 5); live.set('tint', 0.72, 0.25, 0.7, 0.8); fresh = true; ask();
+        };
+        const drop = (i) => { const b = picks[i].parentNode; tabs.style.setProperty('--l', px(b.offsetLeft)); tabs.style.setProperty('--r', px(tabs.clientWidth - b.offsetLeft - b.offsetWidth)); };
+        function step(t) {
+          loop = 0; const dt = Math.min(0.05, (t - before) / 1000); before = t; let more = false;
+          for (const k in goal) { const r = RATE[k], d = now[k] - goal[k], e = Math.exp(-r * dt), n = (speed[k] + r * d) * dt; now[k] = goal[k] + (d + n) * e; speed[k] = (speed[k] - r * n) * e; if (Math.abs(now[k] - goal[k]) > 0.0004 || Math.abs(speed[k]) > 0.001) more = true; else { now[k] = goal[k]; speed[k] = 0; } }
+          const low = (1 - now.bar) * (bar[3] * 2 + 60), [vx, vy] = place(told.village); tabs.style.transform = `translate3d(0,${px(low)},0)`; if (part) part.style.transform = `translate3d(${px(now.line * g.W - (tall.matches ? 0 : 0))},0,0)`; pin.style.transform = `translate3d(${px(V[0] + vx * V[2])},${px(V[1] + vy * V[3])},0)`;
+          /* drawn only when the film, the place or a colour has moved */
+          if (ready && live.ok && (fresh || more)) {
+            fresh = false;
+            live.set('view', ...V); live.set('line', now.line); const [hx, hy] = told.grow; live.set('heal', ((tall.matches ? (hx - told.tall[0]) / told.tall[1] : hx) - cover[0]) / cover[2], (hy - cover[1]) / cover[3], now.heal); live.set('evening', now.evening); live.set('shade', now.shade);
+            /* the lamps are lit one after the other */
+            told.homes.forEach((h, i) => { const [x, y] = place(h); lamps.set([x, y, (0.052 + 0.052 * y) * (tall.matches ? 1.05 : 1), Math.min(1, Math.max(0, now.evening * (told.homes.length + 3) - 2 - i))], i * 4); }); live.set('lamps', lamps);
+            live.set('pane', bar[0], bar[1] + low, now.bar > 0.01 ? bar[2] : 0, bar[3]); live.draw();
+          }
+          if (more && seen) { loop = requestAnimationFrame(step); }
+        }
+        picks.forEach((b, i) => b.addEventListener('click', () => goTo(s, [0.9, 1.98, 2.56, 3.14][i])));
+        return {
+          fit, stop: () => { seen = false; cancelAnimationFrame(loop); loop = 0; },
+          at: (t, x, y, k) => {
+            if (!seen || ((now.shade > 0 || now.evening > 0 || now.line > -0.079 || now.bar > 0) && (V[0] !== x || V[1] !== y || V[2] !== g.w * k))) fresh = true; seen = true; V = [x, y, g.w * k, g.h * k]; const i = t < STEPS[0] || t > STEPS[4] ? -1 : STEPS.findLastIndex((v) => t >= v), later = t >= LESS;
+            goal.line = t < STEPS[1] ? -0.08 : 1 - told.share[later ? 1 : 0] / 100; goal.heal = t < STEPS[2] ? 0 : 1.5; goal.evening = t > STEPS[3] && t < STEPS[4] ? 1 : 0; goal.bar = goal.shade = i < 0 ? 0 : 1;
+            if (i !== one) { const up = i > one; if (i >= 0) { tabs.classList.toggle('is-back', !up); drop(i); } one = i; box.classList.toggle('is-on', t > 0.3 && t < STEPS[4] + 0.6); facts.forEach((f, n) => { f.classList.toggle('is-on', n === i); f.classList.toggle('is-gone', i < 0 ? t > 2 : n < i); }); picks.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); pin.classList.toggle('is-on', i === 0); part?.classList.toggle('is-on', i === 1); }
+            box.classList.toggle('is-on', t > 0.3 && t < STEPS[4] + 0.6); part?.classList.toggle('is-later', later); was?.classList.toggle('is-on', i === 1 && later);
+            root.classList.toggle('is-below', t > 0.42 && t < 3.85); ask();
+          },
+        };
+      })();
       const fit = (s) => {
         const w = frame.offsetWidth, h = frame.offsetHeight, k = Math.max(1, s.H / (0.945 * h)), P = tall.matches ? focus.slice(2) : focus.slice(0, 2), m = measure(s.W, s.S);
         sharp(s.W, s.H);
-        g = { map: m, w, h, k, x: frame.offsetLeft, y: frame.offsetTop, x1: (s.W - w * k) / 2, y1: -(ridge - 0.007) * h * k, P, end: 2 * m.lens.r / ((tall.matches ? 0.46 : 0.62) * h), big: Math.hypot(s.W, s.H) / 2 * 1.02, low: cards.map((c) => c.offsetHeight + s.H - (list.offsetTop + list.offsetHeight) + 30) };
+        g = { map: m, w, h, k, x: frame.offsetLeft, y: frame.offsetTop, x1: (s.W - w * k) / 2, y1: -(ridge - 0.007) * h * k, P, end: 2 * m.lens.r / ((tall.matches ? 0.46 : 0.62) * h), big: Math.hypot(s.W, s.H) / 2 * 1.02, H: s.H, W: s.W };
+        tell.fit(); prepare(s.W, s.H);
       };
       const paint = (s, t) => {
-        const { W, H, S } = s, up = ease(0, 0.82, t), u = ease(2.5, 3.5, t), m = g.map;
+        /* LATE: the four facts take this much longer than one screen and a half */
+        const { W, H, S } = s, v = t - LATE, up = ease(0, 0.7, t), u = ease(2.5, 3.5, v), m = g.map;
         /* the hills rise until they fill the screen, and the word sets behind them */
         let k = mix(1, g.k, up), x = mix(g.x, g.x1, up), y = mix(g.y, g.y1, up);
         word.style.transform = `translate3d(0,${px(0.06 * S * up)},0)`; const seen = 1 - ease(0.3, 0.62, up); wordBox.style.opacity = seen; wordBox.style.visibility = seen ? '' : 'hidden';
@@ -94,28 +155,22 @@
           k = Math.max(k ** (1 - u) * g.end ** u, Math.min(r, cx) / (fx * g.w), Math.min(r, W - cx) / ((1 - fx) * g.w), Math.min(r, cy) / ((fy - 0.03) * g.h), Math.min(r, H - cy) / ((1 - fy) * g.h)) * mix(1, 1.01, ease(0, 0.1, u)); x = cx - fx * g.w * k; y = cy - fy * g.h * k; lens.style.clipPath = `circle(${px(r)} at ${px(cx)} ${px(cy)})`;
         } else lens.style.clipPath = '';
         frame.style.transform = `translate3d(${px(x - g.x)},${px(y - g.y)},0) scale(${k.toFixed(4)})`;
-        const lead = ease(3.42, 3.72, t); map(W, H, S, u, lead);
+        const lead = ease(3.42, 3.72, v); map(W, H, S, u, lead); tell.at(t, x, y, k);
 
         const out = ease(0.03, 0.26, t); foot.style.opacity = out ? 1 - out : ''; foot.style.translate = out ? `0 ${px(40 * out)}` : ''; foot.style.visibility = out === 1 ? 'hidden' : '';
-        /* the cards: side by side on wide windows, one over the other on tall ones */
-        list.style.visibility = t > 0.7 && t < 2.72 ? 'visible' : ''; const deck = tall.matches, come = cards.map((c, i) => ease(0.72 + 0.37 * i, 1.04 + 0.37 * i, t)), gone = ease(2.38, 2.66, t);
-        cards.forEach((c, i) => { const over = deck && i < cards.length - 1 ? come[i + 1] : 0; c.style.transform = `translate3d(0,${px((1 - come[i]) * g.low[i] - 14 * over - 46 * gone)},0) scale(${(1 - 0.06 * over).toFixed(4)})`; c.style.opacity = (1 - ease(0.35, 0.9, over)) * (1 - gone); c.style.visibility = come[i] === 0 || over === 1 ? 'hidden' : ''; });
-
-        const name = ease(3.02, 3.42, t), low = ease(3.2, 3.62, t); where.style.visibility = t > 3 ? 'visible' : '';
+        const name = ease(3.02, 3.42, v), low = ease(3.2, 3.62, v); where.style.visibility = v > 3 ? 'visible' : '';
         region.style.opacity = name; region.style.transform = `translate3d(0,${px((1 - name) * 0.09 * S)},0)`;
-        spot.style.opacity = ease(3.3, 3.5, t); spot.style.transform = `translate3d(${px(mix(W / 2, m.spot.x, u))},${px(mix(S / 2, m.spot.y, u))},0)`;
+        spot.style.opacity = ease(3.3, 3.5, v); spot.style.transform = `translate3d(${px(mix(W / 2, m.spot.x, u))},${px(mix(S / 2, m.spot.y, u))},0)`;
         figures.style.transform = `translate3d(0,${px((1 - low) * (H - figures.offsetTop + 20))},0)`; where.style.pointerEvents = '';
 
-        root.classList.toggle('is-below', t > 0.42 && t < 2.9); landed = t > 3;
-        /* the light behind the map */
-        film(flight, t > -1 && t < 4.98); if (t > 0.2) hold.style.opacity = 1 - ease(0.05, 0.3, t); else hold.style.opacity = ''; hold.style.visibility = t > 0.3 ? 'hidden' : '';
+        film(flight, t > -1 && v < 4.98); if (t > 0.2) hold.style.opacity = 1 - ease(0.05, 0.3, t); else hold.style.opacity = ''; hold.style.visibility = t > 0.3 ? 'hidden' : '';
       };
-      const s = scene(land, 5, fit, paint, { close: () => { film(flight, false); root.classList.add('is-below'); } });
+      const s = scene(land, 5 + LATE, fit, paint, { close: () => { film(flight, false); tell.stop(); root.classList.add('is-below'); } });
       const over = () => { hold.hidden = true; }; flight.addEventListener('ended', over);
       /* a phone that saves its battery plays no film: then the picture of the village stands here */
-      const last = () => { first.closest('picture').querySelector('source').srcset = `${own}flight-last-tall.webp`; first.src = `${own}flight-last.webp`; hold.hidden = true; }; flight.addEventListener('refused', () => { if (!flight.currentTime) last(); }); if (saving) last();
-      $('[data-where]', land).addEventListener('click', (e) => { e.preventDefault(); goTo(s, 3.85); });
-      if (location.hash === '#where') addEventListener('load', () => goTo(s, 3.85), { once: true });
+      const last = () => { for (const q of $$('source', first.parentNode)) q.media = 'not all'; first.src = `${own}flight-last${tall.matches ? '-tall' : ''}.webp`; hold.hidden = true; }; flight.addEventListener('refused', () => { if (!flight.currentTime) last(); }); if (saving) last();
+      $('[data-where]', land).addEventListener('click', (e) => { e.preventDefault(); goTo(s, 3.85 + LATE); });
+      if (location.hash === '#where') addEventListener('load', () => goTo(s, 3.85 + LATE), { once: true });
     }
   }
   if (still) for (const f of $$('.fill')) f.style.setProperty('--p', 1);
@@ -141,21 +196,57 @@
     new IntersectionObserver(([e]) => { near = e.isIntersecting; read(); }, { rootMargin: '20% 0px' }).observe(el); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
   }
 
-  /* ---------- 4. The hadith. The picture changes with the words "a bird", "a person", "an animal" ---------- */
+  /* ---------- 4. The hadith. It stands on a pane of glass, and the picture behind it changes with the words "a bird", "a person", "an animal":
+     the new one comes out of the word itself, as a drop of clear water that grows until it fills the screen ---------- */
   const eats = $('[data-eats]');
   if (eats && !still) {
-    const pics = $$('.eats-pic', eats), fill = $('.fill', eats), text = fill.lastChild, at = [0.5, 1.06, 1.62]; let keys = [[-0.3, 0], [2.5, 1]], now = 0;
+    const pics = $$('.eats-pic', eats), stage = $('.eats-stage', eats), words = $('.eats-words', eats), glass = $('.eats-live', eats), live = window.tpi.paint?.(glass, 'glass');
+    const fill = $('.fill', eats), text = fill.lastChild, at = [0.5, 1.06, 1.62], TURN = 1.5; let keys = [[-0.3, 0], [2.5, 1]], now = 0;
     for (const p of pics) $('img', p).decoding = 'sync';
-    const fit = () => {
+    const v = { W: 0, H: 0, dpr: 1, from: [], pane: [0, 0, 0, 0], pos: 0, near: false, seen: false, t: -1, angle: -2.14, hand: null }, age = pics.map(() => 0), wide = { x: 0, v: 0 }, high = { x: 0, v: 0 }, sheet = document.createElement('canvas');
+    let loop = 0, before = 0, queue = Promise.resolve();
+    const ask = () => { if (!loop && v.seen && live) { before = performance.now(); loop = requestAnimationFrame(step); } };
+    /* each photo is brought to exactly the size of the screen, so it stays as sharp as it can be, and goes to the graphics chip once */
+    const bring = (i) => { const img = $('img', pics[i]); return img.decode().then(() => new Promise((done) => setTimeout(() => {
+      const w = Math.round(v.W * v.dpr), h = Math.round(v.H * v.dpr), k = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / k, sh = h / k, [fx, fy] = getComputedStyle(img).objectPosition.split(' ').map((n) => parseFloat(n) / 100);
+      sheet.width = w; sheet.height = h; const pen = sheet.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(img, (img.naturalWidth - sw) * fx, (img.naturalHeight - sh) * fy, sw, sh, 0, 0, w, h);
+      if (live.ok) { live.picture(String(i), sheet); if (!i) { glass.classList.add('is-here'); eats.classList.add('is-painted'); } } ask(); done(); }, 30))).catch(() => {}); };
+    const prime = () => { if (!live?.ok || !v.W) return; live.size(Math.round(v.W * v.dpr), Math.round(v.H * v.dpr)); live.set('screen', v.W, v.H); live.set('deep', Math.log2(v.dpr)); live.set('shade', 0.16); live.set('tint', 0.745, 0.235, 0.62, 0.8); };
+    const load = () => { if (live?.ok && v.near && v.W) pics.forEach((_, i) => { queue = queue.then(() => bring(i)); }); };
+    if (live) { live.gone = () => eats.classList.remove('is-painted'); live.back = () => { prime(); load(); };
+      if (matchMedia('(hover:hover) and (pointer:fine)').matches) stage.addEventListener('pointermove', (e) => { const b = stage.getBoundingClientRect(); v.hand = Math.atan2(e.clientY - b.top - v.pane[1], e.clientX - b.left - v.pane[0]); ask(); }); }
+    const spring = (s, goal, k, c, dt) => { for (let i = 0; i < 2; i++) { s.v += (-k * (s.x - goal) - c * s.v) * dt / 2; s.x += s.v * dt / 2; } if (Math.abs(s.x - goal) < 0.0005 && Math.abs(s.v) < 0.004) { s.x = goal; s.v = 0; return false; } return true; };
+    function step(time) {
+      loop = 0; const dt = Math.min(0.033, (time - before) / 1000); before = time; let more = false;
+      /* the turn of the pictures runs in time, never by hand: also when somebody scrolls fast it stays one calm movement */
+      let goal = 0; while (goal < now && live.has(String(goal + 1))) goal++; const d = goal - v.pos; if (d) { v.pos += Math.sign(d) * Math.min(Math.abs(d), dt / TURN * (Math.abs(d) > 1 ? 1.8 : 1)); more = true; }
+      pics.forEach((_, i) => { if (v.pos > i - 1 || !i) { if (age[i] < 6) { age[i] += dt; more = true; } } else age[i] = 0; });
+      const open = v.t > -0.16; more = spring(wide, open ? 1 : 0, 95, 14, dt) || more; more = spring(high, open && wide.x > 0.45 ? 1 : 0, 70, 12.5, dt) || more; eats.classList.toggle('is-open', open && wide.x > 0.7);
+      let turn = (v.hand ?? -2.14 + v.t * 0.5) - v.angle; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); if (Math.abs(turn) > 0.002) { v.angle += turn * (1 - Math.exp(-5 * dt)); more = true; }
+      if (live.ok && live.has('0')) {
+        const top = Math.max(1, Math.ceil(v.pos)), f = v.pos - top + 1, a = String(top - 1), b = live.has(String(top)) ? String(top) : a, zoom = (i) => { const z = 1 + 0.13 * Math.exp(-1.05 * age[i]) + 0.09 * part(0, 1, -v.t); return [(1 - 1 / z) / 2, (1 - 1 / z) / 2, 1 / z, 1 / z]; };
+        const [ox, oy] = v.from[top] ?? [0, 0], reach = Math.hypot(Math.max(ox, v.W - ox), Math.max(oy, v.H - oy)) + 60, R = f <= 0 || a === b ? 0 : reach * f * f;
+        live.look(0, a); live.look(1, b); live.set('oneAt', ...zoom(top - 1)); live.set('twoAt', ...zoom(Math.min(top, pics.length - 1))); live.set('drop', ox, oy, R, Math.min(v.W > v.H ? 150 : 90, 16 + R * 0.34)); live.set('sun', Math.cos(v.angle), Math.sin(v.angle));
+        const [px0, py0, hw, hh] = v.pane, w = Math.max(0, hw * (0.08 + 0.92 * wide.x)), h = Math.max(0, hh * (0.16 + 0.84 * high.x)), on = Math.min(1, wide.x * 6); live.set('pane', px0 - hw + w, py0 + hh - h, on > 0.02 ? w * on : 0, h * on); live.set('body', Math.min(v.round, h * on, w * on), Math.min(v.W > v.H ? 54 : 34, h * on), v.W > v.H ? 120 : 76, 12);
+        live.draw();
+      }
+      if (more && v.seen) loop = requestAnimationFrame(step);
+    }
+    const fit = (s) => {
       /* how far along the lines each word stands: the colour runs along them like one long line */
-      const wide = (node, a, b) => { const r = document.createRange(); r.setStart(...a); r.setEnd(node, b); let w = 0; for (const q of r.getClientRects()) if (q.width) w += q.width; return w; }, begin = [fill.firstChild, 0], all = wide(text, begin, text.length);
-      keys = [[-0.3, 0]]; pics.forEach((p, i) => { const w = p.dataset.word; if (!w) return; const j = text.data.indexOf(w); if (j < 0) return; keys.push([at[i - 1], wide(text, begin, j) / all], [at[i - 1] + 0.24, wide(text, begin, j + w.length + 1) / all]); }); keys.push([2.5, 1]);
+      const long = (node, a, b) => { const r = document.createRange(); r.setStart(...a); r.setEnd(node, b); let w = 0; for (const q of r.getClientRects()) if (q.width) w += q.width; return w; }, begin = [fill.firstChild, 0], all = long(text, begin, text.length), box = stage.getBoundingClientRect();
+      keys = [[-0.3, 0]]; pics.forEach((p, i) => { const w = p.dataset.word; if (!w) return; const j = text.data.indexOf(w); if (j < 0) return; keys.push([at[i - 1], long(text, begin, j) / all], [at[i - 1] + 0.24, long(text, begin, j + w.length + 1) / all]);
+        const r = document.createRange(); r.setStart(text, j); r.setEnd(text, j + w.length); const q = r.getBoundingClientRect(); v.from[i] = [q.left + q.width / 2 - box.left, q.top + q.height / 2 - box.top]; }); keys.push([2.5, 1]);
+      v.pane = [words.offsetLeft + words.offsetWidth / 2, words.offsetTop + words.offsetHeight / 2, words.offsetWidth / 2, words.offsetHeight / 2]; v.round = parseFloat(getComputedStyle(words).borderTopLeftRadius) || 34;
+      if (!live) return; const W = stage.offsetWidth, H = stage.offsetHeight, dpr = Math.min(2, devicePixelRatio || 1), other = W !== v.W || H !== v.H || dpr !== v.dpr; Object.assign(v, { W, H, dpr });
+      prime(); if (other) load(); ask();
     };
     scene(eats, 3.7, fit, (s, t) => {
       round(s, t); const i = keys.findIndex(([a]) => a > t), [a, b] = i < 0 ? [keys.at(-1), keys.at(-1)] : i === 0 ? [keys[0], keys[0]] : [keys[i - 1], keys[i]];
-      fill.style.setProperty('--p', (a === b ? a[1] : mix(a[1], b[1], part(a[0], b[0], t))).toFixed(4));
-      const pic = at.filter((v) => t >= v).length; if (pic !== now) { now = pic; pics.forEach((p, k) => { p.classList.toggle('is-on', k === pic); p.classList.toggle('is-past', k < pic); }); }
-    }, { open: () => { for (const p of pics) $('img', p).loading = 'eager'; } });
+      fill.style.setProperty('--p', (a === b ? a[1] : mix(a[1], b[1], part(a[0], b[0], t))).toFixed(4)); v.t = t; v.seen = true;
+      const pic = at.filter((n) => t >= n).length; if (pic !== now) { now = pic; pics.forEach((p, k) => { p.classList.toggle('is-on', k === pic); p.classList.toggle('is-past', k < pic); }); }
+      if (!live?.ok) eats.classList.toggle('is-open', t > -0.16); ask();
+    }, { open: () => { for (const p of pics) $('img', p).loading = 'eager'; if (!v.near) { v.near = true; load(); } }, close: () => { v.seen = false; cancelAnimationFrame(loop); loop = 0; } });
   }
 
   /* ---------- 5. The wall: a film as large as the screen takes its place between the photos ---------- */

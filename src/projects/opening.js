@@ -10,8 +10,9 @@
   let ready = false, below = false, now = asked?.land || history.state?.land || 'morocco', want = now, busy = true, touched = false;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), wait = (ms) => sleep(calm ? 0 : ms), seen = async () => { while (document.hidden) await sleep(300); };
   // Indonesia's photo is fetched when Morocco's is there. A photo gets at most 4 seconds, then the page goes on. A photo that cannot be loaded leaves only the sky and the words
-  const photo = (land) => { const el = document.querySelector(`.view-land.${land}`), img = el.querySelector('img'); el.classList.add('is-go'); img.loading = 'eager'; return Promise.race([img.decode().catch(() => { if (img.complete && !img.naturalWidth) img.style.visibility = 'hidden'; }), sleep(4000)]); };
-  const light = (land) => { view.dataset.sky = land; view.style.backgroundColor = land === 'morocco' ? '#53a2ef' : '#3d9cf0'; if (!below) tint.content = view.style.backgroundColor; };
+  const photo = (land) => { const el = document.querySelector(`.view-land.${land}`); el.classList.add('is-go'); return Promise.race([Promise.all([...el.querySelectorAll('img')].map((img) => { img.loading = 'eager'; return img.decode().catch(() => { if (img.complete && !img.naturalWidth) img.style.visibility = 'hidden'; }); })), sleep(4000)]); };
+  const tops = { morocco: '#0d43a6', indonesia: '#065880' };
+  const light = (land) => { view.dataset.sky = land; view.style.backgroundColor = tops[land]; if (!below) tint.content = view.style.backgroundColor; };
   const mark = (land) => { want = land; bar.classList.toggle('is-second', land === 'indonesia'); buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.land === land)); };
   async function show(land) {
     mark(land); if (busy || land === now) return; busy = true; roll.hold = touched && !roll.moving;
@@ -38,9 +39,9 @@
     const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, px = (v) => v.toFixed(2) + 'px';
     const rgb = (el) => getComputedStyle(el).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number), sands = { morocco: rgb(pick('.view-sky.morocco')), indonesia: rgb(dusk) };
     const countries = [...view.querySelectorAll('.view-country')].map((el) => { const id = el.dataset.land, C = { id, el, at: [], name: el.querySelector('.view-name'), letters: [...el.querySelectorAll('.view-name i')] };
-      C.lands = [...el.querySelectorAll('.view-region')].map((li, j) => { const f = (s) => li.querySelector(s), light = pick(`.view-light[data-of='${id}-${j + 1}']`); return { C, j, li, light, sand: light && rgb(light), cuts: cuts[id][j], outline: outlines[id][j], win: f('.view-win'), cut: f('.view-cut'), pic: f('.view-pic'), shot: f('.view-shot,.view-land'), near: f('.view-near'), tag: f('.view-tag'), link: f('.view-tag a'), label: f('.view-nm'), line: f('.view-say'), asked: !j }; }); return C; });
+      C.lands = [...el.querySelectorAll('.view-region')].map((li, j) => { const f = (s) => li.querySelector(s), light = pick(`.view-light[data-of='${id}-${j + 1}']`); return { C, j, li, light, sand: light && rgb(light), cuts: cuts[id][j], outline: outlines[id][j], win: f('.view-win'), cut: f('.view-cut'), pic: f('.view-pic'), shot: f('.view-shot,.view-land'), front: f('.view-front'), tag: f('.view-tag'), link: f('.view-tag a'), label: f('.view-nm'), line: f('.view-say'), asked: !j }; }); return C; });
     const all = countries.flatMap((C) => C.lands), N = all.length;
-    let first, second, lands, n1, E, W, H, L, low1, phone, R0, R1, low, far, away, total, A, step, leap, end, pos = 0, aim = 0, vel = 0, raf = 0, last = 0, from = 0, way = 1, home = 0, idle = 0, shift = 0, held = false, reach = 1, finger = false, moving = false, open = -2;
+    let first, second, lands, n1, E, W, H, L, low1, phone, R0, R1, low, far, away, total, A, step, leap, end, pos = 0, aim = 0, vel = 0, raf = 0, last = 0, from = 0, way = 1, home = 0, idle = 0, shift = 0, held = false, reach = 1, finger = false, moving = false, open = -2, leanX = 0, leanY = 0;
     // the country that was chosen comes first, then the other one. The way between two countries is a little longer than between two regions
     function order() { first = countries.find((C) => C.id === now); second = countries.find((C) => C !== first); first.el.classList.remove('is-next'); second.el.classList.add('is-next'); if (first.el.nextElementSibling !== second.el) first.el.after(second.el); n1 = first.lands.length; lands = [...first.lands, ...second.lands]; lands.forEach((l, k) => { l.k = k; });
       E = [0, A]; for (let n = 1; n < N; n++) E.push(E[n] + (n === n1 ? leap : step)); }
@@ -80,14 +81,22 @@
           // from one country to the next all lands of the first go down, the front one before the others, and the first land of the second one comes up
           const d = .1 + (n - 1 - j) / (n - 1) * .17, lift = lead ? ease(d, d + .48, g) * far : come, ready = k === Math.floor(o) + 1 && p === 1;
           l.win.style.visibility = ready || (C.at[j] < away - 1 && lift < far - 1) ? '' : 'hidden'; // the next land is made ready outside the screen
-          if (l.near) l.near.style.opacity = ease(.1, .6, u) * (lead ? t : 1);
+          // the village comes a little nearer than the mountains
+          if (l.front && !calm) { l.near = -Math.min(1, lead ? p : g) * H * .03; l.front.style.translate = `${px(leanX * -13)} ${px(l.near + leanY * -5)}`; }
           if (phone) { const y = (j ? R1 : ridge) + C.at[j] + lift; put(l.pic, X, y - s * l.line0, s); put(l.tag, 12, k === main ? low1 - 14 + (lead ? lift : 0) : y + C.thin * .5 + 22); const seen = n > 4 && o1 - j > 3 ? Math.max(0, 1 - (o1 - j - 3) * 2.5) : lead || j ? '' : ease(.62, .85, g); l.tag.style.opacity = seen; l.tag.style.visibility = seen === 0 ? 'hidden' : ''; }
           else { l.tag.style.visibility = ''; const v = (j < n - 1 ? Math.min(W, C.at[j + 1]) : W) - C.at[j]; put(l.win, C.at[j], lift); put(l.cut, v - W, 0); put(l.pic, W - v + X, R0 - s * l.line0, s); put(l.tag, C.at[j] + mix(Math.min(14, (C.thin - l.small) / 2), low, u), low1 - low + (lead || k !== main ? lift : 0)); l.tag.style.opacity = j ? '' : lead ? ease(.7, .9, p) : ease(.62, .85, g); } } }
+    }
+    // the picture leans a little with the mouse: the village most, the mountains less, the words the other way
+    if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      const words = pick('.view-words'), ins = all.filter((l) => !l.j).map((l) => l.shot.querySelector('.view-in')); let toX = 0, toY = 0, on = 0;
+      const lean = () => { leanX += (toX - leanX) * .07; leanY += (toY - leanY) * .07; for (const el of ins) el.style.translate = `${px(leanX * -7)} ${px(leanY * -3)}`; words.style.translate = `${px(leanX * 6)} ${px(leanY * 3)}`;
+        for (const l of all) if (l.front) l.front.style.translate = `${px(leanX * -13)} ${px((l.near || 0) + leanY * -5)}`; on = Math.abs(toX - leanX) + Math.abs(toY - leanY) > .002 ? requestAnimationFrame(lean) : 0; };
+      view.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const far = pos > .5 ? 0 : 1; toX = (e.clientX / innerWidth * 2 - 1) * far; toY = (e.clientY / innerHeight * 2 - 1) * far; on ||= requestAnimationFrame(lean); }, { passive: true });
     }
     // ---------- the photos, two at a time, never more than three lands ahead ----------
     let loading = 0;
     function ask(l) { if (l.asked) return; l.asked = true; loading++; const img = l.shot.querySelector('img'); l.shot.classList.add('is-go', 'is-wait'); img.loading = 'eager'; if (l.lost) img.src = img.src; img.decode().then(() => { l.lost = false; l.shot.classList.remove('is-wait'); }, () => { l.lost = true; setTimeout(() => { l.asked = false; }, 3000); }).then(() => { loading--; feed(); }); }
-    function feed() { if (!ready) return; const k = Math.max(0, open); for (const l of all) if (l.near && phone && l.k <= k + 2) { l.near.classList.add('is-go'); l.near.loading = 'eager'; } const dear = (l) => l.k >= k ? l.k - k : N + k - l.k; for (const l of lands.filter((l) => !l.asked && (l.k < k || l.k <= k + 3)).sort((a, b) => dear(a) - dear(b))) { if (loading > 1) break; ask(l); } }
+    function feed() { if (!ready) return; const k = Math.max(0, open); const dear = (l) => l.k >= k ? l.k - k : N + k - l.k; for (const l of lands.filter((l) => !l.asked && (l.k < k || l.k <= k + 3)).sort((a, b) => dear(a) - dear(b))) { if (loading > 1) break; ask(l); } }
     // ---------- the scroll position says which land is open. In between the lands follow the finger, and when it stops the nearest one in that direction opens fully ----------
     const rest = (n) => n ? E[n] + .14 * step : 0;
     const read = (y) => { if (y <= A) return ease(.02, .98, y / A); let i = N; while (i > 1 && y < rest(i)) i--; return i === N ? N : i + clamp((y - rest(i)) / (rest(i + 1) - rest(i)), 0, 1); };
@@ -150,7 +159,7 @@
   if (asked) { const n = roll.lands.findIndex((l) => l.C.id === asked.land && l.j === asked.j) + 1; if (n) { roll.place(n); roll.go(n - 1); } }
   addEventListener('hashchange', () => { const to = place(location.hash), k = to ? roll.lands.findIndex((l) => l.C.id === to.land && l.j === to.j) : -1; if (k >= 0) roll.go(k); });
   // under this part the page is paper: that shows when a phone's page is pulled up at its end
-  new IntersectionObserver(([e]) => { below = !e.isIntersecting; document.documentElement.classList.toggle('is-below', below); tint.content = below ? '#53a2ef' : view.style.backgroundColor || '#53a2ef'; }, { rootMargin: calm ? '-72px 0px 0px' : '-34% 0px 0px' }).observe(document.querySelector('.trip'));
+  new IntersectionObserver(([e]) => { below = !e.isIntersecting; document.documentElement.classList.toggle('is-below', below); tint.content = below ? '#f2efe8' : view.style.backgroundColor || tops[now]; }, { rootMargin: calm ? '-72px 0px 0px' : '-34% 0px 0px' }).observe(document.querySelector('.trip'));
   // after a reload the country that was chosen is still there
   if (now !== 'morocco') { view.classList.replace('is-morocco', 'is-' + now); mark(now); light(now); }
   Promise.race([Promise.all([document.fonts.ready, photo(now)]), sleep(4000)]).then(async () => { photo('indonesia');

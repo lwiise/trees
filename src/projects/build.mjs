@@ -71,7 +71,7 @@ ${say}
 </body>
 </html>
 `;
-const top = (plantHref, path) => `<header class="top"><nav class="menu" aria-label="${ui.mainNav}">
+const top = (plantHref, path) => `<header class="top"><nav class="menu glass" data-lens="18 28 3" aria-label="${ui.mainNav}">
 ${path === home ? '' : `<a class="menu-back" href="${home}" aria-label="${ui.allProjects}">${dots}</a>\n`}<a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="menu-links">${menu.map((m) => `<li><a href="${m.href}"${m.href === path ? ' aria-current="page"' : path.startsWith(m.href) ? ' aria-current="true"' : ''}>${m.label}</a></li>`).join('')}</ul>
 <p class="cart" data-cart hidden></p>
@@ -83,10 +83,16 @@ const founding = site.founding;
 /* ---------- Page A: all projects ---------- */
 /* One sky, nine lands: the opening, then the regions of both countries. Every land is a photo with its sky cut away, in one cut for wide and one for tall windows. */
 const viewPhoto = (file, alt, how) => `<picture><source media="(max-aspect-ratio:11/10)" srcset="${assets}opening/${file}-phone.webp"><img ${how} src="${assets}opening/${file}.webp" alt="${esc(alt)}"></picture>`;
+// The opening pictures are larger and come in AVIF (WebP for older browsers). Morocco has two layers: the mountains with the palms, and the village in front of them.
+const openingPhoto = (file, alt, how, sizes, cls = '') => `<picture${cls && ` class="${cls}"`}><source media="(max-aspect-ratio:11/10)" type="image/avif" srcset="${assets}opening/${file}-phone.avif"><source media="(max-aspect-ratio:11/10)" srcset="${assets}opening/${file}-phone.webp"><source type="image/avif" srcset="${assets}opening/${file}-2160.avif 2160w, ${assets}opening/${file}.avif 3200w" sizes="${sizes}"><img ${how} srcset="${assets}opening/${file}-2160.webp 2160w, ${assets}opening/${file}.webp 3200w" sizes="${sizes}" src="${assets}opening/${file}-2160.webp" alt="${esc(alt)}"></picture>`;
+const openingLand = (c) => {
+  const how = c === countries[0] ? 'fetchpriority="high"' : 'loading="lazy"', sizes = c.slug === 'morocco' ? 'max(103vw, 137vh)' : 'max(110vw, 156vh)';
+  return `<div class="view-land ${c.slug}"><div class="view-in">${openingPhoto(c.slug, c.view, how, sizes, 'view-back')}<i class="view-mist"></i>${c.slug === 'morocco' ? openingPhoto('morocco-village', '', how, sizes, 'view-front') : ''}</div></div>`;
+};
 const viewRegion = (c, r, i) => {
-  const v = r.view, file = `${c.slug}-${v.photo}`, m = views[i ? file : c.slug] ?? fail(`There are no measurements for "${file}" in data/views.json.`), near = i || c.slug !== 'indonesia' ? null : views.near;
+  const v = r.view, file = `${c.slug}-${v.photo}`, m = views[i ? file : c.slug] ?? fail(`There are no measurements for "${file}" in data/views.json.`);
   const pic = i ? `<div class="view-shot" style="--at:${m.at}%;--tone:${m.tone}">${viewPhoto(file, v.alt, 'loading="lazy" decoding="sync"')}</div>`
-    : `<div class="view-land ${c.slug}">${viewPhoto(c.slug, c.view, c === countries[0] ? 'fetchpriority="high"' : 'loading="lazy"')}${near ? `<img class="view-near" loading="lazy" decoding="sync" alt="" src="${assets}opening/${c.slug}-near.webp" style="--nx:${near.x}%;--ny:${near.y}%;--nw:${near.w}%;--nz:${near.h}%">` : ''}</div>`;
+    : openingLand(c);
   const link = ready(c, r) ? `href="${home}${key(c, r)}/" data-page` : `href="#${c.slug}-region-${i + 1}"`;
   return `<li class="view-region is-shut" style="--k:${i}"><div class="view-win"><div class="view-cut"><div class="view-pic">${pic}</div></div></div><div class="view-tag"><a ${link}><b><span class="view-nm">${esc(v.name ?? `Region ${i + 1}`)}</span> <small>${v.name ? `${i + 1} of` : 'of'} ${c.regions.length}</small></b><span class="view-say">${esc(v.line)}</span><em>${dots}</em></a></div></li>`;
 };
@@ -98,7 +104,7 @@ const trip = () => {
 <div class="view-size"></div><div class="view-ground"></div>
 <div class="view-skies">${countries.map((c) => `<div class="view-sky ${c.slug}"></div>`).join('')}${countries.flatMap((c) => c.regions.map((r, i) => (i ? `<div class="view-light ${r.view.photo}" data-of="${c.slug}-${i + 1}"></div>` : ''))).join('')}</div>
 <div class="view-layer view-sinking"><div class="view-words"><h1>${esc(projects.heading).replace(' ', '<br> ')}</h1></div></div>
-<div class="view-foot"><ul class="view-bar">${countries.map((c, i) => `<li><button type="button" data-land="${c.slug}" aria-pressed="${!i}">${c.name} <span>${c.regions.length} ${ui.regions}</span></button></li>`).join('')}</ul></div>
+<div class="view-foot"><ul class="view-bar glass" data-lens="20 34 1.6">${countries.map((c, i) => `<li><button type="button" data-land="${c.slug}" aria-pressed="${!i}">${c.name} <span>${c.regions.length} ${ui.regions}</span></button></li>`).join('')}</ul></div>
 ${countries.map((c) => `<div class="view-country ${c.slug}" data-land="${c.slug}">
 <div class="view-name"><h2 aria-label="${c.name}">${[...c.name].map((l) => `<i aria-hidden="true">${l}</i>`).join('')}</h2></div>
 <ol class="view-regions">
@@ -141,7 +147,7 @@ const projectsPage = () => {
   return page({
     path: home, title: projects.title, description: projects.description, bodyClass: 'page-projects',
     header: top(plant, home), footer: homeward(plant),
-    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/opening.css">\n<link rel="stylesheet" href="${assets}css/ending.css">\n<script defer src="${assets}js/site.js"></script>\n<script defer src="${assets}js/ending.js"></script>`,
+    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/opening.css">\n<link rel="stylesheet" href="${assets}css/ending.css">\n<script defer src="${assets}js/site.js"></script>\n<script defer src="${assets}js/lens.js"></script>\n<script defer src="${assets}js/ending.js"></script>`,
     body: `<main id="main">
 ${trip()}
 <div class="rest"><div class="rest-sky"><div class="rest-dawn"></div></div>

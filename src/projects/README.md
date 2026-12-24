@@ -51,7 +51,10 @@ region has one for wide windows and one for tall ones (`public/projects/assets/o
 `data/views.json` holds what the page must know about each of them. `cuts` is one line for the wide and one for the tall
 photo: width divided by height, how far down the ridge begins (0 to 1), and which part from left to right stays in view.
 `outline` is the ridge of the tall photo, 17 heights from left to right in thousandths. `at` says how far the photo is
-pushed up, and `tone` is the colour under it. A new photo needs new values there.
+pushed up, and `tone` is the colour under it. A new photo needs new values there. The two opening photos also exist as
+`.avif` and in a 2160 px size, and Morocco's village is a layer of its own (`morocco-village`), so that it can move in front
+of the valley. The skies are colour gradients in `opening.css` (`.view-sky`): keep them deep behind the white words, at
+least 3 : 1, and let only the ridge glow.
 
 The photos of the last part are in `public/projects/assets/ending`. `nursery.webp` repeats without a seam: its left edge
 fits its right edge, its top fits its bottom. `one.webp` is a finer print of the one seedling in its middle.
@@ -94,4 +97,14 @@ before launch.
 
 ## Films and photos
 
-Each region keeps its media in `public/projects/assets/<slug>/`. A film has a wide cut (`name.mp4`), a tall cut for phones (`name-tall.mp4`) and a still picture of each (`.webp`). A photo on the wall also needs a small copy (`name-small.webp`, 760 px wide). Save web sizes only, without sound, location or other hidden data, and without recognisable faces. Photos by others keep their credit in `credits` of the region file.
+Each region keeps its media in `public/projects/assets/<slug>/`. A film has a wide cut (`name.mp4`), a tall cut for phones (`name-tall.mp4`) and a still picture of each (`.webp`). A photo on the wall also needs a small copy (`name-small.webp`, 760 px wide). 
+A film that also exists as `name-av1.mp4` is offered in that finer and smaller kind wherever the device plays it easily; the
+plain `name.mp4` (H.264) must always be there for all others. A first picture may exist as `.avif` too.
+
+The four facts and the glass over the pictures are painted by `public/projects/assets/js/paint.js` (WebGL 2): the dry land,
+the green coming back, the evening with its lamps, and the bending of light in the glass. Where a browser cannot do that,
+the same words stand on the plain film and on frosted glass. `flight.homes` and `flight.village` in the region file say where
+the houses stand in the last picture of the film (0 to 1 from the left and from the top), and `flight.tells` at which second
+of the film each fact begins. `js/lens.js` bends the picture behind the menu and the switch, in Chrome and Edge only.
+
+Save web sizes only, without sound, location or other hidden data, and without recognisable faces. Photos by others keep their credit in `credits` of the region file.

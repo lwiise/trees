@@ -37,15 +37,19 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 .skip:focus{top:1rem}
 .honorific{font-family:Honorific,serif;letter-spacing:0}
 
+/* ---------- glass. A light tint, a bright rim that catches the light at the top left and bottom right, and a soft shadow. js/lens.js bends what lies behind its edge ---------- */
+.glass{-webkit-backdrop-filter:blur(var(--frost,10px)) saturate(1.6);backdrop-filter:blur(var(--frost,10px)) saturate(1.6);transform:translateZ(0);box-shadow:0 14px 40px -12px rgba(4,40,44,.34),0 2px 6px rgba(4,40,44,.08),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -8px 16px -8px rgba(255,255,255,.4),inset 0 10px 18px -10px rgba(255,255,255,.55)}
+.glass::after{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;background:linear-gradient(135deg,#fff 4%,rgba(255,255,255,.34) 30%,rgba(255,255,255,.12) 52%,rgba(255,255,255,.4) 74%,#fff 97%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
 /* ---------- the menu, in glass. Below the opening the glass is denser: there it passes over text and photos ---------- */
 .top{position:sticky;top:0;z-index:20;height:var(--top);pointer-events:none}
-.menu{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;height:56px;max-width:calc(100% - 24px);padding:6px 6px 6px 20px;border-radius:99px;pointer-events:auto;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);font:400 17px/1.6 "Manrope Wght",Manrope,system-ui,sans-serif;transition:background-color .5s,box-shadow .5s}
-.is-below .menu{background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(11,61,53,.12)}
+.menu{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;height:56px;max-width:calc(100% - 24px);padding:6px 6px 6px 20px;border-radius:99px;pointer-events:auto;background:rgba(255,255,255,.5);color:var(--leaf);font:400 17px/1.6 "Manrope Wght",Manrope,system-ui,sans-serif;transition:background-color .5s,box-shadow .5s}
+.is-below .menu{background:rgba(255,255,255,.8)}
 .menu-logo{flex:none;position:relative}
 .logo-art{width:100%;height:auto}
 .menu .logo-art{width:auto;max-width:none;height:27px}
 .menu-links{display:flex;align-items:center;gap:0;margin:0 10px 0 22px}
-.menu-links a{display:block;position:relative;padding:10px 14px;border-radius:99px;font-size:15px;font-weight:500;letter-spacing:-.01em;line-height:1.45;color:var(--leaf);text-decoration:none;white-space:nowrap;transition:background-color .25s}
+.menu-links a{display:block;position:relative;padding:10px 14px;border-radius:99px;font-size:15px;font-weight:500;letter-spacing:-.01em;line-height:1.45;color:inherit;text-decoration:none;white-space:nowrap;transition:background-color .25s}
 .menu-links :is(a:hover,a[aria-current]){background:rgba(255,255,255,.55)}
 .is-below .menu-links :is(a:hover,a[aria-current]){background:rgba(11,61,53,.09)}
 /* a finger may land above or below the words */
@@ -66,7 +70,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 }
 @media (max-width:360px){.has-cart .menu-back{display:none}}
 @media (max-width:300px){.menu{padding-left:12px;gap:4px}.menu .logo-art{height:22px}.menu-plant{padding:0 12px}}
-@media (prefers-reduced-transparency:reduce){.menu{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){.glass{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
 /* ---------- the way home: the last photo and the footer ---------- */
 .leave{position:relative;z-index:2;margin-top:-1px;background:#ffeecb;color:var(--night);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif}
