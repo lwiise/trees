@@ -1,4 +1,5 @@
-name: WebKit trial
+# Opens the two project pages of the preview in WebKit, the engine of Safari, at the sizes of an iPhone, an iPad and a Mac.
+name: WebKit check
 on:
   push:
     branches: [webkit-check]
@@ -6,23 +7,17 @@ permissions:
   contents: read
 jobs:
   look:
+    name: WebKit
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        what: ['order 1440 810', 'order 390 844', 'black side', 'black phone', 'black mac']
+        what: [phone-projects, phone-jambi, mac-projects, mac-jambi, side-projects, side-jambi, pad-projects, pad-jambi]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { ref: webkit-try, path: site, fetch-depth: 0 }
-      - run: |
-          npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund >/dev/null && npx playwright install --with-deps webkit >/dev/null
-          (cd site && git worktree add -q ../old 4c22df4 && git worktree add -q ../before a4b6f6e && for d in . ../old ../before; do (cd $d && node src/projects/build.mjs >/dev/null); done)
-          node serve.mjs site/public 5000 & node serve.mjs old/public 5001 & node serve.mjs before/public 5002 &
-          sleep 1; mkdir -p out; set -- ${{ matrix.what }}
-          if [ $1 = order ]; then for v in old:5001 new:5000 old:5001 new:5000; do echo "## ${v%:*}"; node trace.mjs $2 $3 "" http://127.0.0.1:${v#*:}/projects/; done
-          else J=projects/indonesia/jambi/; node black.mjs $2 http://127.0.0.1:5002/$J before 2500; node black.mjs $2 http://127.0.0.1:5000/$J fixed 2500; fi
+      - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
+      - run: node look.mjs ${{ matrix.what }}
       - uses: actions/upload-artifact@v4
-        if: startsWith(matrix.what, 'black')
+        if: always()
         with: { name: "${{ matrix.what }}", path: out, retention-days: 3 }
