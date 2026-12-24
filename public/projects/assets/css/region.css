@@ -350,7 +350,7 @@
   .js .eats-live{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
   .js .eats-live.is-here{opacity:1}
   .js .is-painted .eats-pics{opacity:.01}
-  .js .eats-words{position:absolute;z-index:2;margin:0;left:var(--near);bottom:calc(var(--under) + 24px);width:min(47vw,calc(100*var(--s)));padding:2.5vw 2.7vw 2.2vw;border-radius:44px;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);background:rgba(255,255,255,.8)}
+  .js .eats-words{position:absolute;z-index:2;margin:0;left:var(--near);bottom:calc(var(--under) + 24px);width:min(47vw,max(56rem,100*var(--s)));padding:2.5vw 2.7vw 2.2vw;border-radius:44px;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);background:rgba(255,255,255,.8)}
   .js .is-painted .eats-words{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.js .is-painted .eats-words::after{display:none}
   .js .eats-words>*{opacity:0;transform:translateY(16px);transition:opacity .3s,transform .3s}
   .js .is-open .eats-words>*{opacity:1;transform:none;transition:opacity .6s .1s,transform .9s var(--rise) .1s}
@@ -382,7 +382,7 @@
   .js .land-was{top:calc(max(16px,env(safe-area-inset-top)) + 74px);bottom:calc(var(--foot) + 58px + 9*var(--s) + var(--say,20vw) + var(--part,36vw))}.js .land-was span{padding:3px 12px 4px;font-size:15px}
   .js .land-pin span{font-size:17px;padding:7px 16px 8px}
   .js .land-region{bottom:calc(var(--under) + 18px + 172px + 2.6*var(--s));left:22px;font-size:min(23vw,14*var(--s))}
-  .js .land-figures{inset:auto 12px calc(var(--under) + 18px);height:172px;grid-template-columns:1fr 1fr;align-content:center;padding:12px 24px;gap:10px 18px}
+  .js .land-figures{inset:auto 12px calc(var(--under) + 18px);height:172px;grid-template-columns:1fr 1fr;align-content:center;padding:12px 24px;gap:4px 18px}
   .js .land-figures dd{font-size:2rem;line-height:1.08}
   .js .land-figures dd.is-word{font-size:1.45rem;line-height:1.49}
   .js .land-figures :is(dt,dd.land-more){font-size:14px;line-height:1.25}
@@ -405,4 +405,5 @@
 /* a phone held sideways: a shorter pin, and the line under the figure may wrap */
 @media (max-width:1040px) and (min-aspect-ratio:1/1){.js .land-of{white-space:normal;width:7.5em;line-height:1.2}}
 @media (max-height:480px) and (orientation:landscape){.js .land-pin::before{height:34px}.js .land-pin span{bottom:30px;font-size:15px;padding:4px 14px 5px;translate:calc(50% - 16px) 0}.js .land-of{white-space:normal;width:7.5em;line-height:1.2}.js .land-spot span{right:auto;left:12px;top:12px;padding:4px 14px 5px}.js .land-spot b{font-size:15px}.js .land-spot small{display:none}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){.plant-step{top:auto;bottom:calc(17vw + 14px)}}
 @media (prefers-reduced-transparency:reduce){.land-bar,.land-tabs,.land-figures,.eats-words,.other-bar,.hold{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}

@@ -63,7 +63,7 @@
 
     const measure = (W, S) => (tall.matches
       ? { z: Math.min(0.086 * W, 0.05 * S), spot: { x: 0.6 * W, y: 0.42 * S }, lens: { x: 0.78 * W, y: 84 + 0.158 * W, r: Math.min(0.158 * W, 0.1 * S) } }
-      : { z: Math.min(0.0455 * W, 0.105 * S), spot: { x: 0.365 * W, y: 0.44 * S }, lens: { x: 0.63 * W, y: 0.4 * S, r: Math.min(0.23 * S, 0.125 * W, (S - 224) / 2 - 8) } });
+      : { z: Math.min(0.0455 * W, 0.105 * S), spot: { x: 0.365 * W, y: 0.44 * S }, lens: { x: 0.63 * W, y: 0.4 * S, r: Math.min(0.23 * S, 0.125 * W, Math.max(0.12 * S, S / 2 - 120)) } });
     const y1of = (g) => g.y1 + ridge * g.h * g.k;
     /* the thousands of dots are drawn once, larger than needed. While the map moves only that picture is scaled, and when it rests the dots are drawn again exactly */
     const plate = document.createElement('canvas'); let grain = 1, shown = '';
@@ -98,13 +98,15 @@
         const box = $('.land-tells', land), facts = $$('.land-fact', box), tabs = $('.land-tabs', box), picks = $$('button', tabs), part = $('.land-part', box), was = $('.land-was', box), pin = $('.land-pin', box), glass = $('.land-live', land);
         const told = JSON.parse(land.dataset.tells), live = window.tpi.paint?.(glass, 'land'), lamps = new Float32Array(56), STEPS = [0.6, 1.22, 2.24, 2.88, 3.42], LESS = 1.72;
         const now = { line: -0.08, heal: 0, evening: 0, bar: 0, shade: 0, low: 0 }, goal = { ...now }, speed = { line: 0, heal: 0, evening: 0, bar: 0, shade: 0, low: 0 }, RATE = { line: 3.3, heal: 2.1, evening: 2.4, bar: 5.5, shade: 5, low: 4 };
-        let loop = 0, before = 0, ready = false, fresh = true, V = [0, 0, 1, 1], cover = [0, 0, 1, 1], bar = [0, 0, 0, 0], one = -1, less = false, seen = false, size = 0;
+        let loop = 0, before = 0, ready = false, shown = false, tries = 0, last = null, fresh = true, V = [0, 0, 1, 1], cover = [0, 0, 1, 1], bar = [0, 0, 0, 0], one = -1, less = false, seen = false, size = 0;
         const painted = (yes) => { box.classList.toggle('is-painted', yes); stage.classList.toggle('is-painted', yes); };
         const ask = () => { if (!loop && seen) { before = performance.now(); loop = requestAnimationFrame(step); } };
         /* the film goes into the picture frame by frame. Until it runs, its first picture stands there */
-        const put = (source) => { if (!live?.ok) return; try { live.picture('film', source); } catch { return; } if (!ready) { ready = true; glass.classList.add('is-here'); painted(true); } fresh = true; ask(); };
+        const put = (source) => { if (!live?.ok) return; try { live.picture('film', source); } catch { return; } last = source; ready = true; fresh = true; ask(); };
+        /* the drawing comes into view when it is really there, never as an empty black field */
+        const show = () => { if (!live.dark()) { shown = true; tries = 0; glass.classList.add('is-here'); painted(true); } else if (tries++ < 20) setTimeout(() => { if (!shown && last) put(last); }, 200); };
         const each = () => { if (flight.currentTime || !('last' in land.dataset)) put(flight); flight.requestVideoFrameCallback(each); };
-        if (live) { live.gone = () => painted(false); live.back = () => { ready = false; fit(); if (flight.readyState > 1 && flight.classList.contains('is-here')) put(flight); else if (first.complete && first.naturalWidth) put(first); };
+        if (live) { live.gone = () => painted(false); live.back = () => { ready = shown = false; tries = 0; fit(); if (flight.readyState > 1 && flight.classList.contains('is-here')) put(flight); else if (first.complete && first.naturalWidth) put(first); };
           const still = () => { if (flight.readyState < 2 || flight.classList.contains('is-here') === false) put(first); }; if (first.complete && first.naturalWidth) still(); first.addEventListener('load', still);
           if (flight.requestVideoFrameCallback) flight.requestVideoFrameCallback(each); else flight.addEventListener('timeupdate', () => put(flight)); flight.addEventListener('ended', () => put(flight)); }
         const place = (list) => { const T = told.times, t = flight.currentTime || ('last' in land.dataset ? T.at(-1) : 0), i = T.findIndex((v) => v > t); let [x, y] = i < 0 ? list.at(-1) : list[0]; if (i > 0) { const q = (t - T[i - 1]) / (T[i] - T[i - 1]); x = mix(list[i - 1][0], list[i][0], q); y = mix(list[i - 1][1], list[i][1], q); }
@@ -126,7 +128,7 @@
             live.set('view', ...V); live.set('line', now.line); const [hx, hy] = told.grow; live.set('heal', ((tall.matches ? (hx - told.tall[0]) / told.tall[1] : hx) - cover[0]) / cover[2], (hy - cover[1]) / cover[3], now.heal); live.set('evening', now.evening); live.set('shade', now.shade); live.set('low', now.low);
             /* the lamps are lit one after the other */
             told.homes.forEach((h, i) => { const [x, y] = place(h); lamps.set([x, y, (0.052 + 0.052 * y) * (tall.matches ? 0.6 : 0.9), Math.min(1, Math.max(0, now.evening * (told.homes.length + 3) - 2 - i))], i * 4); }); live.set('lamps', lamps);
-            live.set('pane', bar[0], bar[1] + low, now.bar > 0.01 ? bar[2] : 0, bar[3]); live.draw();
+            live.set('pane', bar[0], bar[1] + low, now.bar > 0.01 ? bar[2] : 0, bar[3]); live.draw(); if (!shown) show();
           }
           if (more && seen) { loop = requestAnimationFrame(step); }
         }
@@ -214,14 +216,14 @@
     const fill = $('.fill', eats), text = fill.lastChild, at = [0.5, 1.06, 1.62], TURN = 1.5; let keys = [[-0.3, 0], [2.5, 1]], now = 0;
     for (const p of pics) $('img', p).decoding = 'sync';
     const v = { W: 0, H: 0, dpr: 1, from: [], pane: [0, 0, 0, 0], pos: 0, near: false, seen: false, t: -1, angle: -2.14, hand: null }, age = pics.map(() => 0), wide = { x: 0, v: 0 }, high = { x: 0, v: 0 }, sheet = document.createElement('canvas');
-    let loop = 0, before = 0, queue = Promise.resolve(); const up = [];
+    let loop = 0, before = 0, due = false, queue = Promise.resolve(); const up = [];
     const ask = () => { if (!loop && v.seen && live) { before = performance.now(); loop = requestAnimationFrame(step); } };
     /* each photo is brought to exactly the size of the screen, so it stays as sharp as it can be, and goes to the graphics chip once */
     const bring = (i) => { const img = $('img', pics[i]); return img.decode().then(() => new Promise((done) => setTimeout(() => {
       const key = [img.currentSrc, v.W, v.H, v.dpr].join(' '); if (up[i] === key) { done(); return; }
       const w = Math.round(v.W * v.dpr), h = Math.round(v.H * v.dpr), k = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / k, sh = h / k, [fx, fy] = getComputedStyle(img).objectPosition.split(' ').map((n) => parseFloat(n) / 100);
       sheet.width = w; sheet.height = h; const pen = sheet.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(img, (img.naturalWidth - sw) * fx, (img.naturalHeight - sh) * fy, sw, sh, 0, 0, w, h);
-      if (live.ok) { up[i] = key; live.picture(String(i), sheet); if (!glass.classList.contains('is-here') && pics.every((_, k) => k > now || live.has(String(k)))) { v.pos = now; glass.classList.add('is-here'); eats.classList.add('is-painted'); } } ask(); done(); }, 30))).catch(() => {}); };
+      if (live.ok) { up[i] = key; live.picture(String(i), sheet); if (!glass.classList.contains('is-here') && pics.every((_, k) => k > now || live.has(String(k)))) due = true; } ask(); done(); }, 30))).catch(() => {}); };
     const prime = () => { if (!live?.ok || !v.W) return; live.size(Math.round(v.W * v.dpr), Math.round(v.H * v.dpr)); live.set('screen', v.W, v.H); live.set('deep', Math.log2(v.dpr)); live.set('shade', 0.16); live.set('tint', 0.745, 0.235, 0.62, 0.8); };
     const load = () => { if (live?.ok && v.near && v.W) pics.forEach((_, i) => { queue = queue.then(() => bring(i)); }); };
     if (live) { live.gone = () => eats.classList.remove('is-painted'); live.back = () => { up.length = 0; prime(); load(); };
@@ -230,9 +232,9 @@
       if (matchMedia('(hover:hover) and (pointer:fine)').matches) stage.addEventListener('pointermove', (e) => { const b = stage.getBoundingClientRect(); v.hand = Math.atan2(e.clientY - b.top - v.pane[1], e.clientX - b.left - v.pane[0]); ask(); }); }
     const spring = (s, goal, k, c, dt) => { for (let i = 0; i < 2; i++) { s.v += (-k * (s.x - goal) - c * s.v) * dt / 2; s.x += s.v * dt / 2; } if (Math.abs(s.x - goal) < 0.0005 && Math.abs(s.v) < 0.004) { s.x = goal; s.v = 0; return false; } return true; };
     function step(time) {
-      loop = 0; const dt = Math.min(0.033, (time - before) / 1000); before = time; let more = false;
+      loop = 0; const dt = Math.min(0.033, Math.max(0, (time - before) / 1000)); before = time; let more = false;
       /* the turn of the pictures runs in time, never by hand: also when somebody scrolls fast it stays one calm movement */
-      let goal = 0; while (goal < now && live.has(String(goal + 1))) goal++; const d = goal - v.pos; if (d) { v.pos += Math.sign(d) * Math.min(Math.abs(d), dt / TURN * (Math.abs(d) > 1 ? 1.8 : 1)); more = true; }
+      let goal = 0; while (goal < now && live.has(String(goal + 1))) goal++; if (due) v.pos = goal; const d = goal - v.pos; if (d) { v.pos += Math.sign(d) * Math.min(Math.abs(d), dt / TURN * (Math.abs(d) > 1 ? 1.8 : 1)); more = true; }
       pics.forEach((_, i) => { if (v.pos > i - 1 || !i) { if (age[i] < 6) { age[i] += dt; more = true; } } else age[i] = 0; });
       const open = v.t > -0.16; more = spring(wide, open ? 1 : 0, 95, 14, dt) || more; more = spring(high, open && wide.x > 0.45 ? 1 : 0, 70, 12.5, dt) || more; eats.classList.toggle('is-open', open && wide.x > 0.7);
       let turn = (v.hand ?? -2.14 + v.t * 0.5) - v.angle; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); if (Math.abs(turn) > 0.002) { v.angle += turn * (1 - Math.exp(-5 * dt)); more = true; }
@@ -241,7 +243,7 @@
         const [ox, oy] = v.from[top] ?? [0, 0], reach = Math.hypot(Math.max(ox, v.W - ox), Math.max(oy, v.H - oy)) + 60, R = f <= 0 || a === b ? 0 : reach * f * f;
         live.look(0, a); live.look(1, b); live.set('oneAt', ...zoom(top - 1)); live.set('twoAt', ...zoom(Math.min(top, pics.length - 1))); live.set('drop', ox, oy, R, Math.min(v.W > v.H ? 150 : 90, 16 + R * 0.34)); live.set('sun', Math.cos(v.angle), Math.sin(v.angle));
         const [px0, py0, hw, hh] = v.pane, w = Math.max(0, hw * (0.08 + 0.92 * wide.x)), h = Math.max(0, hh * (0.16 + 0.84 * high.x)), on = Math.min(1, wide.x * 6); live.set('pane', px0 - hw + w, py0 + hh - h, on > 0.02 ? w * on : 0, h * on); live.set('body', Math.min(v.round, h * on, w * on), Math.min(v.W > v.H ? 54 : 34, h * on), v.W > v.H ? 120 : 76, v.W > v.H ? 19 : 14);
-        live.draw();
+        live.draw(); if (due) { if (live.dark()) more = true; else { due = false; glass.classList.add('is-here'); eats.classList.add('is-painted'); } }
       }
       if (more && v.seen) loop = requestAnimationFrame(step);
     }
@@ -361,7 +363,8 @@
   if (navigator.connection?.saveData) return;
   const list = [...document.querySelectorAll('img[loading="lazy"]')], sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const place = (img) => { const r = (img.closest('section,footer') || img).getBoundingClientRect(); return r.bottom < 0 ? 1e6 - r.bottom : Math.max(0, r.top); };
-  const next = async () => { for (;;) { const img = list.filter((i) => i.loading === 'lazy' && i.offsetWidth).sort((a, b) => place(a) - place(b))[0]; if (!img) return; img.loading = 'eager'; if (!img.complete) await Promise.race([new Promise((ok) => { img.addEventListener('load', ok, { once: true }); }), sleep(8000)]); } };
+  const big = (img) => Number(Boolean(img.closest('.wall-main'))); // the picture that fills the screen comes before the small ones around it
+  const next = async () => { for (;;) { const img = list.filter((i) => i.loading === 'lazy' && i.offsetWidth).sort((a, b) => place(a) - place(b) || big(b) - big(a))[0]; if (!img) return; img.loading = 'eager'; if (!img.complete) await Promise.race([new Promise((ok) => { img.addEventListener('load', ok, { once: true }); }), sleep(8000)]); } };
   const start = () => setTimeout(() => { next(); next(); next(); }, 400);
   if (document.readyState === 'complete') start(); else addEventListener('load', start);
 })();

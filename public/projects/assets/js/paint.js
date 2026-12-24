@@ -160,6 +160,8 @@ void main(){ vec2 at = uv*screen; vec3 c = both(at); c = glass(c, at); o = vec4(
       look: (eye, name) => { gl.activeTexture(gl.TEXTURE0 + eye); gl.bindTexture(gl.TEXTURE_2D, textures[name]); },
       set: (name, ...v) => { const p = on && places[name]; if (!p) return; const [at, type] = p; if (v[0]?.length) gl.uniform4fv(at, v[0]); else if (type === gl.FLOAT) gl.uniform1f(at, v[0]); else if (type === gl.FLOAT_VEC2) gl.uniform2f(at, ...v); else if (type === gl.FLOAT_VEC3) gl.uniform3f(at, ...v); else gl.uniform4f(at, ...v); },
       draw: () => gl.drawArrays(gl.TRIANGLES, 0, 3),
+      /* asked right after a drawing: is there nothing but black? Then the browser had no picture ready yet, and the photo below stays in view */
+      dark: () => { const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, dot = new Uint8Array(4); let light = 0; for (const [x, y] of [[.2, .3], [.5, .2], [.8, .4], [.5, .6], [.35, .8]]) { gl.readPixels(Math.floor(x * w), Math.floor(y * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); light += dot[0] + dot[1] + dot[2]; } return light < 12; },
       back: null, gone: null,
     };
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; on = false; canvas.classList.remove('is-here'); me.gone?.(); });

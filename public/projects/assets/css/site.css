@@ -75,7 +75,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
   .has-cart .cart{max-width:7.5rem;padding-inline-end:4px;font-size:13.5px;text-align:end}
 }
 @media (max-width:360px){.has-cart .menu-back{display:none}}
-@media (max-width:340px){.has-cart .menu-logo{width:26px;overflow:hidden}}
+@media (max-width:360px){.has-cart .menu-logo{width:26px;overflow:hidden;overflow:clip visible}}
 @media (max-width:300px){.menu{padding-left:12px;gap:4px}.menu .logo-art{height:22px}.menu-plant{padding:0 12px}}
 @media (prefers-reduced-transparency:reduce){.glass{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
