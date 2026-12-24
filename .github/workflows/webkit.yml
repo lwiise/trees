@@ -13,11 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [phone-projects, phone-jambi, mac-projects, mac-jambi, side-projects, side-jambi, pad-projects, pad-jambi]
+        what: ['1440 810', '390 844', '1440 810 ".view-back,.view-front{will-change:auto!important}"', '1440 810 ".glass,.view-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"']
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
-      - run: node look.mjs ${{ matrix.what }}
+      - run: node trace.mjs ${{ matrix.what }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "${{ matrix.what }}", path: out, retention-days: 3 }
+        with: { name: "trace-${{ strategy.job-index }}", path: out, retention-days: 3 }
