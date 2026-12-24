@@ -22,6 +22,13 @@ For live editing use `npm run dev` instead of the last two.
 
 The build writes the finished site to `out/` as plain static files, and `npm start` serves that folder.
 
+## Only the project pages are open
+
+For now the finished site has two pages: `/projects/` and `/projects/indonesia/jambi/`. After every build
+`src/projects/close.mjs` takes all other pages out of `out/`, and the home page and every other address show "Coming soon".
+Nothing is lost: the pages are still in `src/app`, and `npm run dev` shows them. To open the whole site again, delete the
+`postbuild` line in `package.json`.
+
 ## On Netlify
 
 The site is a static export, so Netlify only has to run the build and publish `out/`.
@@ -41,7 +48,7 @@ The site is a static export, so Netlify only has to run the build and publish `o
 
 ## The project pages
 
-`/projects/` (all regions) and `/projects/indonesia/region-01/` (one region, and the template for the others) are plain
+`/projects/` (all regions) and `/projects/indonesia/jambi/` (one region, and the template for the others) are plain
 HTML pages without React. `npm run dev` and `npm run build` first write them into `public/projects` from
 `src/projects/content.mjs`, which holds every word, number and photo. How to change them: `src/projects/README.md`.
 

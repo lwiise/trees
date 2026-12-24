@@ -62,7 +62,7 @@ jobs:
         timeout-minutes: 48
         env:
           SITE: ${{ steps.site.outputs.address }}
-          PAGES: /projects/ /projects/indonesia/region-01/ / # the heavy home page comes last
+          PAGES: /projects/ /projects/indonesia/jambi/ / # the heavy home page comes last
         shell: node {0}
         run: |
           const { execFile, spawn } = require('node:child_process');
