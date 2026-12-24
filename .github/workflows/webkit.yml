@@ -1,0 +1,23 @@
+# Opens the two project pages of the preview in WebKit, the engine of Safari, at the sizes of an iPhone, an iPad and a Mac.
+name: WebKit check
+on:
+  push:
+    branches: [webkit-check]
+permissions:
+  contents: read
+jobs:
+  look:
+    name: WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [phone-projects, phone-jambi, mac-projects, mac-jambi, side-projects, side-jambi, pad-projects, pad-jambi]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
+      - run: node look.mjs ${{ matrix.what }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.what }}", path: out, retention-days: 3 }
