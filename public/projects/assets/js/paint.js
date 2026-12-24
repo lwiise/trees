@@ -36,9 +36,10 @@ vec3 glass(vec3 c, vec2 at){
   float move = bend(1.5, body.z*(.35 + .65*m.x), m.y), then = bend(1.5, body.z*(.35 + .65*next.x), next.y), squeeze = v > u + .002 ? min(abs(1. - (then - move)/((v - u)*body.y)), 14.) : 14.;
   vec3 g = gather(at, on*move, body.w*(1. - .66*u), squeeze, smoothstep(.03, .45, u));
   // light glass: the middle is lifted into the light, so dark words can be read, and the colours shine through. Towards the edge it is clear
-  float y = dot(g, vec3(.2126, .7152, .0722)); vec3 milk = clamp(vec3(tint.x + tint.y*pow(max(y, 0.), .8)) + (g - y)*tint.z, 0., 1.);
-  g = mix(milk, clamp(mix(vec3(y), g, 1.16)*1.08 + .03, 0., 1.), smoothstep(.34, .94, u)*tint.w);
-  g = g*(1. - .13*u*u) + (.02 + .30*near + .10*away)*u*u*u;
+  float y = dot(g, vec3(.2126, .7152, .0722)), brown = smoothstep(.0, .10, g.r - g.g)*smoothstep(.0, .10, g.g - g.b)*(1. - smoothstep(.16, .40, g.r - g.g)); vec3 milk = clamp(vec3(tint.x + tint.y*pow(max(y, 0.), .8) + .02*brown) + (g - y)*tint.z*(1. - .58*brown), 0., 1.);
+  vec3 clear = clamp(mix(vec3(y), g, 1.14)*1.34 + .07, 0., 1.);
+  g = mix(milk, clear, smoothstep(.12, 1., u)*tint.w);
+  g += (1. - g)*(.46 + .34*near + .16*away)*exp(-d/(body.y*.17))*smoothstep(0., .5, u);
   // the rim mirrors what lies outside, and carries the brightest light
   if (d < 14.) g = mix(g, outside(at + on*(8. + 2.2*max(d, 0.)))*1.15 + .04, exp(-max(d, 0.)/3.2)*.5);
   g = mix(g, vec3(1.), clamp((1. - smoothstep(.4, 1.7 + 3.4*near + away, d))*(.24 + 2.6*near + 1.5*away), 0., .97));
@@ -50,7 +51,7 @@ precision highp float; in vec2 uv; out vec4 o;`;
 
   /* ---------- the land ---------- */
   const LAND = `${HEAD}
-uniform sampler2D film; uniform vec4 cover; uniform vec2 texel; uniform float ratio, line, evening, shade; uniform vec3 heal; uniform vec4 lamps[14];
+uniform sampler2D film; uniform vec4 cover; uniform vec2 texel; uniform float ratio, line, evening, shade, low; uniform vec3 heal; uniform vec4 lamps[14];
 ${GLASS}
 float hash(vec2 q){ q = fract(q*vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x*q.y); }
 float noise(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3. - 2.*f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -59,32 +60,34 @@ vec3 raw(vec2 q, float lod){ return textureLod(film, cover.xy + clamp(q, vec2(.0
 vec3 at(vec2 q){ return raw(q, 0.); }
 float light(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 // the colours of dry earth, from its shadows to its light
-vec3 earth(float y){ vec3 a = vec3(.150, .095, .070), b = vec3(.430, .285, .185), c = vec3(.770, .575, .385), d = vec3(.965, .865, .700); return y < .24 ? mix(a, b, y/.24) : y < .56 ? mix(b, c, (y - .24)/.32) : mix(c, d, clamp((y - .56)/.4, 0., 1.)); }
+vec3 earth(float y){ vec3 a = vec3(.070, .054, .044), b = vec3(.262, .200, .150), c = vec3(.560, .455, .345), d = vec3(.900, .825, .715); return y < .24 ? mix(a, b, y/.24) : y < .56 ? mix(b, c, (y - .24)/.32) : mix(c, d, clamp((y - .56)/.4, 0., 1.)); }
+float under(vec2 sc){ return ratio < 1. ? smoothstep(mix(.52, .36, low), mix(.76, .62, low), sc.y) : smoothstep(.26, .62, sc.y + (.4 - sc.x)*.10)*mix(1. - .62*smoothstep(.36, .92, sc.x), 1., low); }
 vec3 change(vec3 c, vec2 q, float shade){
   float y = light(c); vec2 sc = view.xy + q*view.zw; sc /= screen; vec2 w = q*vec2(ratio, 1.);
   float grain = 0., fine = 0., leaf = (y - .36)*.5; if (line > -.079 || heal.z > 0.) { grain = fbm(w*7.) - .47; fine = fbm(w*46.) - .47; }   // every edge follows the crowns of the trees
   float wild = ratio < 1. ? 2.4 : 1., gone = smoothstep(-.014*wild, .016*wild, (line - sc.x) + (grain*.062 + fine*.046 + leaf*.05)*wild);
   float far = length((q - heal.xy)*vec2(ratio, 1.)) + grain*.20 + fine*.16 + leaf*.07, back = heal.z <= 0. ? 0. : 1. - smoothstep(heal.z - .07, heal.z, far), edge = (far - heal.z + .035)/.045;
   // only what grows turns dry. Mist, sky, roofs and roads keep their colour
-  float green = smoothstep(.015, .13, c.g - max(c.r*.93, c.b)), mist = smoothstep(.62, .86, y)*(1. - green), veg = max(green, .72*(1. - smoothstep(.30, .62, y)))*(1. - mist);
-  vec3 dead = mix(earth(clamp(y*1.12, 0., 1.)), vec3(y) + (c - vec3(y))*vec3(.9, .2, .5), .16);
-  c = mix(c, mix(c*vec3(1.04, .97, .87), dead, veg), gone*(1. - back));
+  float green = smoothstep(.015, .13, c.g - max(c.r*.93, c.b)), mist = smoothstep(.62, .86, y)*(1. - green), veg = max(green, .88*(1. - smoothstep(.46, .78, y))*(1. - smoothstep(.02, .10, c.r - c.g)))*(1. - mist);
+  vec3 dead = mix(earth(clamp(y*1.04, 0., 1.)), vec3(y) + (c - vec3(y))*vec3(.9, .2, .5), .12);
+  float left = line > -.079 ? (1. - gone)*(1. - back)*smoothstep(-.08, .3, line) : 0.; c = mix(c, clamp(mix(vec3(y), c, 1.16)*1.03, 0., 1.), left);   // what is left glows a little
+  c = mix(c, mix(mix(vec3(y), c, .72)*vec3(.98, .93, .85), dead, veg), gone*(1. - back));
   // where the green comes back it is a little stronger, and a soft light runs along its edge
   c = mix(c, clamp(mix(vec3(y), c, 1.14)*1.03, 0., 1.), back);
   if (heal.z > 0.) c += vec3(.20, .30, .06)*exp(-edge*edge)*gone*(.25 + y)*(1. - mist);
   // evening: golden light from the left, blue shade on the right
-  if (evening > 0.) { float sun = clamp(1.12 - sc.x*.95 - sc.y*.30, 0., 1.); vec3 e = pow(c, vec3(1.10))*mix(vec3(.30, .36, .62), vec3(1.12, .76, .44), sun); e.r += c.g*.24*sun*(1. - mist); e += vec3(1., .52, .24)*(.05 + y*.55)*(.55*mist + .12)*sun + vec3(.42, .34, .56)*mist*(1. - sun)*.42; c = mix(c, e, evening); }
-  // the lower part goes into the shade, so the words stand out
-  return mix(c, vec3(.020, .105, .085), shade*.74*smoothstep(.30, 1., sc.y + (.5 - sc.x)*.12));
+  if (evening > 0.) { float sun = clamp(1.12 - sc.x*.95 - sc.y*.30, 0., 1.); vec3 e = pow(c, vec3(1.10))*mix(vec3(.30, .36, .62), vec3(1.12, .76, .44), sun); e.r += c.g*.24*sun*(1. - mist); e *= 1. - .34*smoothstep(.42, .80, y)*(1. - mist)*(1. - green); e += vec3(1., .52, .24)*(.05 + y*.55)*(.55*mist + .12)*sun + vec3(.42, .34, .56)*mist*(1. - sun)*.42; c = mix(c, e, evening); }
+  // behind the words the picture goes into a calm shade: full where the first line stands, soft above it. The right side stays bright unless a number stands there
+  return mix(c, vec3(.018, .100, .080), shade*(ratio < 1. ? .74 : .66)*under(sc));
 }
 // the lamps. Where many stand together their light adds up softly and never burns out
 vec3 homes(vec3 c, vec2 q){
   vec3 g = vec3(0.); for (int i = 0; i < 14; i++) { vec4 l = lamps[i]; if (l.w > 0.) { float r = length((q - l.xy)*vec2(ratio, 1.))/l.z; g += vec3(exp(-r*3.6), exp(-r*r*460.), exp(-r*8.))*l.w; } }
-  g = vec3(1. - exp(-g.x*.80), min(g.y, 1.), 1. - exp(-g.z*.75)); return c*(1. + vec3(2.5, 1.45, .50)*g.x) + vec3(1., .80, .46)*g.y*1.35 + vec3(1., .56, .20)*g.z*.40;
+  g = vec3(1. - exp(-g.x*.80), min(g.y, 1.), 1. - exp(-g.z*.75))*(1. - shade*.9*under((view.xy + q*view.zw)/screen)); return c*(1. + vec3(1.25, .74, .26)*g.x) + vec3(1., .84, .54)*g.y*1.25 + vec3(1., .58, .24)*g.z*.17;
 }
 vec2 back(vec2 at){ return (at - view.xy)/view.zw; }
 vec3 gather(vec2 at, vec2 move, float soft, float squeeze, float split){
-  vec3 c = vec3(0.); vec2 s = move*.036*split; float l = max(0., log2(max(soft*.62, squeeze*.8)*float(textureSize(film, 0).x)*cover.z/view.z));
+  vec3 c = vec3(0.); vec2 s = move*.014*split; float l = max(0., log2(max(soft*.62, squeeze*.8)*float(textureSize(film, 0).x)*cover.z/view.z));
   for (int i = 0; i < RAYS; i++) { vec2 p = at - move + ray(i)*soft; if (split > 0.) c += vec3(raw(back(p + s), l).r, raw(back(p), l).g, raw(back(p - s), l).b); else c += raw(back(p), l); }
   return change(c/float(RAYS), back(at - move), shade*.25);
 }
@@ -122,7 +125,7 @@ vec3 plain(vec2 at, float lod){
   return mix(pic(one, oneAt, at, lod), pic(two, twoAt, at - v/max(far, .001)*bend(1.5, drop.w*(.45 + .75*m.x), m.y), lod), smoothstep(-1., 1., inside));
 }
 vec3 gather(vec2 at, vec2 move, float soft, float squeeze, float split){
-  vec3 c = vec3(0.); vec2 s = move*.036*split; float l = log2(max(max(soft*.62, squeeze*.8), .5));
+  vec3 c = vec3(0.); vec2 s = move*.014*split; float l = log2(max(max(soft*.62, squeeze*.9), 1.6));
   for (int i = 0; i < RAYS; i++) { vec2 p = at - move + ray(i)*soft; if (split > 0.) c += vec3(plain(p + s, l).r, plain(p, l).g, plain(p - s, l).b); else c += plain(p, l); }
   return c/float(RAYS);
 }

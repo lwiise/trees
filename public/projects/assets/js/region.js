@@ -90,7 +90,7 @@
       const tell = (() => {
         const box = $('.land-tells', land), facts = $$('.land-fact', box), tabs = $('.land-tabs', box), picks = $$('button', tabs), part = $('.land-part', box), was = $('.land-was', box), pin = $('.land-pin', box), glass = $('.land-live', land);
         const told = JSON.parse(land.dataset.tells), live = window.tpi.paint?.(glass, 'land'), lamps = new Float32Array(56), STEPS = [0.6, 1.22, 2.24, 2.88, 3.42], LESS = 1.72;
-        const now = { line: -0.08, heal: 0, evening: 0, bar: 0, shade: 0 }, goal = { ...now }, speed = { line: 0, heal: 0, evening: 0, bar: 0, shade: 0 }, RATE = { line: 3.3, heal: 2.1, evening: 2.4, bar: 5.5, shade: 5 };
+        const now = { line: -0.08, heal: 0, evening: 0, bar: 0, shade: 0, low: 0 }, goal = { ...now }, speed = { line: 0, heal: 0, evening: 0, bar: 0, shade: 0, low: 0 }, RATE = { line: 3.3, heal: 2.1, evening: 2.4, bar: 5.5, shade: 5, low: 4 };
         let loop = 0, before = 0, ready = false, fresh = true, V = [0, 0, 1, 1], cover = [0, 0, 1, 1], bar = [0, 0, 0, 0], one = -1, less = false, seen = false, size = 0;
         const painted = (yes) => { box.classList.toggle('is-painted', yes); stage.classList.toggle('is-painted', yes); };
         const ask = () => { if (!loop && seen) { before = performance.now(); loop = requestAnimationFrame(step); } };
@@ -104,21 +104,21 @@
           if (tall.matches) x = (x - told.tall[0]) / told.tall[1]; return [(x - cover[0]) / cover[2], (y - cover[1]) / cover[3]]; };
         const fit = () => {
           if (!g.w) return; const F = tall.matches ? 608 / 1080 : 16 / 9, A = g.w / g.h; cover = F > A ? [(1 - A / F) / 2, 0, A / F, 1] : [0, (1 - F / A) / 2, 1, F / A];
-          bar = [tabs.offsetLeft + (tall.matches ? 0 : -tabs.offsetWidth / 2) + tabs.offsetWidth / 2, tabs.offsetTop + tabs.offsetHeight / 2, tabs.offsetWidth / 2, tabs.offsetHeight / 2]; drop(Math.max(0, one));
+          bar = [tabs.offsetLeft + (tall.matches ? 0 : -tabs.offsetWidth / 2) + tabs.offsetWidth / 2, tabs.offsetTop + tabs.offsetHeight / 2, tabs.offsetWidth / 2, tabs.offsetHeight / 2]; drop(Math.max(0, one)); if (part) { box.style.setProperty('--say', px(facts[1].offsetHeight)); box.style.setProperty('--part', px(part.offsetHeight)); }
           if (!live?.ok) return; const sharp = Math.min(2, devicePixelRatio || 1) * g.k; live.size(Math.round(g.w * sharp), Math.round(g.h * sharp)); const high = 1080;
-          live.set('cover', ...cover); live.set('texel', 1 / (high * F * cover[2]), 1 / (high * cover[3])); live.set('ratio', A); live.set('screen', g.W, g.H); live.set('body', bar[3], 24, 54, 5); live.set('tint', 0.72, 0.25, 0.7, 0.8); fresh = true; ask();
+          live.set('cover', ...cover); live.set('texel', 1 / (high * F * cover[2]), 1 / (high * cover[3])); live.set('ratio', A); live.set('screen', g.W, g.H); live.set('body', bar[3], 15, 32, 14); live.set('tint', 0.8, 0.18, 0.5, 0.7); fresh = true; ask();
         };
         const drop = (i) => { const b = picks[i].parentNode; tabs.style.setProperty('--l', px(b.offsetLeft)); tabs.style.setProperty('--r', px(tabs.clientWidth - b.offsetLeft - b.offsetWidth)); };
         function step(t) {
           loop = 0; const dt = Math.min(0.05, (t - before) / 1000); before = t; let more = false;
           for (const k in goal) { const r = RATE[k], d = now[k] - goal[k], e = Math.exp(-r * dt), n = (speed[k] + r * d) * dt; now[k] = goal[k] + (d + n) * e; speed[k] = (speed[k] - r * n) * e; if (Math.abs(now[k] - goal[k]) > 0.0004 || Math.abs(speed[k]) > 0.001) more = true; else { now[k] = goal[k]; speed[k] = 0; } }
-          const low = (1 - now.bar) * (bar[3] * 2 + 60), [vx, vy] = place(told.village); tabs.style.transform = `translate3d(0,${px(low)},0)`; if (part) part.style.transform = `translate3d(${px(now.line * g.W - (tall.matches ? 0 : 0))},0,0)`; pin.style.transform = `translate3d(${px(V[0] + vx * V[2])},${px(V[1] + vy * V[3])},0)`;
+          const low = (1 - now.bar) * (bar[3] * 2 + 60), [vx, vy] = place(told.village); tabs.style.transform = `translate3d(0,${px(low)},0)`; if (part) part.style.transform = tall.matches ? '' : `translate3d(${px(now.line * g.W)},0,0)`; pin.style.transform = `translate3d(${px(V[0] + vx * V[2])},${px(V[1] + vy * V[3])},0)`;
           /* drawn only when the film, the place or a colour has moved */
           if (ready && live.ok && (fresh || more)) {
             fresh = false;
-            live.set('view', ...V); live.set('line', now.line); const [hx, hy] = told.grow; live.set('heal', ((tall.matches ? (hx - told.tall[0]) / told.tall[1] : hx) - cover[0]) / cover[2], (hy - cover[1]) / cover[3], now.heal); live.set('evening', now.evening); live.set('shade', now.shade);
+            live.set('view', ...V); live.set('line', now.line); const [hx, hy] = told.grow; live.set('heal', ((tall.matches ? (hx - told.tall[0]) / told.tall[1] : hx) - cover[0]) / cover[2], (hy - cover[1]) / cover[3], now.heal); live.set('evening', now.evening); live.set('shade', now.shade); live.set('low', now.low);
             /* the lamps are lit one after the other */
-            told.homes.forEach((h, i) => { const [x, y] = place(h); lamps.set([x, y, (0.052 + 0.052 * y) * (tall.matches ? 1.05 : 1), Math.min(1, Math.max(0, now.evening * (told.homes.length + 3) - 2 - i))], i * 4); }); live.set('lamps', lamps);
+            told.homes.forEach((h, i) => { const [x, y] = place(h); lamps.set([x, y, (0.052 + 0.052 * y) * (tall.matches ? 0.6 : 0.9), Math.min(1, Math.max(0, now.evening * (told.homes.length + 3) - 2 - i))], i * 4); }); live.set('lamps', lamps);
             live.set('pane', bar[0], bar[1] + low, now.bar > 0.01 ? bar[2] : 0, bar[3]); live.draw();
           }
           if (more && seen) { loop = requestAnimationFrame(step); }
@@ -128,7 +128,7 @@
           fit, stop: () => { seen = false; cancelAnimationFrame(loop); loop = 0; },
           at: (t, x, y, k) => {
             if (!seen || ((now.shade > 0 || now.evening > 0 || now.line > -0.079 || now.bar > 0) && (V[0] !== x || V[1] !== y || V[2] !== g.w * k))) fresh = true; seen = true; V = [x, y, g.w * k, g.h * k]; const i = t < STEPS[0] || t > STEPS[4] ? -1 : STEPS.findLastIndex((v) => t >= v), later = t >= LESS;
-            goal.line = t < STEPS[1] ? -0.08 : 1 - told.share[later ? 1 : 0] / 100; goal.heal = t < STEPS[2] ? 0 : 1.5; goal.evening = t > STEPS[3] && t < STEPS[4] ? 1 : 0; goal.bar = goal.shade = i < 0 ? 0 : 1;
+            goal.line = t < STEPS[1] ? -0.08 : 1 - told.share[later ? 1 : 0] / 100; goal.heal = t < STEPS[2] ? 0 : 1.5; goal.evening = t > STEPS[3] && t < STEPS[4] ? 1 : 0; goal.bar = goal.shade = i < 0 ? 0 : 1; goal.low = i === 1 ? 1 : 0;
             if (i !== one) { const up = i > one; if (i >= 0) { tabs.classList.toggle('is-back', !up); drop(i); } one = i; box.classList.toggle('is-on', t > 0.3 && t < STEPS[4] + 0.6); facts.forEach((f, n) => { f.classList.toggle('is-on', n === i); f.classList.toggle('is-gone', i < 0 ? t > 2 : n < i); }); picks.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'))); pin.classList.toggle('is-on', i === 0); part?.classList.toggle('is-on', i === 1); }
             box.classList.toggle('is-on', t > 0.3 && t < STEPS[4] + 0.6); part?.classList.toggle('is-later', later); was?.classList.toggle('is-on', i === 1 && later);
             root.classList.toggle('is-below', t > 0.42 && t < 3.85); ask();

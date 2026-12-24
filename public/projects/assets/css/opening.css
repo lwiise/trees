@@ -17,7 +17,7 @@ html:not(.is-below) .menu-back{color:#fff}
 
 /* ---------- 1. The opening. One screen: sky, words, land. The words stand between the sky and the land ---------- */
 /* the stage has the blue of the sky as its own colour: Safari on the iPhone paints the strip behind the clock with it. On phones the stage is a little longer than the screen, because Safari shows what lies under its bar */
-.view{position:relative;--h:max(calc(100*var(--s)),340px);height:calc(max(calc(100*var(--l)),340px) + var(--more));overflow:hidden;overflow:clip;isolation:isolate;background:#0d43a6;color:var(--leaf);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;--ridge:calc(var(--h)*.45);--dip:3.4vw;--type:min(13.6vw,calc(38*var(--s)));--away:calc(64*var(--s))}
+.view{position:relative;--h:max(calc(100*var(--s)),340px);height:calc(max(calc(100*var(--l)),340px) + var(--more));overflow:hidden;overflow:clip;isolation:isolate;background:#0d43a6;color:var(--leaf);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;--ridge:calc(var(--h)*.45);--dip:1.95vw;--type:min(13.6vw,calc(38*var(--s)));--away:calc(64*var(--s))}
 .view-size{position:absolute;visibility:hidden;width:1px;height:var(--h)}
 .view-ground{position:absolute;inset:0;background:#ffb98a}
 .view-skies{position:absolute;inset:0;transform-origin:50% 0}
@@ -25,7 +25,7 @@ html:not(.is-below) .menu-back{color:#fff}
 /* the sky is drawn from the top of the screen to below its end: the ridge is at 40%. Deep at the top, so the white words stand out, and warm where the land begins.
    Morocco has the last light of the day, Indonesia the first */
 .view-sky.morocco{background-color:#ffa673;background-image:radial-gradient(calc(var(--wide-glow)*.5) 12% at 21% 46%,rgba(255,150,88,.9),rgba(252,132,88,.4) 50%,rgba(255,130,90,0)),linear-gradient(#0b3a9e,#1852c8 11%,#2f66da 20%,#5468d8 27%,#7f66cf 32.5%,#a862ba 37%,#d2689c 41%,#f58377 45.5%,#ffa673 51%,#fb9f98 62%,#d58bb6 74%,#9a7cc8 90%)}
-.view-sky.indonesia{background-color:#f8c066;background-image:radial-gradient(calc(var(--wide-glow)*.27) 9.4% at var(--sun) 39.8%,rgba(255,190,80,1),rgba(248,160,58,.78) 24%,rgba(240,150,58,.32) 54%,rgba(230,150,70,0)),linear-gradient(#054f78,#08698f 12%,#0f7d98 22%,#1c8892 30%,#2f8f86 36%,#6f9a66 40.5%,#dcab48 45.5%,#f8c066 54%,#f5c489 60%,#a9c493 72%,#4fa38c 90%)}
+.view-sky.indonesia{background-color:#f8c066;background-image:radial-gradient(calc(var(--wide-glow)*.27) 9.4% at var(--sun) 39.8%,rgba(255,186,84,1),rgba(255,160,72,.74) 24%,rgba(250,140,84,.30) 54%,rgba(240,130,100,0)),linear-gradient(#054f78,#07658c 11%,#0c7895 20%,#1c7fa1 28%,#457ba6 33.5%,#7f6f9e 38.5%,#c26a80 43%,#ee8a5c 47.5%,#f9b35e 53%,#fbc37c 60%,#cfc08c 72%,#4fa38c 90%)}
 /* the light changes first, while the old land goes down. Morocco's sky stays, Indonesia's fades over it */
 .view-sky.indonesia{opacity:0;transition:opacity 1.3s ease}
 [data-sky=indonesia] .view-sky.indonesia{opacity:1}
@@ -50,7 +50,7 @@ html:not(.is-below) .menu-back{color:#fff}
 .view-land.indonesia{--shape:1.5;--peak:.47;--focus:.49;--wide:110vw;left:44.5%}
 .is-indonesia{--dip:1.3vw}.view-sky{--sun:44.5%}
 /* the sun on the ridge */
-.view-land.indonesia .view-in::after{content:"";position:absolute;left:var(--sx,49.2%);top:46.4%;width:var(--sw,20%);aspect-ratio:1;border-radius:50%;margin:calc(var(--sw,20%)*-.5) 0 0 calc(var(--sw,20%)*-.5);background:radial-gradient(closest-side,rgba(255,250,224,.95),rgba(255,226,140,.6) 8%,rgba(255,200,92,.2) 22%,rgba(255,190,80,.05) 48%,rgba(255,190,80,0));animation:sun 9s ease-in-out infinite alternate}
+.view-land.indonesia .view-in::after{content:"";position:absolute;left:var(--sx,49.2%);top:46.4%;width:var(--sw,20%);aspect-ratio:1;border-radius:50%;margin:calc(var(--sw,20%)*-.5) 0 0 calc(var(--sw,20%)*-.5);background:radial-gradient(closest-side,rgba(255,252,240,1) 3%,rgba(255,240,196,.92) 9%,rgba(255,222,140,.62) 17%,rgba(255,200,98,.26) 32%,rgba(255,180,84,.07) 58%,rgba(255,180,84,0));animation:sun 9s ease-in-out infinite alternate}
 /* haze between the mountains and the trees, always moving a little */
 .view-mist{position:absolute;left:-12%;width:124%;pointer-events:none;background:radial-gradient(closest-side,var(--haze),transparent) 0 0/46% 100% no-repeat,radial-gradient(closest-side,var(--haze),transparent) 58% 40%/40% 80% no-repeat,radial-gradient(closest-side,var(--haze),transparent) 104% 0/44% 100% no-repeat;animation:drift 46s ease-in-out infinite alternate}
 .morocco .view-mist{top:37%;height:12%;--haze:rgba(255,222,214,.4)}
@@ -68,10 +68,11 @@ html:not(.is-below) .menu-back{color:#fff}
 
 .view-foot{position:absolute;z-index:30;inset-inline:12px;bottom:calc(calc(100*var(--l)) - calc(100*var(--s)) + var(--more) + 30px);display:flex;justify-content:center}
 .is-start .view-bar{opacity:0;transform:translateY(20px)}
-.view-bar{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:linear-gradient(rgba(6,38,44,.36),rgba(6,38,44,.5));color:#fff;--frost:6px;transition:opacity .8s ease 1.1s,transform 1.1s var(--rise) 1s}
+.view-bar{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background-color:rgba(56,22,86,.46);color:#fff;--frost:18px;transition:background-color 1.3s,opacity .8s ease 1.1s,transform 1.1s var(--rise) 1s}
 /* the drop: its front edge runs ahead, the other one follows */
 .view-bar::before{content:"";position:absolute;inset:5px 50% 5px 5px;border-radius:99px;background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(4,40,44,.16),inset 0 -6px 10px -6px rgba(4,60,60,.14);transition:left .5s cubic-bezier(.3,.9,.3,1),right .85s var(--rise)}
 .view-bar.is-second::before{left:50%;right:5px;transition:right .5s cubic-bezier(.3,.9,.3,1),left .85s var(--rise)}
+.is-indonesia .view-bar{background-color:rgba(3,58,76,.46)}
 .view-bar li{position:relative;display:flex}
 .view-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:54px;padding:0 28px;border-radius:99px;touch-action:manipulation;font-weight:700;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
 .view-bar button span{font-weight:500}
@@ -91,7 +92,7 @@ html:not(.is-below) .menu-back{color:#fff}
 .view-light.bay{background:linear-gradient(#045480,#077ba4 18%,#1492b0 36%,#229db0 50%,#74cdc6 62%,#cdebd0 73%) var(--fit) #cdebd0}
 .view-light.peaks{background:linear-gradient(#0a3790,#1656c2 18%,#2f74de 38%,#5490e8 52%,#8bb8f4 62%,#c4dcfb 73%) var(--fit) #c4dcfb}
 .view-light.lake{background:linear-gradient(#0c4299,#1f68cc 18%,#3f80d8 34%,#7b83c8 46%,#b98aa6 54%,#f0a878 62%,#ffd08a 73%) var(--fit) #ffd08a}
-.view-light.jambi{background:linear-gradient(#045274,#0b7690 18%,#1a8e98 34%,#3a9a8c 47%,#86a968 57%,#e2bf62 65%,#f6d68e 75%) var(--fit) #f6d68e}
+.view-light.jambi{background:linear-gradient(#045274,#0a7192 18%,#1d85a6 32%,#5284ab 43%,#927f9f 51%,#d58d80 58.5%,#f5b877 66%,#fbd9a4 75%) var(--fit) #fbd9a4}
 .view-light.bengkulu{background:linear-gradient(#10378a,#2f5cc4 18%,#6a6fd0 34%,#a069b6 46%,#d9769a 56%,#fb9a78 64%,#ffc095 75%) var(--fit) #ffc095}
 
 .view-name{--big:min(24.6vw,calc(49*var(--s)),calc((var(--ridge) + calc(4*var(--s)) - 84px)/.72));--low:calc(4*var(--s));position:absolute;inset:0 0 auto;height:calc(var(--ridge) + 64px);overflow:hidden;overflow:clip;pointer-events:none;visibility:hidden;text-align:center;white-space:nowrap}
@@ -148,8 +149,8 @@ html:not(.js) .view-tag{position:static;width:auto;height:auto}html:not(.js) .vi
 
 @media (max-height:480px) and (min-aspect-ratio:11/10){.view-tag{--text:17px;--nh:25.2px;--bar:calc(41px + var(--text));--big-name:21px;--shrink:.62;--free:80px}.view-say{left:22px;font-size:13px}.view-tag em{right:6px;width:46px;height:46px;margin-top:-23px}.view-arrow{width:21px}.is-on .view-tag a{border-radius:29px}.is-on .view-tag b{transform:translate(10px,calc(-50% - 1px - var(--text)/2)) scale(1)}}
 @media (max-aspect-ratio:11/10){
-  .view{--ridge:calc(var(--h)*.5);--dip:5.4vw;--type:min(23.9vw,calc(16.8*var(--s)))}
-  .is-indonesia{--dip:.9vw}.view-sky{--sun:38.5%;--wide-glow:150%}.view-light{--fit:0 0/100% calc(var(--ridge)*1.72) no-repeat}.view-land.indonesia{--sx:46.5%;--sw:31%}
+  .view{--ridge:calc(var(--h)*.5);--dip:3.3vw;--type:min(23.9vw,calc(16.8*var(--s)))}
+  .is-indonesia{--dip:-1.1vw}.view-sky{--sun:38.5%;--wide-glow:150%}.view-light{--fit:0 0/100% calc(var(--ridge)*1.72) no-repeat}.view-land.indonesia{--sx:46.5%;--sw:31%}
   .view-land.morocco{--shape:.849;--peak:.1728}.morocco .view-back{height:83.77%}.morocco .view-front{top:54.974%}.morocco .view-mist{top:30%;height:9%}
   /* below the photo, seen only while the toolbar is folded away and under an iPhone's address bar: the clay goes on, and so does the tea field */
   .view-land::after{content:"";position:absolute;inset-inline:0}

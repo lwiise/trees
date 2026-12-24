@@ -270,7 +270,7 @@
   .js .land-fact{position:absolute;display:block;left:var(--side);bottom:calc(var(--foot) + 64px + 5.4*var(--s));max-width:min(64vw,86rem);padding:0;color:#fff}
   .js .land-fact:has(.land-share){max-width:50vw}
   .js .land-fact h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .js .land-fact .land-say{margin:0;font-size:min(5.5vw,11.6*var(--s));font-weight:600;line-height:1.02;letter-spacing:-.048em}
+  .js .land-fact .land-say{margin:0;font-size:min(5.5vw,11.6*var(--s));font-weight:600;line-height:1.02;letter-spacing:-.048em;word-spacing:.07em}
   .js .rise{display:inline-block;overflow:hidden;overflow:clip;vertical-align:top;padding:.04em .06em .17em 0;margin:-.04em -.06em -.17em 0}
   .js .rise i{display:inline-block;transform:translateY(122%);transition:transform .5s cubic-bezier(.6,0,.9,.4)}
   .js .is-gone .rise i{transform:translateY(-122%)}
@@ -352,7 +352,7 @@
   .js .eats-words>*{opacity:0;transform:translateY(16px);transition:opacity .3s,transform .3s}
   .js .is-open .eats-words>*{opacity:1;transform:none;transition:opacity .6s .1s,transform .9s var(--rise) .1s}
   .js .eats blockquote{font-size:min(2.42vw,4.7*var(--s));line-height:1.3}
-  .js .eats .fill{background-image:linear-gradient(var(--deep),var(--deep)),linear-gradient(rgba(7,77,67,.62),rgba(7,77,67,.62))}
+  .js .eats .fill{background-image:linear-gradient(#083a32,#083a32),linear-gradient(rgba(8,58,50,.66),rgba(8,58,50,.66))}
 
   .js .wall{height:calc(var(--full) + 290*var(--s));margin-top:calc(-1*var(--full))}
   .js .plant{margin-top:calc(-1*var(--full))}
@@ -371,12 +371,12 @@
   .js .land-tells{--foot:calc(var(--under) + 18px)}
   .js .land-tabs{left:12px;right:12px;translate:none;height:58px}.js .land-tabs li{flex:1 1 auto}.js .land-tabs button{flex:1;padding:0 4px;font-size:min(3.75vw,17px)}
   .js .land-fact,.js .land-fact:has(.land-share){left:22px;right:22px;max-width:none;bottom:calc(var(--foot) + 58px + 3.4*var(--s))}
-  .js .land-fact .land-say{font-size:min(10.6vw,6.4*var(--s));line-height:1.04}
+  .js .land-fact .land-say{font-size:min(10.1vw,6.4*var(--s));line-height:1.05;word-spacing:.05em}
   .js .land-fact>.land-note{margin-top:.8em}
   /* narrow screens: the share stands left of the edge, over the dry land */
-  .js .land-part{left:auto;right:100%;bottom:auto;top:27%;padding:0 14px 0 0;text-align:right;text-shadow:0 1px 18px rgba(40,18,6,.5)}.js .land-part::before{content:"";position:absolute;z-index:-1;inset:-52px -44px -58px -74px;background:radial-gradient(closest-side,rgba(44,22,8,.74),rgba(44,22,8,.62) 42%,rgba(44,22,8,.24) 74%,transparent)}
-  .js .land-n{font-size:min(24vw,15*var(--s))}.js .land-year{font-size:25px}.js .land-of{white-space:normal;width:9em;margin-left:auto;line-height:1.25}
-  .js .land-was{top:calc(max(16px,env(safe-area-inset-top)) + 74px);bottom:calc(73% + 10px)}.js .land-was span{padding:3px 12px 4px;font-size:15px}
+  .js .land-part{left:22px;padding:0;bottom:calc(var(--foot) + 58px + 6.4*var(--s) + var(--say,20vw))}
+  .js .land-n{font-size:min(25vw,15*var(--s))}.js .land-year{font-size:23px}
+  .js .land-was{top:calc(max(16px,env(safe-area-inset-top)) + 74px);bottom:calc(var(--foot) + 58px + 9*var(--s) + var(--say,20vw) + var(--part,36vw))}.js .land-was span{padding:3px 12px 4px;font-size:15px}
   .js .land-pin span{font-size:17px;padding:7px 16px 8px}
   .js .land-region{bottom:calc(var(--under) + 18px + 172px + 2.6*var(--s));left:22px;font-size:min(23vw,14*var(--s))}
   .js .land-figures{inset:auto 12px calc(var(--under) + 18px);height:172px;grid-template-columns:1fr 1fr;padding:12px 24px;gap:0 18px}
