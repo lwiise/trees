@@ -42,7 +42,10 @@
 @media (min-width:22rem){.saying-keep{white-space:nowrap}}
 .saying-logo{position:relative;width:min(100%,44rem);aspect-ratio:686.62/162.79}
 .saying-logo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.saying-hands{width:min(86vw,26rem);height:auto}
+.saying-stage>picture{display:contents}
+.saying-hands:not(.is-in){background:var(--soft) 0 0/100% 100% no-repeat;color:transparent;font-size:0}
+@media (max-aspect-ratio:1/1){.leave-photo .soft img{background-image:var(--soft-tall)}}
+.saying-hands{width:min(86vw,26rem);height:auto;aspect-ratio:1100/1817}
 .saying-go{position:absolute;z-index:3;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-height:62px;padding:0 2.4rem;border-radius:99px;background:var(--leaf);color:#fff;font-weight:700;font-size:1.1875rem;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;transition:background-color .25s}
 .saying-go:hover{background:#12604f}
 @media (forced-colors:active){.saying-fill{color:CanvasText;background:none}}
@@ -55,25 +58,25 @@
   .js .million-stage{position:sticky;top:0;height:var(--full);padding:0;display:block;overflow:hidden;overflow:clip}
   .million-field{position:absolute;inset:0;width:100%;height:100%}
   /* the first words: white, over the shade around the one seedling */
-  .js .million-one{position:absolute;z-index:1;color:#fff;font-size:min(8.6vw,17*var(--s));text-align:start;inset-inline-start:max(4.6vw,20px);top:calc(52*var(--s));transform:translateY(-50%);will-change:opacity}
+  .js .million-one{position:absolute;z-index:1;color:#fff;font-size:min(8.6vw,17*var(--s));text-align:start;inset-inline-start:max(4.6vw,20px,env(safe-area-inset-left));top:calc(52*var(--s));transform:translateY(-50%);will-change:opacity}
   .js .million-one>span>span{transform:translateY(120%);will-change:transform}
   .js .million-sum{position:absolute;z-index:1;inset-inline:0;top:calc(50*var(--s) + 34px);transform:translateY(-50%)}
+  /* with motion the number is painted by the script: its photo is not needed here, and does not hold up the opening */
+  .js .million-digits{background-image:none}
   .js .is-drawn .million-digits{opacity:0}
   .js .million-sum :is(h2,.million-unit){opacity:0;will-change:opacity,transform}
 
   .js .saying{height:calc(var(--full) + 270*var(--s))}
   /* the leaves never reach the words or the name */
   .js .saying-stage{--hands:min(100*var(--s),58vw);--name:min(57vw,130*var(--s),90vw - .606*var(--hands));position:sticky;top:0;height:var(--full);padding:0;display:block;overflow:hidden;overflow:clip}
-  .js .saying-text{position:absolute;z-index:2;inset-inline-start:max(5vw,24px);top:calc(52*var(--s));transform:translateY(-50%);width:min(56vw,50rem);max-width:none}
+  .js .saying-text{position:absolute;z-index:2;inset-inline-start:max(5vw,24px,env(safe-area-inset-left));top:calc(52*var(--s));transform:translateY(-50%);width:56vw;max-width:none}
   .js .saying-quote{font-size:min(3.5vw,6.6*var(--s))}
-  .js .saying-logo{position:absolute;z-index:1;inset-inline-start:max(5vw,24px);top:calc(42*var(--s));transform:translateY(-50%);width:var(--name)}
+  .js .saying-logo{position:absolute;z-index:1;inset-inline-start:max(5vw,24px,env(safe-area-inset-left));top:calc(42*var(--s));transform:translateY(-50%);width:var(--name)}
   .js .saying-stage::after{height:calc(100*var(--l) - 100*var(--s) + var(--more) + 18*var(--s))}
   .js .saying-logo svg{opacity:0;will-change:transform,opacity;transform-origin:var(--ox,0) var(--oy,0)}
   .js .saying-icon{transform-origin:9.1% 98%}
   .js .saying-hands{position:absolute;inset-inline-end:max(3.4vw,8px);bottom:calc(100*var(--l) - 100*var(--s) + var(--more) - 7*var(--s));width:auto;height:var(--hands);max-width:none;transform:translateY(100%);will-change:transform}
-  .js :is(.saying-hands,.leave-photo img){transition:opacity .6s}
-  .js :is(.saying-hands,.leave-photo img):not(.is-here){opacity:0}
-  .js .saying-go{left:max(5vw,24px);bottom:auto;top:calc(47*var(--s) + .1185*var(--name));transform:none;opacity:0;visibility:hidden}
+  .js .saying-go{left:max(5vw,24px,env(safe-area-inset-left));bottom:auto;top:calc(47*var(--s) + .1185*var(--name));transform:none;opacity:0;visibility:hidden}
 }
 @media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
   .js .million-one{font-size:min(17.4vw,11.6*var(--s));inset-inline:20px;text-align:center;top:calc(24.5*var(--s))}

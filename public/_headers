@@ -7,3 +7,8 @@
 # The map worker is a JavaScript module: make sure it is served as JavaScript.
 /_next/static/media/*.mjs
   Content-Type: text/javascript; charset=utf-8
+
+# Photos, films, fonts and scripts of the project pages. Their addresses carry a mark made from their content
+# (src/projects/build.mjs), so browsers may keep them for good too.
+/projects/assets/*
+  Cache-Control: public, max-age=31536000, immutable

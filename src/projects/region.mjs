@@ -1,6 +1,6 @@
 // The page of one region. Every region has this same page: its words are in regions/<slug>.mjs, its films and photos in public/projects/assets/<slug>/.
 // The order: the flight and the four facts, the map, three chapters, the partner's words, the hadith, the wall of photos, planting, other projects.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { contains, mapDots, path } from './dots.mjs';
 
 /* ---------- the map: land as dots, on one even grid. It travels as a short text: runs of sea (a), land (b) and the lit province (c), row by row ---------- */
@@ -25,14 +25,19 @@ const smallMap = (provinces, at) => {
 };
 
 export const regionPage = (r, at, kit) => {
-  const { esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, provinces, hadith, others } = kit;
+  const { esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, provinces, hadith, others, source, soft } = kit;
   const own = `${assets}${r.slug}/`, fail = (message) => { throw new Error(`${r.name}: ${message}`); };
   const lit = provinces.find((f) => f.properties.name === r.map.province) ?? fail(`there is no province called "${r.map.province}" in src/projects/data.`);
   if (!contains(lit.geometry, ...r.map.at)) fail(`${r.map.place} lies outside ${r.map.province}.`);
   const isTall = '(max-aspect-ratio:1/1)', has = (file) => existsSync(new URL(`../../public/projects/assets/${r.slug}/${file}`, import.meta.url));
+  /* until a photo is there: its tiny blurred copy (written by soft.py) */
+  const softly = (wide, high) => ['', high && '-tall'].filter((k) => k !== undefined).map((k, i) => { const data = soft[`${r.slug}/${i ? high : wide}`] ?? fail(`there is no soft copy of "${i ? high : wide}". Run src/projects/soft.py.`); return `--soft${k}:url(data:image/webp;base64,${data})`; }).join(';');
   /* a film and its first picture. The script fetches the film when it comes near. If there are the finer kinds (first picture .avif, film -av1.mp4), they are offered first */
-  const film = (name, alt, { eager = false, once = false } = {}) => { const first = `${name}${once ? '-first' : ''}`, fine = has(`${first}.avif`) ? `<source media="${isTall}" srcset="${own}${first}-tall.avif" type="image/avif"><source srcset="${own}${first}.avif" type="image/avif">` : ''; return `<picture>${fine}<source media="${isTall}" srcset="${own}${first}-tall.webp"><img src="${own}${first}.webp" width="1600" height="900" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture><video data-film="${name}"${has(`${name}-av1.mp4`) ? ' data-fine' : ''} muted playsinline${once ? ' data-once' : ' loop'} preload="none" tabindex="-1" aria-hidden="true"></video>`; };
-  const photo = (p, { cls = '', small = true, vw = '100vw' } = {}) => `<img${cls ? ` class="${cls}"` : ''} src="${own}${p.file}.webp"${small ? ` srcset="${own}${p.file}-small.webp 760w, ${own}${p.file}.webp 1600w" sizes="${vw}"` : ''} alt="${esc(p.alt ?? '')}" loading="lazy" decoding="async"${p.focus ? ` style="object-position:${p.focus}"` : ''}>`;
+  const film = (name, alt, { eager = false, once = false } = {}) => { const first = `${name}${once ? '-first' : ''}`; return `<picture class="soft" style="${softly(first, `${first}-tall`)}">${source(`${r.slug}/${first}-tall`, isTall)}${source(`${r.slug}/${first}`)}<img src="${own}${first}.webp" width="1600" height="900" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture><video data-film="${name}"${has(`${name}-av1.mp4`) ? ' data-fine' : ''} muted playsinline${once ? ' data-once' : ' loop'} preload="none" tabindex="-1" aria-hidden="true"></video>`; };
+  const photo = (p, { cls = '', small = true, vw = '100vw' } = {}) => { const sizes = (kind) => (small ? `srcset="${own}${p.file}-small.${kind} 760w, ${own}${p.file}.${kind} ${p.wide ?? 1600}w" sizes="${vw}"` : `srcset="${own}${p.file}.${kind}"`);
+    return `<picture class="soft" style="${softly(p.file)}">${has(`${p.file}.avif`) && has(`${p.file}-small.avif`) ? `<source type="image/avif" ${sizes('avif')}>` : ''}<img${cls ? ` class="${cls}"` : ''} src="${own}${p.file}.webp" ${sizes('webp')} alt="${esc(p.alt ?? '')}" loading="lazy" decoding="async"${p.focus ? ` style="object-position:${p.focus};background-position:${p.focus}"` : ''}></picture>`; };
+  /* the outline of the ridge stands in the page itself: without it the whole film would be invisible */
+  const inside = (file) => `url(data:image/webp;base64,${readFileSync(new URL(`../../public/projects/assets/${r.slug}/${file}.webp`, import.meta.url)).toString('base64')})`;
   const hold = `<button type="button" class="hold" data-hold hidden aria-label="${ui.pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hold-on" d="M9 6v12M15 6v12"/><path class="hold-off" d="M8.5 5.5v13l10-6.5z"/></svg></button>`;
 
   /* ---------- 1. The flight, the four facts, the map ---------- */
@@ -50,7 +55,7 @@ export const regionPage = (r, at, kit) => {
 <div class="land-view">
 <div class="land-sky"></div>
 <div class="land-word"><h1 aria-label="${esc(r.name)}, ${esc(r.country)}">${[...r.country].map((l, i) => `<i aria-hidden="true" style="--i:${i}">${l}</i>`).join('')}</h1></div>
-<div class="land-lens"><div class="land-film" style="--from:${r.flight.ridge};--edge:url(${own}flight-edge.webp);--edge-tall:url(${own}flight-edge-tall.webp)">${film('flight', r.flight.alt, { eager: true, once: true })}<canvas class="land-live" aria-hidden="true"></canvas></div></div>
+<div class="land-lens"><div class="land-film" style="--from:${r.flight.ridge};--edge:${inside('flight-edge')};--edge-tall:${inside('flight-edge-tall')}">${film('flight', r.flight.alt, { eager: true, once: true })}<canvas class="land-live" aria-hidden="true"></canvas></div></div>
 <div class="land-foot"><a class="land-bar" href="#where" data-where>${smallMap(provinces, r.map.at)}<span class="land-bar-words"><b>${esc(r.name)}</b><span>${esc(r.line)}</span></span><em>${dots}</em></a></div>
 </div>
 <div class="land-tells"><div class="land-shade"></div>
@@ -81,7 +86,7 @@ ${hold}
   /* ---------- 4. The hadith. "a bird, or a person or an animal": the picture follows the words ---------- */
   const eats = `<section class="eats" data-eats aria-label="${esc(hadith.source)}">
 <div class="eats-stage">
-<div class="eats-pics">${r.eats.map((p, i) => `<picture class="eats-pic${i ? '' : ' is-on'}"${p.word ? ` data-word="${p.word}"` : ''} style="--wide:${p.focus[0]};--tall:${p.focus[1]}"><source media="${isTall}" type="image/avif" srcset="${own}eats-${p.file}-tall.avif"><source media="${isTall}" srcset="${own}eats-${p.file}-tall.webp"><source type="image/avif" srcset="${own}eats-${p.file}.avif"><img src="${own}eats-${p.file}.webp" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>`).join('')}</div>
+<div class="eats-pics">${r.eats.map((p, i) => `<picture class="eats-pic soft${i ? '' : ' is-on'}"${p.word ? ` data-word="${p.word}"` : ''} style="--wide:${p.focus[0]};--tall:${p.focus[1]};${softly(`eats-${p.file}`, `eats-${p.file}-tall`)}"><source media="${isTall}" type="image/avif" srcset="${own}eats-${p.file}-tall.avif"><source media="${isTall}" srcset="${own}eats-${p.file}-tall.webp"><source media="(min-width:2000px),(min-resolution:1.25dppx)" type="image/avif" srcset="${own}eats-${p.file}.avif"><source type="image/avif" srcset="${own}eats-${p.file}-1920.avif"><img src="${own}eats-${p.file}.webp" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>`).join('')}</div>
 <canvas class="eats-live" aria-hidden="true"></canvas>
 <div class="eats-words glass"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div>
 </div>
@@ -93,7 +98,7 @@ ${hold}
   const wall = `<section class="wall" data-wall aria-label="${esc(r.gallery.title)}">
 <div class="wall-stage">
 <ul class="wall-tiles"><li class="wall-tile wall-main"><div class="wall-film">${film(r.gallery.film, r.gallery.filmAlt)}</div></li>
-${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button type="button" data-shot="${i}" data-full="${own}${p.file}.webp" data-caption="${esc(p.caption)}"${by(p.file)} aria-label="${ui.enlarge} ${esc(p.caption)}">${photo(p, { small: p.file !== 'flight-last', vw: '(max-aspect-ratio:1/1) 34vw, 24vw' })}</button></li>`).join('\n')}</ul>
+${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button type="button" data-shot="${i}" data-full="${own}${p.file}.webp"${has(`${p.file}.avif`) ? ` data-fine="${own}${p.file}.avif"` : ''} data-caption="${esc(p.caption)}"${by(p.file)} aria-label="${ui.enlarge} ${esc(p.caption)}">${photo(p, { vw: '(max-aspect-ratio:1/1) 46vw, 24vw' })}</button></li>`).join('\n')}</ul>
 <h2 class="wall-title">${esc(r.gallery.title)}</h2>
 </div>
 </section>
@@ -107,7 +112,7 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
   const plant = `<section class="plant" id="plant" aria-labelledby="plant-title">
 <form class="plant-form" data-plant method="dialog" data-field="${assets}ending/"${r.plant.currency ? ` data-currency="${r.plant.currency}"` : ''} novalidate>
 <h2 id="plant-title">${esc(r.plant.heading)}</h2>
-<div class="plant-field"><img src="${assets}ending/one-phone.webp" alt="" loading="lazy" decoding="async">
+<div class="plant-field"><picture class="soft" style="--soft:url(data:image/webp;base64,${soft['ending/one-phone'][0]})">${source('ending/one-phone')}<img src="${assets}ending/one-phone.webp" alt="" loading="lazy" decoding="async"></picture>
 <div class="plant-count"><label class="plant-n"><span class="sr">${ui.howMany}</span><span class="plant-mirror" data-mirror aria-hidden="true">1</span><input id="qty" name="quantity" type="text" inputmode="numeric" autocomplete="off" value="1" maxlength="5"></label><span class="plant-unit" data-unit aria-hidden="true">${ui.script.one}</span></div>
 <div class="plant-picks">${[1, 10, 100, 1000].map((n) => `<button type="button" data-pick="${n}" aria-label="${put(n === 1 ? ui.script.tree : ui.script.trees, { n: n.toLocaleString('en-US') })}">${n.toLocaleString('en-US')}</button>`).join('')}</div>
 <div class="plant-step"><button type="button" data-less aria-label="${ui.fewer}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-more aria-label="${ui.more}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
@@ -119,14 +124,14 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
 </form></section>`;
 
   /* ---------- 7. Other projects ---------- */
-  const other = (o) => `<li><a class="other ${o.look}" href="${o.href}" style="--n:${Math.max(8, o.word.length)}"><span class="other-word" aria-hidden="true">${esc(o.word)}</span><picture><img src="${o.pic}" alt="" loading="lazy" decoding="async"></picture><span class="other-bar"><span><b>${esc(o.name)}</b><small>${esc(o.line)}</small></span><em>${dots}</em></span></a></li>`;
+  const other = (o) => `<li><a class="other ${o.look}" href="${o.href}" style="--n:${Math.max(8, o.word.length)}"><span class="other-word" aria-hidden="true">${esc(o.word)}</span><picture style="--soft:url(data:image/webp;base64,${soft[o.pic.replace(/^opening\/|-phone$/g, '')][1]})">${source(o.pic)}<img src="${assets}${o.pic}.webp" alt="" loading="lazy" decoding="async"></picture><span class="other-bar"><span><b>${esc(o.name)}</b><small>${esc(o.line)}</small></span><em>${dots}</em></span></a></li>`;
   const more = `<section class="others" aria-labelledby="others-title"><div class="others-head"><h2 id="others-title">${ui.otherProjects}</h2><a href="${home}">${ui.allProjects}</a></div>
 <ul class="others-row">${others.map(other).join('\n')}</ul></section>`;
 
   const DEEDS = { Pexels: 'https://www.pexels.com/license/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/' };
   const credit = (c) => `<li><a href="${c.href}">${esc(c.what)}</a>, ${c.by ? `${esc(c.by)}, ` : ''}<a href="${DEEDS[c.licence] ?? fail(`the licence "${c.licence}" is not in the list.`)}">${c.licence}</a></li>`;
   const footer = `<footer class="leave">
-<div class="leave-photo"><img loading="lazy" decoding="async" src="${own}${r.walk.file}.webp" srcset="${own}${r.walk.file}-small.webp 760w, ${own}${r.walk.file}.webp 1600w" sizes="100vw" width="1600" height="1067" alt="${esc(r.walk.alt)}"></div>
+<div class="leave-photo">${photo(r.walk).replace('<img', '<img width="1600" height="1067"')}</div>
 <div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="#plant">${ui.plantTree}</a></li></ul>
 <p class="leave-note">${showMarks ? esc(r.note) : ui.noteWithoutMarks}</p>
@@ -134,8 +139,9 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
 </footer>`;
 
   return page({
-    path: at, title: r.title, description: r.description, bodyClass: 'page-region', data: ` data-media="${own}"`, header: top('#plant', at), footer,
-    head: `\n<link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>\n<link rel="stylesheet" href="${assets}css/region.css">\n<script defer src="${assets}js/site.js"></script>\n<script defer src="${assets}js/lens.js"></script>\n<script defer src="${assets}js/paint.js"></script>\n<script defer src="${assets}js/region.js"></script>`,
+    path: at, title: r.title, description: r.description, sky: '#469cee', bodyClass: 'page-region', data: ` data-media="${own}"`, header: top('#plant', at), footer,
+    first: [['-tall', isTall], ['', '(min-aspect-ratio:1001/1000)']].map(([k, media]) => `<link rel="preload" as="image" type="image/avif" media="${media}" href="${own}flight-first${k}.avif" fetchpriority="high">`).join('\n'), css: ['region'],
+    head: `\n<script defer src="${assets}js/lens.js"></script>\n<script defer src="${assets}js/paint.js"></script>\n<script defer data-need onerror="retry(this)" src="${assets}js/region.js"></script>`,
     body: `<main id="main">\n${[land, work, voice, eats, wall, plant, more].join('\n\n')}\n</main>`,
   });
 };

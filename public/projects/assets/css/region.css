@@ -2,7 +2,7 @@
    First comes how everything stands still, one thing under the other: without scripts, and when less motion is wanted.
    After "with motion" the scenes hold still on the screen while the page scrolls, and js/region.js moves what is in them. */
 
-.page-region{--full:calc(max(100*var(--l),340px) + var(--more));--under:calc(100*var(--l) - 100*var(--s) + var(--more));--side:max(5vw,24px);--lit:#17944d;-webkit-tap-highlight-color:transparent}
+.page-region{--full:calc(max(100*var(--l),340px) + var(--more));--under:calc(100*var(--l) - 100*var(--s) + var(--more));--side:max(5vw,24px,env(safe-area-inset-left),env(safe-area-inset-right));--near:max(2.4vw,12px,env(safe-area-inset-left),env(safe-area-inset-right));--lit:#17944d;-webkit-tap-highlight-color:transparent}
 .page-region video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .page-region video.is-here{opacity:1}
 .page-region :is(h1,h2){font-weight:600;color:var(--night)}
@@ -117,7 +117,7 @@
 .light[open]{display:block}
 .light::backdrop{background:rgba(236,243,244,.7)}
 .light figure{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:calc(76px + env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom));touch-action:pan-y pinch-zoom}
-.light img{max-width:100%;max-height:100%;min-height:0;width:auto;height:auto;object-fit:contain;border-radius:22px;align-self:center}
+.light img{max-width:100%;max-height:100%;min-height:0;width:min(100%,1920px,calc((100dvh - var(--rest,176px))*var(--r,1.5)));height:auto;object-fit:contain;border-radius:22px;align-self:center}
 .light figcaption{min-height:56px;padding:16px 76px 0;font-weight:600;text-align:center}
 .light small{display:block;font-weight:500;font-size:14.5px;color:#33544d}
 .light-n{display:block;font-weight:500;font-variant-numeric:tabular-nums;color:#33544d}
@@ -128,22 +128,23 @@
 .light-prev{left:12px;bottom:calc(20px + env(safe-area-inset-bottom))}.light-next{right:12px;bottom:calc(20px + env(safe-area-inset-bottom))}
 .light-close{right:12px;top:calc(12px + env(safe-area-inset-top))}
 .light-close svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-@media (min-width:64rem){.light figure{padding:28px 120px 20px}.light-prev,.light-next{bottom:auto;top:calc(50% - 28px)}.light-prev{left:28px}.light-next{right:28px}.light-close{top:24px;right:28px}}
+@media (min-width:64rem){.light{--rest:132px}.light figure{padding:28px 120px 20px}.light-prev,.light-next{bottom:auto;top:calc(50% - 28px)}.light-prev{left:28px}.light-next{right:28px}.light-close{top:24px;right:28px}}
 
 /* ---------- 6. Planting ---------- */
-.plant{position:relative;z-index:6;margin-top:-34px;padding:calc(var(--top) + 1.4rem) max(2.4vw,12px) 5rem;border-radius:34px 34px 0 0;background:#fff;scroll-margin-top:0}
+.plant{position:relative;z-index:6;margin-top:-34px;padding:calc(var(--top) + 1.4rem) var(--near) 5rem;border-radius:34px 34px 0 0;background:#fff;scroll-margin-top:0}
 .plant-form{display:grid;gap:26px;max-width:110rem;margin-inline:auto}
 .plant-field{position:relative;min-height:min(112vw,calc(56*var(--s)));border-radius:34px;overflow:hidden;overflow:clip;background:#26330f;color:#fff}
 .plant-field :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .plant-field::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,32,18,0) 44%,rgba(6,32,18,.74))}
 .plant-count{position:absolute;z-index:1;left:26px;right:26px;bottom:14px;display:flex;align-items:baseline;gap:.16em;font-weight:600;letter-spacing:-.05em;pointer-events:none}
-.plant-n{position:relative;display:block;font-size:min(27vw,11.5rem);font-weight:600;line-height:1;letter-spacing:-.05em}
+.plant-n{position:relative;display:block;font-size:min(25.5vw,11.5rem);font-weight:600;line-height:1;letter-spacing:-.05em}
 .plant-mirror{display:block;visibility:hidden;min-width:.3em;padding-right:.05em;white-space:pre}
 .plant-n input{position:absolute;inset:0;pointer-events:auto;width:100%;height:100%;padding:0;border:0;border-radius:18px;background:none;color:#fff;caret-color:#fff;font:inherit;letter-spacing:inherit}
 .plant-n input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .plant-unit{font-size:clamp(1.7rem,3vw,3rem)}
 .plant-step{position:absolute;z-index:1;right:18px;top:18px;display:grid;gap:10px}
 .plant-step button{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--leaf);transition:background-color .2s,opacity .2s;touch-action:manipulation}
+:is(.plant-step button,.plant-unit){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .plant-step button:last-child{order:-1}
 .plant-step button:hover{background:#fff}
 .plant-step button:disabled{opacity:.55;cursor:default}
@@ -191,14 +192,14 @@
   .plant-form h2{grid-area:title;padding-top:.12em}
   .plant-side{grid-area:side;justify-content:start}
   .plant-field{min-height:min(calc(100*var(--s) - var(--top) - 3.4rem),50rem)}
-  .plant-n{font-size:min(17vw,40*var(--s))}
+  .plant-n{font-size:min(17vw - 12px,40*var(--s),19rem)}
   .plant-count{left:34px;bottom:12px}
-  .plant-step{top:auto;bottom:26px;right:26px}
+  .plant-step{right:26px;top:22px}
 }
 
 /* ---------- 7. Other projects: the same picture as at the top of the page, once for each ---------- */
 .others{position:relative;z-index:6;padding:3rem 0 6rem;background:linear-gradient(#fff,#eaf3fa)}
-.others-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.6rem 2rem;padding:0 max(2.4vw,20px) 1.8rem}
+.others-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.6rem 2rem;padding:0 max(20px,var(--near)) 1.8rem}
 .others-head h2{font-size:clamp(2.7rem,5vw,5.2rem);line-height:.95;letter-spacing:-.055em}
 .others-head a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;letter-spacing:-.02em;color:var(--leaf);text-underline-offset:.3em}
 .others-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(80vw,24rem);gap:14px;padding:0 max(2.4vw,12px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:max(2.4vw,12px);scrollbar-width:none}
@@ -206,6 +207,7 @@
 .others-row li{scroll-snap-align:start}
 .other{container-type:inline-size;position:relative;display:block;height:min(118vw,34rem);border-radius:34px;overflow:hidden;overflow:clip;background:linear-gradient(#4a9fee,#8cc3f9 22%,#cbe4fb 40%,#f3efe6 56%);color:var(--night);text-decoration:none;isolation:isolate}
 .other-word{position:absolute;z-index:-1;inset-inline:0;top:19%;text-align:center;font-size:18vw;font-size:calc(168cqw/var(--n));font-weight:600;line-height:.86;letter-spacing:-.055em;transition:transform 1s var(--rise)}
+.other img:not(.is-in){background:var(--soft) 50% 0/cover no-repeat;color:transparent;font-size:0}
 .other img{position:absolute;left:0;bottom:0;width:100%;height:71%;object-fit:cover;object-position:50% 0;transition:transform 1.2s var(--rise);transform-origin:50% 100%}
 .other-bar{position:absolute;z-index:1;inset:auto 10px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 24px;border-radius:99px;background:rgba(255,255,255,.9);color:var(--leaf)}
 .other-bar span{display:grid;line-height:1.3}
@@ -227,6 +229,7 @@
 
 @media (max-aspect-ratio:1/1){
   .land-view{--ridge:calc(var(--h)*.5);--big:min(20.6vw,calc(15*var(--s)));--low:-10px;--fw:max(112vw,calc((var(--full) - var(--ridge))*.63));--fh:calc(var(--fw)*1.7763)}
+  :is(.land-film,.work-film,.wall-film,.eats-pic) img{background-image:var(--soft-tall)}
   .land-film{-webkit-mask-image:var(--edge-tall);mask-image:var(--edge-tall)}
   .land-foot{bottom:calc(var(--under) + 18px)}
   .land-bar{width:100%;max-width:560px;min-height:72px;padding:8px 8px 8px 18px;gap:14px}
@@ -314,7 +317,7 @@
   .js .land-spot i{display:block;position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 4px #fff}
   .js .land-spot i::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:rgba(255,255,255,.95);z-index:-1;animation:ring 2.6s ease-out infinite}
   .js .land-spot span{position:absolute;right:26px;top:10px;padding:9px 20px 10px;border-radius:24px;background:#fff;color:var(--leaf);white-space:nowrap}
-  .js .land-figures{position:absolute;inset:auto max(2.4vw,12px) calc(var(--under) + 24px);height:128px;margin:0;padding:0 34px;align-items:center;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .js .land-figures{position:absolute;inset:auto var(--near) calc(var(--under) + 24px);height:128px;margin:0;padding:22px 34px 0;align-items:start;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 
   /* the first film comes over the map */
   .js .work{z-index:2;height:calc(var(--full) + 430*var(--s));margin-top:calc(-1*var(--full));background:none}
@@ -347,7 +350,7 @@
   .js .eats-live{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
   .js .eats-live.is-here{opacity:1}
   .js .is-painted .eats-pics{opacity:.01}
-  .js .eats-words{position:absolute;z-index:2;margin:0;left:max(2.4vw,12px);bottom:calc(var(--under) + 24px);width:min(47vw,56rem);padding:2.5vw 2.7vw 2.2vw;border-radius:44px;--frost:20px;background:rgba(255,255,255,.8)}
+  .js .eats-words{position:absolute;z-index:2;margin:0;left:var(--near);bottom:calc(var(--under) + 24px);width:min(47vw,calc(100*var(--s)));padding:2.5vw 2.7vw 2.2vw;border-radius:44px;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);background:rgba(255,255,255,.8)}
   .js .is-painted .eats-words{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.js .is-painted .eats-words::after{display:none}
   .js .eats-words>*{opacity:0;transform:translateY(16px);transition:opacity .3s,transform .3s}
   .js .is-open .eats-words>*{opacity:1;transform:none;transition:opacity .6s .1s,transform .9s var(--rise) .1s}
@@ -379,7 +382,7 @@
   .js .land-was{top:calc(max(16px,env(safe-area-inset-top)) + 74px);bottom:calc(var(--foot) + 58px + 9*var(--s) + var(--say,20vw) + var(--part,36vw))}.js .land-was span{padding:3px 12px 4px;font-size:15px}
   .js .land-pin span{font-size:17px;padding:7px 16px 8px}
   .js .land-region{bottom:calc(var(--under) + 18px + 172px + 2.6*var(--s));left:22px;font-size:min(23vw,14*var(--s))}
-  .js .land-figures{inset:auto 12px calc(var(--under) + 18px);height:172px;grid-template-columns:1fr 1fr;padding:12px 24px;gap:0 18px}
+  .js .land-figures{inset:auto 12px calc(var(--under) + 18px);height:172px;grid-template-columns:1fr 1fr;align-content:center;padding:12px 24px;gap:10px 18px}
   .js .land-figures dd{font-size:2rem;line-height:1.08}
   .js .land-figures dd.is-word{font-size:1.45rem;line-height:1.49}
   .js .land-figures :is(dt,dd.land-more){font-size:14px;line-height:1.25}
@@ -396,8 +399,10 @@
   .js .wall-tile,.js .wall-tile button{border-radius:18px}
   .js .wall-main{grid-area:2/1/4/3}
   .js .wall-a{grid-area:1/1}.js .wall-b{grid-area:1/2}.js .wall-c{grid-area:1/3}.js .wall-d{grid-area:2/3}.js .wall-e{grid-area:3/3}.js .wall-f{grid-area:4/1}.js .wall-g{grid-area:4/2}.js .wall-h{grid-area:4/3}.js :is(.wall-i,.wall-j){display:none}
+  .js .work-word button{padding-block:max(0px,(42px - 1.12em)/2)}
   .js .wall-title{font-size:min(17.5vw,11*var(--s));bottom:calc(var(--under) + 5*var(--s))}
 }
 /* a phone held sideways: a shorter pin, and the line under the figure may wrap */
-@media (max-height:480px) and (orientation:landscape){.js .land-pin::before{height:34px}.js .land-pin span{bottom:30px;font-size:15px;padding:4px 14px 5px}.js .land-of{white-space:normal;width:7.5em;line-height:1.2}.js .land-spot span{right:auto;left:12px;top:12px;padding:4px 14px 5px}.js .land-spot b{font-size:15px}.js .land-spot small{display:none}}
+@media (max-width:1040px) and (min-aspect-ratio:1/1){.js .land-of{white-space:normal;width:7.5em;line-height:1.2}}
+@media (max-height:480px) and (orientation:landscape){.js .land-pin::before{height:34px}.js .land-pin span{bottom:30px;font-size:15px;padding:4px 14px 5px;translate:calc(50% - 16px) 0}.js .land-of{white-space:normal;width:7.5em;line-height:1.2}.js .land-spot span{right:auto;left:12px;top:12px;padding:4px 14px 5px}.js .land-spot b{font-size:15px}.js .land-spot small{display:none}}
 @media (prefers-reduced-transparency:reduce){.land-bar,.land-tabs,.land-figures,.eats-words,.other-bar,.hold{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}

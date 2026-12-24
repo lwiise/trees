@@ -3,8 +3,8 @@
 - `/projects/`: all projects, Morocco with six regions and Indonesia with three
 - `/projects/indonesia/jambi/`: one region in Indonesia, and the template for all the others
 
-They are plain HTML pages with one stylesheet and one script (`public/projects/assets`), without React or other
-libraries. `build.mjs` writes them into `public/projects`. The finished HTML is not kept in git: `npm run dev` and
+They are plain HTML pages, without React or other libraries. The styles stand in the page itself (`build.mjs` puts them there from
+`public/projects/assets/css`), so nothing has to be waited for before the first picture. `build.mjs` writes them into `public/projects`. The finished HTML is not kept in git: `npm run dev` and
 `npm run build` write it first, so a changed text is online after the next push.
 
 The projects page has two parts, each with a stylesheet and a script of its own:
@@ -52,13 +52,27 @@ region has one for wide windows and one for tall ones (`public/projects/assets/o
 photo: width divided by height, how far down the ridge begins (0 to 1), and which part from left to right stays in view.
 `outline` is the ridge of the tall photo, 17 heights from left to right in thousandths. `at` says how far the photo is
 pushed up, and `tone` is the colour under it. A new photo needs new values there. After that run `python src/projects/soft.py`:
-it writes `data/soft.json`, the tiny blurred copies that are shown until the photos are there. The two opening photos also exist as
-`.avif` and in a 2160 px size, and Morocco's village is a layer of its own (`morocco-village`), so that it can move in front
+it writes `data/soft.json`, the tiny blurred copies that are shown until the photos are there. The two opening photos also exist
+in a 2160 px size, and Morocco's village is a layer of its own (`morocco-village`), so that it can move in front
 of the valley. The skies are colour gradients in `opening.css` (`.view-sky`): keep them deep behind the white words, at
 least 3 : 1, and let only the ridge glow.
 
 Run `soft.py` as well after changing the photos of the goal (`nursery`, `one`). The photos of the last part are in `public/projects/assets/ending`. `nursery.webp` repeats without a seam: its left edge
 fits its right edge, its top fits its bottom. `one.webp` is a finer print of the one seedling in its middle.
+
+## Fast, and never an empty place
+
+- **Every address has a mark** (`?v=...`), made from the content of all files. Browsers keep the files for a year
+  (`public/_headers`), and a changed file still arrives at once, because the mark changes with it. Write addresses in `build.mjs`
+  and `region.mjs` as usual: the mark is added by itself. Scripts take it from `<html data-v>`.
+- **Lighter photos:** after adding or changing a photo run `python src/projects/lighter.py [part of the name]`. It writes an
+  `.avif` next to each `.webp`, about a third lighter with the same look, and keeps it only when it is clearly smaller. The page
+  offers it by itself. To make one again, delete the old `.avif` first.
+- **Blurred copies:** then run `python src/projects/soft.py`. It writes `data/soft.json`, a tiny blurred copy of every photo, which
+  stands in the page until the photo is there.
+- **Lost files:** `again.js` asks again for a photo that did not come, first quickly, then more slowly, and when the phone is
+  online again. Films and the two scripts do the same. If `region.js` never comes, the page is shown plain, with everything on it.
+- `fonts/manrope-digits.woff2` holds only the digits, for the big number of the goal.
 
 ## What is not real yet
 

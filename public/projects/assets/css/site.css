@@ -2,7 +2,7 @@
    opening.css and ending.css belong to the projects page, region.css to the page of one region. */
 
 @font-face{font-family:"Manrope Wght";font-weight:200 800;font-display:block;src:url(../fonts/manrope-wght.woff2) format("woff2")}
-@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(../fonts/manrope-800.woff) format("woff")}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(../fonts/manrope-digits.woff2) format("woff2");unicode-range:U+20,U+2C,U+2E,U+30-39}
 @font-face{font-family:Honorific;font-weight:500;src:url(../fonts/noto-naskh-honorific.woff2) format("woff2");unicode-range:U+FDFA}
 
 :root{--deep:#074D43;--cream:#F2EFE8;--night:#072f2a;--leaf:#0b3d35;
@@ -23,6 +23,11 @@ html.is-below{background:var(--cream)}
 body{font:500 1rem/1.45 "Manrope Wght",Manrope,Honorific,system-ui,sans-serif;color:var(--night);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,svg,canvas,video{display:block;max-width:100%}
 img{height:auto}
+/* until a photo is there, its place shows a tiny blurred copy of it, never an empty box */
+.soft img{background:var(--soft) 50%/cover no-repeat;color:transparent;font-size:0}
+picture.soft:not([class*=" "]){display:contents}
+/* no sign of a broken photo while it is asked for again */
+.is-lost{content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")}
 ul,ol{list-style:none;padding:0}
 a{color:inherit}
 button,input,textarea{font:inherit;color:inherit}
@@ -38,7 +43,8 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 .honorific{font-family:Honorific,serif;letter-spacing:0}
 
 /* ---------- glass. A light tint, a bright rim that catches the light at the top left and bottom right, and a soft shadow. js/lens.js bends what lies behind its edge ---------- */
-.glass{-webkit-backdrop-filter:blur(var(--frost,10px)) saturate(1.6);backdrop-filter:blur(var(--frost,10px)) saturate(1.6);transform:translateZ(0);box-shadow:0 14px 40px -12px rgba(4,40,44,.34),0 2px 6px rgba(4,40,44,.08),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -8px 16px -8px rgba(255,255,255,.4),inset 0 10px 18px -10px rgba(255,255,255,.55)}
+/* (the numbers stand here in full: Safari on macOS 14 leaves out a blur that is written with var()) */
+.glass{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);transform:translateZ(0);box-shadow:0 14px 40px -12px rgba(4,40,44,.34),0 2px 6px rgba(4,40,44,.08),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -8px 16px -8px rgba(255,255,255,.4),inset 0 10px 18px -10px rgba(255,255,255,.55)}
 .glass::after{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;background:linear-gradient(135deg,#fff 4%,rgba(255,255,255,.34) 30%,rgba(255,255,255,.12) 52%,rgba(255,255,255,.4) 74%,#fff 97%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
 /* ---------- the menu, in glass. Below the opening the glass is denser: there it passes over text and photos ---------- */
@@ -69,6 +75,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
   .has-cart .cart{max-width:7.5rem;padding-inline-end:4px;font-size:13.5px;text-align:end}
 }
 @media (max-width:360px){.has-cart .menu-back{display:none}}
+@media (max-width:340px){.has-cart .menu-logo{width:26px;overflow:hidden}}
 @media (max-width:300px){.menu{padding-left:12px;gap:4px}.menu .logo-art{height:22px}.menu-plant{padding:0 12px}}
 @media (prefers-reduced-transparency:reduce){.glass{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
@@ -76,7 +83,7 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 .leave{position:relative;z-index:2;margin-top:-1px;background:#ffeecb;color:var(--night);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif}
 .leave-photo{overflow:hidden;overflow:clip}
 .leave-photo img{width:100%;height:auto;max-height:calc(96*var(--s));min-height:calc(66*var(--s));object-fit:cover;object-position:50% 100%;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%)}
-.leave-in{position:relative;margin-top:-34px;padding:34px clamp(24px,4vw,64px) calc(28px + env(safe-area-inset-bottom));border-radius:34px 34px 0 0;background:#fff;display:grid;gap:20px 40px;align-items:center}
+.leave-in{position:relative;margin-top:-34px;padding:34px max(clamp(24px,4vw,64px),env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(clamp(24px,4vw,64px),env(safe-area-inset-left));border-radius:34px 34px 0 0;background:#fff;display:grid;gap:20px 40px;align-items:center}
 .leave-logo{width:11rem}
 .leave-links{display:flex;flex-wrap:wrap;gap:4px 26px}
 .leave-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;letter-spacing:-.01em;text-decoration:none}
