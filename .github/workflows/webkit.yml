@@ -1,5 +1,4 @@
-# Opens the two project pages of the preview in WebKit, the engine of Safari, at the sizes of an iPhone, an iPad and a Mac.
-name: WebKit black frame
+name: WebKit opening
 on:
   push:
     branches: [webkit-check]
@@ -7,17 +6,27 @@ permissions:
   contents: read
 jobs:
   look:
-    name: WebKit
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        what: [side, phone, mac]
+        size: ['1440 810', '390 844']
     steps:
       - uses: actions/checkout@v4
-      - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
-      - run: node black.mjs ${{ matrix.what }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "black-${{ strategy.job-index }}", path: out, retention-days: 3 }
+      - uses: actions/checkout@v4
+        with: { ref: projects-opening, path: site, fetch-depth: 0 }
+      - run: |
+          npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund >/dev/null && npx playwright install --with-deps webkit >/dev/null
+          (cd site && git worktree add -q ../old 4c22df4 && node src/projects/build.mjs && cd ../old && node src/projects/build.mjs)
+          node serve.mjs site/public 5000 & node serve.mjs old/public 5001 &
+          sleep 1
+          t() { echo "## $1"; shift; node trace.mjs ${{ matrix.size }} "$@"; }
+          t new "" http://localhost:5000/projects/
+          t old "" http://localhost:5001/projects/
+          t "new, no soft copies" ".view-in picture::before,.view-shot::before,.view-shot{background-image:none!important}" http://localhost:5000/projects/
+          t "new, no masks and filters" ".view *,.view *::before,.view *::after{-webkit-mask:none!important;mask:none!important;filter:none!important}" http://localhost:5000/projects/
+          t "new, no blur" "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}" http://localhost:5000/projects/
+          t "new, no will-change" "*,*::before,*::after{will-change:auto!important}" http://localhost:5000/projects/
+          t "new, only the opening photos" "" http://localhost:5000/projects/ "ending/|indonesia|valley|lake|hills|peaks|bay"
+          t "new, no photos" "" http://localhost:5000/projects/ "avif|webp"

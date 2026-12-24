@@ -1,0 +1,3 @@
+import { createServer } from 'node:http'; import { readFileSync, statSync } from 'node:fs'; import { join, extname } from 'node:path';
+const [dir, port] = process.argv.slice(2), kind = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
+createServer((q, a) => { try { let f = join(dir, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (statSync(f).isDirectory()) f = join(f, 'index.html'); const d = readFileSync(f); a.writeHead(200, { 'content-type': kind[extname(f)] || 'application/octet-stream' }); a.end(d); } catch { a.writeHead(404); a.end(); } }).listen(+port);
