@@ -75,6 +75,12 @@ export const projects = {
    country/slug, with the slugs from the list above. All "Plant a tree" links lead to the first one. */
 export const pages = { 'indonesia/jambi': jambi };
 
+/* ---------- the home page and every other page that is not open yet ---------- */
+export const soon = {
+  title: 'Coming soon | Then Plant It', description: 'This page is coming soon. Until then, see where Then Plant It plants trees.',
+  heading: 'Coming soon', line: 'This page is still growing. Until then, see where we plant.', button: 'See our projects',
+};
+
 /* ---------- labels, buttons and messages ---------- */
 export const ui = {
   skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', plantTree: 'Plant a tree',

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, menu, countries, projects, pages, ui, showMarks } from './content.mjs';
+import { site, menu, countries, projects, pages, ui, showMarks, soon as soonWords } from './content.mjs';
 import { regionPage } from './region.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../public/projects');
@@ -192,10 +192,23 @@ const othersOf = (c, reg) => [...countries].sort((a, b) => (b === c) - (a === c)
   return { word: y.view.name ?? x.name, name: y.view.name ?? x.name, line: y.view.line, look: y.view.photo ?? x.slug, pic: `opening/${i ? `${x.slug}-${y.view.photo}` : x.slug}-phone`, href: ready(x, y) ? `${home}${key(x, y)}/` : `${home}#${x.slug}-region-${i + 1}` };
 })).slice(0, 3);
 
+/* ---------- what every page that is not open yet shows. close.mjs puts it in their place after the build ---------- */
+const soonPage = () => page({
+  path: '/', title: soonWords.title, description: soonWords.description, sky: '#054f78', bodyClass: 'page-soon', css: ['soon'], footer: '',
+  first: ahead('indonesia', '110vw'),
+  body: `<main id="main">
+<header class="top"><div class="menu glass"><a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a></div></header>
+<div class="soon-words"><h1>${esc(soonWords.heading)}</h1><p>${esc(soonWords.line)}</p></div>
+<div class="soon-land">${openingPhoto('indonesia', countries.find((c) => c.slug === 'indonesia').view, 'fetchpriority="high"', '110vw')}</div>
+<a class="soon-go" href="${home}">${esc(soonWords.button)}</a>
+</main>`,
+});
+
 /* ---------- write the files ---------- */
 const out = (p, html) => { const f = join(root, p); mkdirSync(dirname(f), { recursive: true }); html = marked(html); writeFileSync(f, html); console.log(`public/projects/${p}`, (html.length / 1024).toFixed(0), 'KB'); };
 writeFileSync(join(root, 'assets/icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -1 165 165">${draw(logoParts.icon, '#6B976D')}</svg>`);
 out('index.html', projectsPage());
+out('soon/index.html', soonPage());
 const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, provinces, hadith: site.hadith };
 for (const [where, entry] of Object.entries(pages)) {
   const c = countries.find((x) => x.regions.some((r) => key(x, r) === where)) ?? fail(`"${where}" is not in the list of countries and regions.`);
