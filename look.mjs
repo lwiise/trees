@@ -1,5 +1,5 @@
 import { webkit, devices } from 'playwright'; import { mkdirSync, writeFileSync } from 'node:fs';
-const [kind, which] = process.argv[2].split('-'), site = 'https://deploy-preview-3--plant-it1.netlify.app/projects/' + (which === 'jambi' ? 'indonesia/jambi/' : '') + '?ntl-drawer-state=hidden';
+const [kind, which] = process.argv[2].split('-'), site = 'https://plant-it1.netlify.app/' + { projects: 'projects/', jambi: 'projects/indonesia/jambi/', home: '' }[which];
 const as = { phone: devices['iPhone 15 Pro'], side: devices['iPhone 15 Pro landscape'], pad: devices['iPad Pro 11'], mac: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 810 } } }[kind];
 mkdirSync('out', { recursive: true });
 const browser = await webkit.launch(), ctx = await browser.newContext({ ...as, deviceScaleFactor: 1 }), page = await ctx.newPage(), said = [], lost = [];

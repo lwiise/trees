@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [phone-projects, phone-jambi, mac-projects, mac-jambi, side-projects, side-jambi, pad-projects, pad-jambi]
+        what: [phone-projects, phone-jambi, mac-projects, mac-jambi, side-projects, side-jambi, pad-projects, pad-jambi, phone-home, side-home, pad-home, mac-home]
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
