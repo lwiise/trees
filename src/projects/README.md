@@ -51,7 +51,8 @@ region has one for wide windows and one for tall ones (`public/projects/assets/o
 `data/views.json` holds what the page must know about each of them. `cuts` is one line for the wide and one for the tall
 photo: width divided by height, how far down the ridge begins (0 to 1), and which part from left to right stays in view.
 `outline` is the ridge of the tall photo, 17 heights from left to right in thousandths. `at` says how far the photo is
-pushed up, and `tone` is the colour under it. A new photo needs new values there. The two opening photos also exist as
+pushed up, and `tone` is the colour under it. A new photo needs new values there. After that run `python src/projects/soft.py`:
+it writes `data/soft.json`, the tiny blurred copies that are shown until the photos are there. The two opening photos also exist as
 `.avif` and in a 2160 px size, and Morocco's village is a layer of its own (`morocco-village`), so that it can move in front
 of the valley. The skies are colour gradients in `opening.css` (`.view-sky`): keep them deep behind the white words, at
 least 3 : 1, and let only the ridge glow.

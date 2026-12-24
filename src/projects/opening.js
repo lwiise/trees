@@ -93,10 +93,12 @@
         for (const l of all) if (l.front) l.front.style.translate = `${px(leanX * -13)} ${px((l.near || 0) + leanY * -5)}`; on = Math.abs(toX - leanX) + Math.abs(toY - leanY) > .002 ? requestAnimationFrame(lean) : 0; };
       view.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const far = pos > .5 ? 0 : 1; toX = (e.clientX / innerWidth * 2 - 1) * far; toY = (e.clientY / innerHeight * 2 - 1) * far; on ||= requestAnimationFrame(lean); }, { passive: true });
     }
-    // ---------- the photos, two at a time, never more than three lands ahead ----------
+    // ---------- the photos, three at a time, never more than three lands ahead ----------
     let loading = 0;
     function ask(l) { if (l.asked) return; l.asked = true; loading++; const img = l.shot.querySelector('img'); l.shot.classList.add('is-go', 'is-wait'); img.loading = 'eager'; if (l.lost) img.src = img.src; img.decode().then(() => { l.lost = false; l.shot.classList.remove('is-wait'); }, () => { l.lost = true; setTimeout(() => { l.asked = false; }, 3000); }).then(() => { loading--; feed(); }); }
-    function feed() { if (!ready) return; const k = Math.max(0, open); const dear = (l) => l.k >= k ? l.k - k : N + k - l.k; for (const l of lands.filter((l) => !l.asked && (l.k < k || l.k <= k + 3)).sort((a, b) => dear(a) - dear(b))) { if (loading > 1) break; ask(l); } }
+    function feed() { if (!ready) return; const k = Math.max(0, open); const dear = (l) => l.k >= k ? l.k - k : N + k - l.k; for (const l of lands.filter((l) => !l.asked && (l.k < k || l.k <= k + 3)).sort((a, b) => dear(a) - dear(b))) { if (loading > 2) break; ask(l); } }
+    // the first three are already fetched while the opening comes up. They are unpacked later, so that nothing disturbs it
+    function early() { for (const l of lands.slice(1, 4)) l.shot.querySelector('img').loading = 'eager'; }
     // ---------- the scroll position says which land is open. In between the lands follow the finger, and when it stops the nearest one in that direction opens fully ----------
     const rest = (n) => n ? E[n] + .14 * step : 0;
     const read = (y) => { if (y <= A) return ease(.02, .98, y / A); let i = N; while (i > 1 && y < rest(i)) i--; return i === N ? N : i + clamp((y - rest(i)) / (rest(i + 1) - rest(i)), 0, 1); };
@@ -152,7 +154,7 @@
     const fresh = () => { const w = W, h = H, l = L, y = from + shift, past = W ? y - rest(N) : 0, below = y - end; measure();
       if (w && (w !== W || h !== H)) { if (past > 2) { home = N; shift = 0; held = false; extra(false); from = below > 0 ? end + (below < l ? below * L / l : below - l + L) : Math.min(end, rest(N) + past); scrollTo({ top: trip.offsetTop + from, behavior: 'instant' }); } else if (aim > 0) jump(Math.round(aim)); } draw(); feed(); };
     addEventListener('resize', fresh); document.fonts.ready.then(fresh); fresh(); from = Math.max(0, scrollY - trip.offsetTop); home = aim = pos = Math.round(goal(from)); draw();
-    return { draw, go, read, rest, feed, sort: () => { order(); open = -2; draw(); }, get moving() { return moving; }, set hold(v) { stay = v; if (!v) { aim = goal(at()); resting(); wake(); } }, place: (v) => { pos = aim = v; vel = 0; draw(); }, get pos() { return pos; }, get aim() { return aim; }, set aim(v) { aim = v; }, move, get lands() { return lands; }, get E() { return E; } };
+    return { draw, go, read, rest, feed, early, sort: () => { order(); open = -2; draw(); }, get moving() { return moving; }, set hold(v) { stay = v; if (!v) { aim = goal(at()); resting(); wake(); } }, place: (v) => { pos = aim = v; vel = 0; draw(); }, get pos() { return pos; }, get aim() { return aim; }, set aim(v) { aim = v; }, move, get lands() { return lands; }, get E() { return E; } };
   })();
 
   // the page can be opened at a region
@@ -162,7 +164,7 @@
   new IntersectionObserver(([e]) => { below = !e.isIntersecting; document.documentElement.classList.toggle('is-below', below); tint.content = below ? '#f2efe8' : view.style.backgroundColor || tops[now]; }, { rootMargin: calm ? '-72px 0px 0px' : '-34% 0px 0px' }).observe(document.querySelector('.trip'));
   // after a reload the country that was chosen is still there
   if (now !== 'morocco') { view.classList.replace('is-morocco', 'is-' + now); mark(now); light(now); }
-  Promise.race([Promise.all([document.fonts.ready, photo(now)]), sleep(4000)]).then(async () => { photo('indonesia');
+  Promise.race([Promise.all([document.fonts.ready, photo(now)]), sleep(4000)]).then(async () => { photo('indonesia'); roll.early();
     await seen(); await wait(200); view.classList.remove('is-away', 'is-start'); await wait(1900); busy = false; ready = true;
     setTimeout(() => document.querySelector('.view-dawn').remove(), 1400); roll.feed();
     if (want !== now) show(want); else if (!calm && !asked) tour();

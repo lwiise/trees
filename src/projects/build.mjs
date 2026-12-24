@@ -9,7 +9,7 @@ import { regionPage } from './region.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../public/projects');
 const home = '/projects/', assets = `${home}assets/`;
 const read = (p) => readFileSync(join(here, p), 'utf8');
-const views = JSON.parse(read('data/views.json')), provinces = JSON.parse(read('data/indonesia-provinces.json')).features;
+const views = JSON.parse(read('data/views.json')), soft = JSON.parse(read('data/soft.json')), provinces = JSON.parse(read('data/indonesia-provinces.json')).features;
 
 /* ---------- small helpers ---------- */
 const fail = (message) => { throw new Error(message); };
@@ -89,9 +89,11 @@ const openingLand = (c) => {
   const how = c === countries[0] ? 'fetchpriority="high"' : 'loading="lazy"', sizes = c.slug === 'morocco' ? 'max(103vw, 137vh)' : 'max(110vw, 156vh)';
   return `<div class="view-land ${c.slug}"><div class="view-in">${openingPhoto(c.slug, c.view, how, sizes, 'view-back')}<i class="view-mist"></i>${c.slug === 'morocco' ? openingPhoto('morocco-village', '', how, sizes, 'view-front') : ''}</div></div>`;
 };
+// A tiny blurred copy of the photo, until the photo itself is there (written by soft.py)
+const softly = (file) => (soft[file] ?? []).map((data, i) => `;--soft${i ? '-tall' : ''}:url(data:image/webp;base64,${data})`).join('');
 const viewRegion = (c, r, i) => {
   const v = r.view, file = `${c.slug}-${v.photo}`, m = views[i ? file : c.slug] ?? fail(`There are no measurements for "${file}" in data/views.json.`);
-  const pic = i ? `<div class="view-shot" style="--at:${m.at}%;--tone:${m.tone}">${viewPhoto(file, v.alt, 'loading="lazy" decoding="sync"')}</div>`
+  const pic = i ? `<div class="view-shot" style="--at:${m.at}%;--tone:${m.tone}${softly(file)}">${viewPhoto(file, v.alt, 'loading="lazy" decoding="sync"')}</div>`
     : openingLand(c);
   const link = ready(c, r) ? `href="${home}${key(c, r)}/" data-page` : `href="#${c.slug}-region-${i + 1}"`;
   return `<li class="view-region is-shut" style="--k:${i}"><div class="view-win"><div class="view-cut"><div class="view-pic">${pic}</div></div></div><div class="view-tag"><a ${link}><b><span class="view-nm">${esc(v.name ?? `Region ${i + 1}`)}</span> <small>${v.name ? `${i + 1} of` : 'of'} ${c.regions.length}</small></b><span class="view-say">${esc(v.line)}</span><em>${dots}</em></a></div></li>`;

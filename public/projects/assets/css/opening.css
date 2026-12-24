@@ -112,9 +112,14 @@ html:not(.is-below) .menu-back{color:#fff}
 .js .view-shot,.js .view-land{pointer-events:auto}
 .js .is-later :is(.view-shot,.view-land){pointer-events:none}
 .is-moved :is(.view-shot,.view-land){cursor:pointer}
-/* the photos are fetched one after the other. Until a photo is there: its main colour, below the ridge */
+/* the photos are fetched one after the other. Until a photo is there: a tiny blurred copy of it, over its main colour. Then the photo comes up over that */
 .js .view-shot:not(.is-go) picture,.js .view-land.indonesia:not(.is-go) picture{display:none}
-.view-shot.is-wait{background:linear-gradient(transparent var(--at),var(--tone) calc(var(--at) + 4%))}
+.view-shot.is-wait{background:linear-gradient(transparent calc(var(--at) + 3%),var(--tone) calc(var(--at) + 12%))}
+.js .view-shot::before{content:"";position:absolute;inset:0;background:var(--soft) 0 0/100% 100% no-repeat}
+.js .view-shot.is-go:not(.is-wait)::before{opacity:0;transition:opacity .2s .6s}
+.js .view-shot picture{display:block;position:relative;height:100%;transition:opacity .6s}
+.js .view-shot.is-wait picture{opacity:0}
+@media (max-aspect-ratio:11/10){.js .view-shot::before{background-image:var(--soft-tall)}}
 /* the open land comes slowly nearer */
 .view-shot img{transition:transform 1.2s var(--rise)}
 .is-on .view-shot img{transform:scale(1.045);transition:transform 14s linear}
