@@ -398,4 +398,6 @@
   .js .wall-a{grid-area:1/1}.js .wall-b{grid-area:1/2}.js .wall-c{grid-area:1/3}.js .wall-d{grid-area:2/3}.js .wall-e{grid-area:3/3}.js .wall-f{grid-area:4/1}.js .wall-g{grid-area:4/2}.js .wall-h{grid-area:4/3}.js :is(.wall-i,.wall-j){display:none}
   .js .wall-title{font-size:min(17.5vw,11*var(--s));bottom:calc(var(--under) + 5*var(--s))}
 }
+/* a phone held sideways: a shorter pin, and the line under the figure may wrap */
+@media (max-height:480px) and (orientation:landscape){.js .land-pin::before{height:34px}.js .land-pin span{bottom:30px;font-size:15px;padding:4px 14px 5px}.js .land-of{white-space:normal;width:7.5em;line-height:1.2}.js .land-spot span{right:auto;left:12px;top:12px;padding:4px 14px 5px}.js .land-spot b{font-size:15px}.js .land-spot small{display:none}}
 @media (prefers-reduced-transparency:reduce){.land-bar,.land-tabs,.land-figures,.eats-words,.other-bar,.hold{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}

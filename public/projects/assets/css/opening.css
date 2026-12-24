@@ -86,13 +86,13 @@ html:not(.is-below) .menu-back{color:#fff}
 .view-country.is-next{z-index:1}
 /* the light over each region: deep at the top, another colour behind the ridge */
 .view-light{position:absolute;inset:0;opacity:0;--fit:0 0/100% calc(var(--ridge)*1.5) no-repeat}
-.view-light.valley{background:linear-gradient(#0d47a6,#1f72d4 18%,#4a99ea 38%,#86bff5 54%,#c2e2fb 68%) var(--fit) #c2e2fb}
-.view-light.hills{background:linear-gradient(#123f9e,#2e6cd4 18%,#6f8ce2 37%,#c896c8 51%,#ffa58a 62%,#ffc296 72%) var(--fit) #ffc296}
-.view-light.bay{background:linear-gradient(#065a86,#0c86ae 18%,#33adc4 38%,#7fd0cd 54%,#d3edd2 68%) var(--fit) #d3edd2}
-.view-light.peaks{background:linear-gradient(#0c3f98,#1c63cc 18%,#4a90ea 40%,#86b8f5 58%,#c0dafb 72%) var(--fit) #c0dafb}
-.view-light.lake{background:linear-gradient(#0f4aa2,#2a77d6 18%,#5fa2ea 37%,#a9c6e6 51%,#ffd9a0 66%) var(--fit) #ffd9a0}
-.view-light.jambi{background:linear-gradient(#065c80,#118aa2 18%,#46b0ae 37%,#9acfb2 52%,#ecdf9f 66%) var(--fit) #ecdf9f}
-.view-light.bengkulu{background:linear-gradient(#143f92,#3b6dcd 18%,#8390dc 37%,#d69cc0 51%,#ffba8c 66%) var(--fit) #ffba8c}
+.view-light.valley{background:linear-gradient(#0a3f9c,#155fca 18%,#2a7ae0 36%,#4a93ea 50%,#7ab6f3 60%,#b5dafa 71%) var(--fit) #b5dafa}
+.view-light.hills{background:linear-gradient(#0f3a98,#2459cb 18%,#5a6bd6 34%,#9461bf 46%,#cf6a92 56%,#f98a6c 64%,#ffb184 75%) var(--fit) #ffb184}
+.view-light.bay{background:linear-gradient(#045480,#077ba4 18%,#1492b0 36%,#229db0 50%,#74cdc6 62%,#cdebd0 73%) var(--fit) #cdebd0}
+.view-light.peaks{background:linear-gradient(#0a3790,#1656c2 18%,#2f74de 38%,#5490e8 52%,#8bb8f4 62%,#c4dcfb 73%) var(--fit) #c4dcfb}
+.view-light.lake{background:linear-gradient(#0c4299,#1f68cc 18%,#3f80d8 34%,#7b83c8 46%,#b98aa6 54%,#f0a878 62%,#ffd08a 73%) var(--fit) #ffd08a}
+.view-light.jambi{background:linear-gradient(#045274,#0b7690 18%,#1a8e98 34%,#3a9a8c 47%,#86a968 57%,#e2bf62 65%,#f6d68e 75%) var(--fit) #f6d68e}
+.view-light.bengkulu{background:linear-gradient(#10378a,#2f5cc4 18%,#6a6fd0 34%,#a069b6 46%,#d9769a 56%,#fb9a78 64%,#ffc095 75%) var(--fit) #ffc095}
 
 .view-name{--big:min(24.6vw,calc(49*var(--s)),calc((var(--ridge) + calc(4*var(--s)) - 84px)/.72));--low:calc(4*var(--s));position:absolute;inset:0 0 auto;height:calc(var(--ridge) + 64px);overflow:hidden;overflow:clip;pointer-events:none;visibility:hidden;text-align:center;white-space:nowrap}
 .indonesia .view-name{--big:min(21.3vw,calc(49*var(--s)),calc((var(--ridge) + calc(4*var(--s)) - 84px)/.72))}
@@ -149,7 +149,7 @@ html:not(.js) .view-tag{position:static;width:auto;height:auto}html:not(.js) .vi
 @media (max-height:480px) and (min-aspect-ratio:11/10){.view-tag{--text:17px;--nh:25.2px;--bar:calc(41px + var(--text));--big-name:21px;--shrink:.62;--free:80px}.view-say{left:22px;font-size:13px}.view-tag em{right:6px;width:46px;height:46px;margin-top:-23px}.view-arrow{width:21px}.is-on .view-tag a{border-radius:29px}.is-on .view-tag b{transform:translate(10px,calc(-50% - 1px - var(--text)/2)) scale(1)}}
 @media (max-aspect-ratio:11/10){
   .view{--ridge:calc(var(--h)*.5);--dip:5.4vw;--type:min(23.9vw,calc(16.8*var(--s)))}
-  .is-indonesia{--dip:.9vw}.view-sky{--sun:38.5%;--wide-glow:150%}.view-land.indonesia{--sx:46.5%;--sw:31%}
+  .is-indonesia{--dip:.9vw}.view-sky{--sun:38.5%;--wide-glow:150%}.view-light{--fit:0 0/100% calc(var(--ridge)*1.72) no-repeat}.view-land.indonesia{--sx:46.5%;--sw:31%}
   .view-land.morocco{--shape:.849;--peak:.1728}.morocco .view-back{height:83.77%}.morocco .view-front{top:54.974%}.morocco .view-mist{top:30%;height:9%}
   /* below the photo, seen only while the toolbar is folded away and under an iPhone's address bar: the clay goes on, and so does the tea field */
   .view-land::after{content:"";position:absolute;inset-inline:0}
