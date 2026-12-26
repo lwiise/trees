@@ -59,7 +59,7 @@ export const projects = {
   list: 'Our projects', down: 'Go to the regions of Morocco',
   photos: [
     { file: 'open-planting', alt: 'A woman in a wide straw hat sets a young tree into the ground in Meribung, Indonesia', w: 1000, h: 1250 },
-    { file: 'open-harvest', alt: 'Two hands full of red coffee cherries', w: 900, h: 900 },
+    { file: 'open-leaf', alt: 'Two hands hold the first leaves of a young tree', w: 900, h: 900 },
     { file: 'open-seedlings', alt: 'Hundreds of young trees in a nursery, seen from above', w: 1280, h: 960 },
   ],
   note: 'Sample page. Regions that have no name yet show a placeholder photo and text.',

@@ -135,7 +135,6 @@ const regionCard = (c, r, i) => {
 <div class="card-go">${open ? '' : `<span class="card-soon" role="status" data-say="${esc(ui.soon)}"></span>`}<i>${arrow}</i></div></li>`;
 };
 const countryPart = (c) => `<section class="country ${c.slug}" id="${c.slug}" data-land="${c.slug}" aria-labelledby="${c.slug}-name">
-<div class="country-rings" aria-hidden="true"><img src="${assets}cards/rings-${c.slug}.webp" srcset="${assets}cards/rings-${c.slug}-small.webp 800w, ${assets}cards/rings-${c.slug}.webp 1400w" sizes="(max-width:39.99rem) 107vw, 112vw" width="1400" height="1589" alt="" loading="lazy" decoding="async"></div>
 <h2 class="country-name" id="${c.slug}-name">${c.name}</h2>
 <ul class="cards">
 ${c.regions.map((r, i) => regionCard(c, r, i)).join('\n')}

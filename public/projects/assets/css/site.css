@@ -84,4 +84,4 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 .fill{color:transparent;background:linear-gradient(var(--deep),var(--deep)) no-repeat 0 0/calc(var(--p,1)*100%) 100%,linear-gradient(rgba(7,77,67,.36),rgba(7,77,67,.36));-webkit-background-clip:text;background-clip:text}
 @media (forced-colors:active){.fill{color:CanvasText;background:none}}
 @media (max-width:39.99rem){.leave-links{display:grid;grid-template-columns:repeat(2,max-content);column-gap:2.5rem}}
-@media (max-width:39.99rem){.has-cart .menu-logo{width:25px;overflow:hidden;overflow:clip visible}.has-cart .cart{max-width:none;white-space:nowrap}}
+@media (max-width:39.99rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}.has-cart .cart{max-width:none;white-space:nowrap}}

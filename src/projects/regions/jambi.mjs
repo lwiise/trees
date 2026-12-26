@@ -5,7 +5,7 @@
 //   2. put its films and photos into public/projects/assets/<slug>/ (same names, see "Films and photos" in the README),
 //   3. add it to "pages" in content.mjs. Its card on the projects page then becomes a link.
 //
-// todo('...')  a text that is still to come. It shows with a dotted underline (see showMarks in content.mjs).
+// todo('...')  a text that is still to come. It shows in a softer colour (see showMarks in content.mjs).
 const todo = (text) => ({ todo: text });
 
 export default {
@@ -26,7 +26,7 @@ export default {
     steps: [
       { title: 'Indonesia', text: 'Thousands of islands along the equator, home to some of the largest rainforests on earth.' },
       { title: 'Jambi', tag: 'Indonesia', text: 'A province on the island of Sumatra. It reaches from the mountains in the west to the sea in the east.' },
-      { title: 'Meribung', tag: 'Jambi, Indonesia', text: 'A village among limestone hills. This is where the trees are planted.', more: todo('More planting areas') },
+      { title: 'Meribung', tag: 'Jambi, Indonesia', text: 'A village among limestone hills. This is where the trees are planted.', more: todo('More planting areas to come') },
     ],
   },
 
@@ -37,7 +37,7 @@ export default {
     facts: [
       { icon: 'where', label: 'Where', text: 'Meribung, in Jambi, on the island of Sumatra' },
       { icon: 'threats', label: 'Main threats', text: 'Oil palm, mining and fires' },
-      { icon: 'trees', label: 'Trees planted', text: todo('The names of the trees') },
+      { icon: 'trees', label: 'Trees planted', text: todo('Tree names to come') },
       { icon: 'people', label: 'Beneficiaries', text: 'The families of Meribung' },
       { icon: 'map', label: 'GPS map', text: '2.66° S, 102.46° E' },
     ],
@@ -49,7 +49,7 @@ export default {
       'In 2006, natural forest covered 40% of Jambi. In 2017, it was 22%.',
       'Oil palm, mining and fires took much of it. Without trees, rain washes the soil off the slopes, and the fields give less.',
       'In Meribung, families raise young trees in a nursery and plant them on their own land, by hand.',
-      todo('A few words about the local partner'),
+      todo('Words about the local partner to come'),
     ],
     photo: { file: 'path', alt: 'Two men walk up a path, seen from behind. One carries a basket of seedlings on his back' },
     wide: { file: 'wide', alt: 'Two hands set a young tree with its roots in earth into the ground' },
@@ -76,7 +76,7 @@ export default {
   quote: {
     standIn: true,
     text: 'Here the local partner will tell, in their own words, what these trees mean to the people of Meribung.',
-    by: todo('Name, title, organization'),
+    by: todo('Name, title and organization to come'),
   },
 
   numbers: {
@@ -116,13 +116,13 @@ export default {
     currency: null, // for example 'USD'. Needed as soon as a species has a price
     // price: a number for one tree. season: for example 'November to January'
     species: [
-      { name: todo('Broad leaves'), photo: 'young-leaf', focus: '62% 50%', price: null, season: null },
-      { name: todo('Feathery leaves'), photo: 'feathery', focus: '34% 40%', price: null, season: null },
-      { name: todo('Pointed leaves'), photo: 'nursery', focus: '52% 55%', price: null, season: null },
+      { name: todo('Tree 1, name to come'), photo: 'young-leaf', focus: '62% 50%', price: null, season: null },
+      { name: todo('Tree 2, name to come'), photo: 'feathery', focus: '34% 40%', price: null, season: null },
+      { name: todo('Tree 3, name to come'), photo: 'nursery', focus: '52% 55%', price: null, season: null },
     ],
   },
 
-  note: 'Sample page. Words with dots under them are still to come.',
+  note: 'Sample page. Facts marked “to come” are still to come.',
   sources: [{ text: 'Forest in Jambi: World Bank, 2021', href: 'https://documents1.worldbank.org/curated/en/118101636014904768/pdf/Concept-Project-Information-Document-PID-ID-Jambi-Emission-Reduction-Results-Project-P175144.pdf' }],
   // Photos by others, free to use as long as their names stay here. All were cropped and made a little brighter
   credits: [

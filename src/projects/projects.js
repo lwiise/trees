@@ -16,7 +16,7 @@
     const line = innerHeight * .55, now = countries.reduce((found, c) => (c.getBoundingClientRect().top < line ? c : found), countries[0]).id, box = lands.getBoundingClientRect();
     root.classList.toggle('in-lands', box.top < innerHeight * .3 && box.bottom > innerHeight * .3);
     root.classList.toggle('in-regions', box.top < innerHeight * .3 && box.bottom > innerHeight);
-      if (now === here) return;
+    if (now === here) return;
     here = now;
     for (const a of links) a.dataset.land === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
   };

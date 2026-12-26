@@ -31,7 +31,8 @@ export const regionPage = (r, at, kit) => {
   /* one drawing of the land for all maps of the page. "size": how large a dot is, in units of the map */
   const land = `<svg class="sr" aria-hidden="true"><defs><path id="land" d="${shape(provinces.filter((f) => f !== lit))}"/><path id="region" d="${shape([lit])}"/></defs></svg>`;
   const view = { country: [2, 6, 474, 178], ...r.map.views };
-  const map = (box, size, { label = '', cls = '' } = {}) => `<svg class="map ${cls}" viewBox="${box.join(' ')}" role="img" aria-label="${esc(put(ui.mapOf, { region: r.name, country: r.country }))}"><use class="map-land" href="#land"/><use class="map-region" href="#region"/>${r.map.areas.map((a) => `<g class="map-area" transform="translate(${X(a.at[0]).toFixed(1)} ${Y(a.at[1]).toFixed(1)}) scale(${size})"><circle class="map-ring" r="14"/><circle class="map-dot" r="6"/>${label === 'area' ? `<text y="-20">${esc(a.name)}</text>` : ''}</g>`).join('')}</svg>`;
+  const ends = shape([lit]).match(/-?[\d.]+ -?[\d.]+/g).map((v) => v.split(' ').map(Number)), middle = [0, 1].map((k) => ((Math.min(...ends.map((v) => v[k])) + Math.max(...ends.map((v) => v[k]))) / 2).toFixed(1));
+  const map = (box, size, { label = '', cls = '' } = {}) => `<svg class="map ${cls}" viewBox="${box.join(' ')}" role="img" aria-label="${esc(put(ui.mapOf, { region: r.name, country: r.country }))}"><use class="map-land" href="#land"/><use class="map-region" href="#region"/>${r.map.areas.map((a) => `<g class="map-area" transform="translate(${X(a.at[0]).toFixed(1)} ${Y(a.at[1]).toFixed(1)}) scale(${size})"><circle class="map-ring" r="14"/><circle class="map-dot" r="6"/>${label === 'area' ? `<text y="-20">${esc(a.name)}</text>` : ''}</g>`).join('')}${label === 'area' ? `<g class="map-area is-name" transform="translate(${middle.join(' ')}) scale(${size})"><text y="-22">${esc(r.name)}</text></g>` : ''}</svg>`;
 
   /* ---------- 1. Opening: country, region, and the map beside them ---------- */
   const [x, y, w] = view.island;
@@ -75,16 +76,16 @@ ${hold}
 </section>`;
 
   /* ---------- 6. How we work: the names on the left, film and words on the right ---------- */
-  const how = `<section class="how" data-how aria-label="${ui.howWeWork}">
+  const how = `<section class="how" data-how aria-labelledby="how-title">
 <div class="how-stage">
-<div class="how-card"><p class="label">${ui.howWeWork}</p><ol class="how-names">${r.chapters.map((c, i) => `<li><button type="button"${i ? '' : ' aria-current="true"'}>${esc(c.title)}</button></li>`).join('')}</ol></div>
+<div class="how-card"><h2 class="label" id="how-title">${ui.howWeWork}</h2><ol class="how-names">${r.chapters.map((c, i) => `<li><button type="button"${i ? '' : ' aria-current="true"'}>${esc(c.title)}</button></li>`).join('')}</ol></div>
 <div class="how-films">${r.chapters.map((c, i) => `<article class="how-film${i ? '' : ' is-on'}"><div class="how-cut">${film(c.film, c.alt)}</div><div class="how-text"><h3>${esc(c.title)}</h3>${para(c.text)}</div></article>`).join('')}</div>
 ${hold}
 </div>
 </section>`;
 
   /* ---------- 7. The partner ---------- */
-  const voice = `<section class="voice"><figure class="voice-in" data-read><blockquote><p><span class="fill">${r.quote.standIn ? esc(r.quote.text) : `“${esc(r.quote.text)}”`}</span></p></blockquote>
+  const voice = `<section class="voice"><figure class="voice-in rises"><blockquote><p>${r.quote.standIn ? esc(r.quote.text) : `“${esc(r.quote.text)}”`}</p></blockquote>
 <figcaption>${para(r.quote.by)}</figcaption></figure></section>`;
 
   /* ---------- 8. The numbers ---------- */
@@ -92,18 +93,18 @@ ${hold}
 <h2 id="count-title" class="sr">${esc(r.numbers.title)}</h2>
 <dl class="count-cards">${r.numbers.cards.map((c) => `<div class="rises${/^\d/.test(plain(c.value)) ? '' : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${text(c.value)}</dd></div>`).join('')}</dl></section>`;
 
-  /* ---------- 9. The hadith, over one wildlife photo. The words light up while they are read ---------- */
-  const eats = `<section class="eats" data-read aria-label="${esc(hadith.source)}"><div class="eats-photo">${full(r.wildlife)}</div>
-<div class="eats-words"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div></section>`;
+  /* ---------- 9. The hadith, over one wildlife photo ---------- */
+  const eats = `<section class="eats" aria-label="${esc(hadith.source)}"><div class="eats-photo">${full(r.wildlife)}</div>
+<div class="eats-words"><blockquote><p>${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</p></blockquote><p class="eats-source">${hadith.source}</p></div></section>`;
 
   /* ---------- 10. The wall of photos ---------- */
   const shots = r.gallery.photos; if (shots.length > 10) fail('the wall holds ten photos at most.');
   const by = (file) => { const c = r.credits.find((k) => k.file === file); return c ? ` data-by="${esc(put(ui.photoBy, { name: `${c.by}, ${c.licence}` }))}"` : ''; };
-  const wall = `<section class="wall" data-wall aria-label="${esc(r.gallery.title)}">
+  const wall = `<section class="wall" aria-labelledby="wall-title">
 <div class="wall-stage">
-<ul class="wall-tiles"><li class="wall-tile wall-main"><div class="wall-film">${film(r.gallery.film, r.gallery.filmAlt, { once: true })}</div></li>
+<h2 class="wall-title" id="wall-title">${esc(r.gallery.title)}</h2>
+<ul class="wall-tiles"><li class="wall-tile wall-main"><div class="wall-film" data-near>${film(r.gallery.film, r.gallery.filmAlt, { once: true })}</div></li>
 ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button type="button" data-shot="${i}" data-full="${own}${p.file}.webp"${has(`${p.file}.avif`) ? ` data-fine="${own}${p.file}.avif"` : ''} data-caption="${esc(p.caption)}"${by(p.file)} aria-label="${ui.enlarge} ${esc(p.caption)}">${photo(p, { vw: '(max-aspect-ratio:1/1) 46vw, 24vw' })}</button></li>`).join('\n')}</ul>
-<h2 class="wall-title">${esc(r.gallery.title)}</h2>
 </div>
 </section>
 <dialog class="light" data-light aria-label="${ui.gallery}"><button type="button" class="light-btn light-close" data-close aria-label="${ui.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -119,8 +120,8 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
 <fieldset class="plant-kinds"><legend class="sr">${ui.species}</legend>${r.plant.species.map(species).join('\n')}</fieldset>
 <div class="plant-bar"><div class="plant-many"><label class="label" for="qty">${ui.howMany}</label><div class="plant-step"><button type="button" data-less aria-label="${ui.fewer}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><input id="qty" name="quantity" type="text" inputmode="numeric" autocomplete="off" value="1" maxlength="5"><button type="button" data-more aria-label="${ui.more}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
 <fieldset class="plant-whom"><legend class="label">${ui.who}</legend><div class="plant-who"><label><input type="radio" name="for" value="me" checked><span>${ui.forMe}</span></label><label><input type="radio" name="for" value="gift"><span>${ui.asGift}</span></label></div></fieldset>
-<button class="plant-add" type="submit"><span data-add>${put(ui.script.add, { trees: put(ui.script.tree, { n: 1 }) })}</span> <span data-total></span></button>
-<div class="plant-gift" data-gift hidden><label>${ui.theirName}<input type="text" name="to" autocomplete="off" aria-describedby="to-error"><span class="plant-error" id="to-error" role="alert" hidden></span></label><label>${ui.yourName}<input type="text" name="from" autocomplete="off"></label><label>${ui.message} ${ui.optional}<input type="text" name="message" maxlength="200" autocomplete="off"></label></div></div>
+<div class="plant-gift" data-gift hidden><label>${ui.theirName}<input type="text" name="to" autocomplete="off" aria-describedby="to-error"><span class="plant-error" id="to-error" role="alert" hidden></span></label><label>${ui.yourName}<input type="text" name="from" autocomplete="off"></label><label>${ui.message} ${ui.optional}<input type="text" name="message" maxlength="200" autocomplete="off"></label></div>
+<button class="plant-add" type="submit"><span data-add>${put(ui.script.add, { trees: put(ui.script.tree, { n: 1 }) })}</span> <span data-total></span></button></div>
 <p class="plant-done" data-done role="status"></p><p class="plant-small">${ui.sampleOnly}</p>
 </form></section>`;
 
