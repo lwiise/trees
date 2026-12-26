@@ -57,7 +57,7 @@ for name in ('morocco', 'morocco-village', 'indonesia'):
     found[name] = [soft(name, 72, ()), soft(f'{name}-phone', 48, ())]
 # the page of a region, and the last photos of the projects page
 for file in sorted(photos.parent.glob('*/*.webp')):
-    if file.parent.name not in ('opening', 'photos') and not file.stem.endswith(('-small', 'edge', 'edge-tall')) and file.parent.name + '/' + file.stem != 'ending/hands':
+    if file.parent.name not in ('opening', 'photos') and not file.stem.startswith('rings') and not file.stem.endswith(('-small', 'edge', 'edge-tall')) and file.parent.name + '/' + file.stem != 'ending/hands':
         found[f'{file.parent.name}/{file.stem}'] = [tiny(file, 14 if file.stem.endswith(('tall', 'phone')) else 24)]
 found['ending/hands'] = [soft('../ending/hands', 40, (0, .35, .7), 4)]
 found['goal'] = [plain('nursery', 60), plain('one', 72, 14), plain('one-phone', 48, 8)]

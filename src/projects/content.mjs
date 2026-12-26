@@ -9,15 +9,6 @@ export const showMarks = true;
 const todo = (text) => ({ todo: text });
 
 export const site = {
-  // Still open: one goal for both countries, or one for each.
-  goal: { first: ['It starts', 'with one.'], label: 'Our goal', value: 1000000, unit: 'trees' },
-  // The founding hadith, exactly as supplied. Do not edit or re-type it. The home page carries another translation (src/lib/tpi-brand.ts).
-  founding: {
-    says: ['The Prophet Muhammad ', 'ﷺ', ' said:'],
-    before: '“If the Final Hour comes while one of you has a sapling in his hand, and he is able to plant it before the Hour comes, ',
-    then: 'then', middle: ' let him ', plant: 'plant it', after: '.”',
-    source: 'Musnad Ahmad',
-  },
   // Exactly as supplied. Do not edit or re-type it.
   hadith: {
     before: 'Allah\'s Messenger (', honorific: 'ﷺ', after: ') said, “There is none amongst the Muslims who plants a tree or sows seeds, and then a bird, or a person or an animal eats from it, but is regarded as a charitable gift for him.”',
@@ -34,30 +25,28 @@ export const menu = [
 ];
 
 /* ---------- Page A: all projects ----------
-   "view" is what the projects page shows of a region: its photo, one short line (up to 70 letters) and, once it is known, its real name.
-   The photo files are assets/opening/<country>-<photo>.webp and the same with -phone. The first region of a country has the country's opening picture.
-   Their measurements are in data/views.json. A region with a page of its own (see "pages") needs a "slug", and becomes a link to it.
-   "card" puts a region under "Other projects" on the pages of the other regions. */
+   One entry per region: its photo (public/projects/assets/cards), name, place and one short sentence.
+   "view" is what the pages of the other regions show of it under "Other projects" ("card: true"). */
 export const countries = [
   {
     slug: 'morocco', name: 'Morocco',
     view: 'A large palm grove in the Draa valley, Morocco, between an old village of red earth and mountains in soft evening light',
     regions: [
-      { view: { line: 'Palm grove and old village' } },
-      { view: { photo: 'valley', line: 'Green valley under snow peaks', alt: 'A green valley with a river near Asni, Morocco, with snow peaks of the High Atlas behind the hills', card: true } },
-      { view: { photo: 'lake', line: 'Blue lake among the fields', alt: 'A blue lake near Taounate, Morocco, between low mountains, fields and trees' } },
-      { view: { photo: 'hills', line: 'Red hills and terraced fields', alt: 'Red hills with small terraced fields in the Atlas mountains, Morocco', card: true } },
-      { view: { photo: 'peaks', line: 'Snow peaks above green terraces', alt: 'Snow peaks of the Atlas mountains above green terraces and trees near Tachdirt, Morocco' } },
-      { view: { photo: 'bay', line: 'Bay on the Atlantic coast', alt: 'The bay of Imsouane, Morocco, seen from above: blue sea, a long beach and a small white and red town' } },
+      { photo: 'palms', intro: 'Palm groves around an old village of red earth.', view: { line: 'Palm grove and old village' } },
+      { photo: 'valley', intro: 'A green river valley below the snow peaks.', view: { photo: 'valley', line: 'Green valley under snow peaks', alt: 'A green valley with a river near Asni, Morocco, with snow peaks of the High Atlas behind the hills', card: true } },
+      { photo: 'lake', intro: 'Fields and trees beside a wide blue lake.', view: { photo: 'lake', line: 'Blue lake among the fields', alt: 'A blue lake near Taounate, Morocco, between low mountains, fields and trees' } },
+      { photo: 'hills', intro: 'Red hills with small fields in between.', view: { photo: 'hills', line: 'Red hills and terraced fields', alt: 'Red hills with small terraced fields in the Atlas mountains, Morocco', card: true } },
+      { photo: 'peaks', intro: 'Green terraces high in the mountains.', view: { photo: 'peaks', line: 'Snow peaks above green terraces', alt: 'Snow peaks of the Atlas mountains above green terraces and trees near Tachdirt, Morocco' } },
+      { photo: 'bay', intro: 'Dry slopes above the Atlantic coast.', view: { photo: 'bay', line: 'Bay on the Atlantic coast', alt: 'The bay of Imsouane, Morocco, seen from above: blue sea, a long beach and a small white and red town' } },
     ],
   },
   {
     slug: 'indonesia', name: 'Indonesia',
     view: 'Green hills in West Java, Indonesia, with trees and tea fields, as the sun comes up behind the ridge',
     regions: [
-      { view: { line: 'Tea hills at sunrise' } },
-      { slug: 'jambi', view: { name: 'Jambi', photo: 'jambi', line: 'Meribung, green fields under misty hills', alt: 'Meribung in Jambi, Indonesia, seen from above: red roofs and a winding road between green fields, under hills in the mist', card: true } },
-      { view: { name: 'Bengkulu', photo: 'bengkulu', line: 'Cinta Makmur, planting beside the forest', alt: 'A man digs a hole for a tree in Cinta Makmur, Bengkulu, Indonesia. In front of him waits the sapling with its roots in earth', card: true } },
+      { slug: 'jambi', photo: 'jambi', place: 'Meribung', intro: 'Green fields and forest under misty hills.', view: { name: 'Jambi', photo: 'jambi', line: 'Meribung, green fields under misty hills', alt: 'Meribung in Jambi, Indonesia, seen from above: red roofs and a winding road between green fields, under hills in the mist', card: true } },
+      { photo: 'bengkulu', place: 'Cinta Makmur', intro: 'New trees go into the ground beside the forest.', view: { name: 'Bengkulu', photo: 'bengkulu', line: 'Cinta Makmur, planting beside the forest', alt: 'A man digs a hole for a tree in Cinta Makmur, Bengkulu, Indonesia. In front of him waits the sapling with its roots in earth', card: true } },
+      { photo: 'tea', intro: 'Tea hills in the first light of the day.', view: { line: 'Tea hills at sunrise' } },
     ],
   },
 ];
@@ -65,10 +54,15 @@ export const countries = [
 export const projects = {
   title: 'Projects | Then Plant It',
   description: 'Where Then Plant It plants trees: Morocco and Indonesia, region by region.',
-  heading: 'Where we plant',
-  handsAlt: 'Two hands hold out a young tree with earth around its roots',
-  walkAlt: 'Four people walk home in a row past young trees, with baskets and seedlings on their backs, in Bengkulu, Indonesia',
-  note: 'Sample page. Regions that have no name yet show a placeholder photo.',
+  label: 'Projects', heading: ['Where', 'we plant'],
+  intro: 'We start in two countries, Morocco and Indonesia. Choose a region and see the place your tree will grow.',
+  list: 'Our projects', down: 'Go to the regions of Morocco',
+  photos: [
+    { file: 'open-planting', alt: 'A woman in a wide straw hat sets a young tree into the ground in Meribung, Indonesia', w: 1000, h: 1250 },
+    { file: 'open-harvest', alt: 'Two hands full of red coffee cherries', w: 900, h: 900 },
+    { file: 'open-seedlings', alt: 'Hundreds of young trees in a nursery, seen from above', w: 1280, h: 960 },
+  ],
+  note: 'Sample page. Regions that have no name yet show a placeholder photo and text.',
 };
 
 /* ---------- Page B: the pages of single regions ----------
@@ -83,7 +77,7 @@ export const soon = {
 
 /* ---------- labels, buttons and messages ---------- */
 export const ui = {
-  skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', plantTree: 'Plant a tree',
+  skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', menu: 'Menu', plantTree: 'Plant a tree',
   regions: 'regions', otherProjects: 'Browse other projects', allProjects: 'All projects', soon: 'Page coming soon', howWeWork: 'How we work here',
   pause: 'Pause the film',
   species: 'Which tree', price: '{price} per tree', priceToCome: todo('Price and season to come'), season: 'Planted {season}', howMany: 'How many trees', fewer: 'One tree fewer', more: 'One tree more',
