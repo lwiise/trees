@@ -90,12 +90,14 @@ ${say}
 </body>
 </html>
 `;
-const top = (plantHref, path) => `<header class="top"><nav class="menu glass" data-lens="18 28 3" aria-label="${ui.mainNav}">
-${path === home ? '' : `<a class="menu-back" href="${home}" aria-label="${ui.allProjects}">${dots}</a>\n`}<a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a>
-<ul class="menu-links">${menu.map((m) => `<li><a href="${m.href}"${m.href === path ? ' aria-current="page"' : path.startsWith(m.href) ? ' aria-current="true"' : ''}>${m.label}</a></li>`).join('')}</ul>
+const top = (plantHref, path, extra = '') => { const links = menu.map((m) => `<li><a href="${m.href}"${m.href === path ? ' aria-current="page"' : path.startsWith(m.href) ? ' aria-current="true"' : ''}>${m.label}</a></li>`).join(''); return `<header class="top"><nav class="menu" aria-label="${ui.mainNav}">
+<a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a>
+<ul class="menu-links">${links}</ul>
 <p class="cart" data-cart hidden></p>
-<a class="menu-plant" href="${plantHref}">${ui.plantTree}</a>
-</nav></header>`;
+${extra}<a class="menu-plant" href="${plantHref}">${ui.plantTree}</a>
+<button class="menu-more" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="${ui.menu}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/></svg></button>
+<div class="menu-panel" id="menu-panel"><ul>${links}</ul></div>
+</nav></header>`; };
 
 const key = (c, r) => `${c.slug}/${r.slug}`, ready = (c, r) => Boolean(r.slug && pages[key(c, r)]);
 /* ---------- Page A: all projects ---------- */
@@ -113,13 +115,14 @@ const cardPhoto = ({ file, alt, w = 1280, h = 960 }, sizes, how) => {
   return `<picture class="soft" style="${softly(`cards/${file}`).slice(1)}"><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img ${how} srcset="${set('webp')}" sizes="${sizes}" src="${assets}cards/${file}.webp" width="${w}" height="${h}" alt="${esc(alt)}"></picture>`;
 };
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+const pin = '<svg viewBox="0 0 16 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Zm0 4.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5Z"/></svg>';
 const landLinks = (cls, numbers) => `<ul class="${cls}">${countries.map((c, i) => `<li><a href="#${c.slug}" data-land="${c.slug}"${i ? '' : ' aria-current="true"'}>${numbers ? `<i aria-hidden="true">${i + 1}</i>` : ''}<span>${c.name}</span></a></li>`).join('')}</ul>`;
 
 const opening = () => `<section class="open" aria-labelledby="open-title">
 <div class="open-words"><p class="open-label">${esc(projects.label)}</p>
 <h1 id="open-title">${projects.heading.map((l) => `<span><span>${esc(l)}</span></span>`).join(' ')}</h1>
 <p class="open-intro">${esc(projects.intro)}</p></div>
-<div class="open-photos">${projects.photos.map((p, i) => `<div class="open-photo is-${i + 1}" data-drift="${[-.1, -.24, -.15][i]}"><div>${cardPhoto(p, '(max-width:48rem) 46vw, 24vw', i ? 'fetchpriority="low"' : 'fetchpriority="high"')}</div></div>`).join('')}</div>
+<div class="open-photos">${projects.photos.map((p, i) => `<div class="open-photo is-${i + 1}"><div>${cardPhoto(p, '(max-width:48rem) 46vw, 24vw', i ? 'fetchpriority="low"' : 'fetchpriority="high"')}</div></div>`).join('')}</div>
 <a class="open-down" href="#${countries[0].slug}" aria-label="${esc(projects.down)}">${arrow}</a>
 </section>`;
 const regionCard = (c, r, i) => {
@@ -127,26 +130,24 @@ const regionCard = (c, r, i) => {
   const words = `<span>${esc(name)}</span>`;
   return `<li class="card" id="${c.slug}-region-${i + 1}" style="--k:${i % 3}"><div class="card-photo">${cardPhoto({ file: r.photo, alt: r.view.alt ?? c.view }, '(min-width:64rem) 25vw, (min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div>
 <div class="card-words"><h3>${open ? `<a class="card-link" href="${home}${key(c, r)}/">${words}</a>` : `<button class="card-link" type="button">${words}</button>`}</h3>
-<p class="card-place"><svg viewBox="0 0 16 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Zm0 4.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5Z"/></svg>${esc(r.place ? `${r.place}, ${c.name}` : c.name)}</p>
+<p class="card-place">${pin}${esc(r.place ? `${r.place}, ${c.name}` : c.name)}</p>
 <p class="card-intro">${esc(r.intro)}</p></div>
 <div class="card-go">${open ? '' : `<span class="card-soon" role="status" data-say="${esc(ui.soon)}"></span>`}<i>${arrow}</i></div></li>`;
 };
 const countryPart = (c) => `<section class="country ${c.slug}" id="${c.slug}" data-land="${c.slug}" aria-labelledby="${c.slug}-name">
 <div class="country-rings" aria-hidden="true"><img src="${assets}cards/rings-${c.slug}.webp" srcset="${assets}cards/rings-${c.slug}-small.webp 800w, ${assets}cards/rings-${c.slug}.webp 1400w" sizes="(max-width:39.99rem) 107vw, 112vw" width="1400" height="1589" alt="" loading="lazy" decoding="async"></div>
-<h2 class="country-name" id="${c.slug}-name" aria-label="${c.name}"><span aria-hidden="true">${[...c.name].map((l, i) => `<i style="--i:${i}">${l}</i>`).join('')}</span></h2>
+<h2 class="country-name" id="${c.slug}-name">${c.name}</h2>
 <ul class="cards">
 ${c.regions.map((r, i) => regionCard(c, r, i)).join('\n')}
 </ul>
 </section>`;
 
 const projectsPage = () => {
-  const plant = `${home}${Object.keys(pages)[0]}/#plant`, links = menu.map((m) => `<li><a href="${m.href}"${m.href === home ? ' aria-current="page"' : ''}>${m.label}</a></li>`).join('');
+  const plant = `${home}${Object.keys(pages)[0]}/#plant`;
   return page({
-    path: home, title: projects.title, description: projects.description, sky: '#a9d8fb', bodyClass: 'page-projects', css: ['projects'],
-    header: top(plant, home).replace('</nav></header>', () => `${landLinks('menu-lands')}
-<button class="menu-more" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="${ui.menu}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/></svg></button>
-<div class="menu-panel" id="menu-panel"><ul>${links}<li><a class="menu-panel-plant" href="${plant}">${ui.plantTree}</a></li></ul></div>
-</nav></header>`),
+    path: home, title: projects.title, description: projects.description, sky: '#ffffff', bodyClass: 'page-projects', css: ['projects'],
+    header: top(plant, home, `${landLinks('menu-lands')}
+`),
     footer: `<footer class="leave"><div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.filter((m) => m.href !== home).map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="${plant}">${ui.plantTree}</a></li></ul>
 <p class="leave-note">${showMarks ? projects.note : ui.noteWithoutMarks}</p></div></footer>`,
@@ -162,18 +163,15 @@ ${countries.map(countryPart).join('\n')}
 };
 
 /* ---------- Page B: one page for every entry in "pages" ---------- */
-// Under "Other projects": the rest of the same country first, then the other one.
-const othersOf = (c, reg) => [...countries].sort((a, b) => (b === c) - (a === c)).flatMap((x) => x.regions.filter((y) => y !== reg && y.view.card).map((y) => {
-  const i = x.regions.indexOf(y);
-  return { word: y.view.name ?? x.name, name: y.view.name ?? x.name, line: y.view.line, look: y.view.photo ?? x.slug, pic: `opening/${i ? `${x.slug}-${y.view.photo}` : x.slug}-phone`, href: ready(x, y) ? `${home}${key(x, y)}/` : `${home}#${x.slug}-region-${i + 1}` };
-})).slice(0, 3);
+// Under "Other projects": the next region of the same country, then of the other one.
+const nearbyOf = (c, reg) => { const [same, others] = [countries.filter((x) => x === c), countries.filter((x) => x !== c)].map((l) => l.flatMap((x) => x.regions.filter((r) => r !== reg).map((r) => { const i = x.regions.indexOf(r); return { photo: r.photo, alt: r.view.alt ?? x.view, name: r.view.name ?? `Region ${i + 1}`, country: x.name, href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` }; }))); return [same[0], ...others.slice(0, 2)].filter(Boolean); };
 
 /* ---------- what every page that is not open yet shows. close.mjs puts it in their place after the build ---------- */
 const soonPage = () => page({
   path: '/', title: soonWords.title, description: soonWords.description, sky: '#054f78', bodyClass: 'page-soon', css: ['soon'], footer: '',
   first: ahead('indonesia', '110vw'),
   body: `<main id="main">
-<header class="top"><div class="menu glass"><a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a></div></header>
+<header class="top"><div class="menu"><a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a></div></header>
 <div class="soon-words"><h1>${esc(soonWords.heading)}</h1><p>${esc(soonWords.line)}</p></div>
 <div class="soon-land">${openingPhoto('indonesia', countries.find((c) => c.slug === 'indonesia').view, 'fetchpriority="high"', '110vw')}</div>
 <a class="soon-go" href="${home}">${esc(soonWords.button)}</a>
@@ -185,8 +183,8 @@ const out = (p, html) => { const f = join(root, p); mkdirSync(dirname(f), { recu
 writeFileSync(join(root, 'assets/icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -1 165 165">${draw(logoParts.icon, '#6B976D')}</svg>`);
 out('index.html', projectsPage());
 out('soon/index.html', soonPage());
-const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, provinces, hadith: site.hadith };
+const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, provinces, hadith: site.hadith, cardPhoto, arrow, pin };
 for (const [where, entry] of Object.entries(pages)) {
   const c = countries.find((x) => x.regions.some((r) => key(x, r) === where)) ?? fail(`"${where}" is not in the list of countries and regions.`);
-  out(`${where}/index.html`, regionPage(entry, `${home}${where}/`, { ...kit, others: othersOf(c, c.regions.find((r) => key(c, r) === where)) }));
+  out(`${where}/index.html`, regionPage(entry, `${home}${where}/`, { ...kit, nearby: nearbyOf(c, c.regions.find((r) => key(c, r) === where)) }));
 }

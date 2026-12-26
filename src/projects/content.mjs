@@ -79,8 +79,9 @@ export const soon = {
 export const ui = {
   skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', menu: 'Menu', plantTree: 'Plant a tree',
   regions: 'regions', otherProjects: 'Browse other projects', allProjects: 'All projects', soon: 'Page coming soon', howWeWork: 'How we work here',
-  pause: 'Pause the film',
-  species: 'Which tree', price: '{price} per tree', priceToCome: todo('Price and season to come'), season: 'Planted {season}', howMany: 'How many trees', fewer: 'One tree fewer', more: 'One tree more',
+  pause: 'Pause the film', where: 'Where it is', plantingArea: 'Planting area', mapOf: 'Map of {country}. The region of {region} is filled in, and the planting areas are marked',
+  priceRow: 'Price', seasonRow: 'Planting window', toCome: todo('To come'), choose: 'Choose', chosen: 'Chosen', yourName: 'From',
+  species: 'Which tree', howMany: 'How many', fewer: 'One tree fewer', more: 'One tree more',
   who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', optional: '(optional)', sampleOnly: 'Sample only: nothing is sent and nothing is charged.',
   gallery: 'Photos', enlarge: 'Enlarge:', previous: 'Previous photo', next: 'Next photo', close: 'Close',
   noteWithoutMarks: 'Sample page.', sources: 'Sources and photo credits', edited: 'The wildlife photos were cropped and made a little brighter.', photoBy: 'Photo: {name}',

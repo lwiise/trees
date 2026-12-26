@@ -8,4 +8,16 @@
   const add = (item) => { const kept = read(); if (kept.length) cart = kept; cart.push(item); try { sessionStorage.setItem('tpi-cart', JSON.stringify(cart)); } catch { /* private mode: the count lasts for this page */ } show(); };
   show(); addEventListener('pageshow', (e) => { if (e.persisted) { const kept = read(); if (kept.length) cart = kept; show(); } });
   window.tpi = { say, cart: { add } };
+
+  // the line under the header once the page has moved
+  const below = () => document.documentElement.classList.toggle('is-below', scrollY > 8); addEventListener('scroll', below, { passive: true }); below();
+  // the menu on phones
+  const more = document.querySelector('.menu-more'); if (!more) return;
+  const panel = document.getElementById('menu-panel');
+  const open = (yes) => { more.setAttribute('aria-expanded', yes); panel.classList.toggle('is-open', yes); };
+  more.addEventListener('click', () => open(more.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { open(false); more.focus(); } });
+  addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu')) open(false); });
+  panel.addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
+  panel.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('.menu')) open(false); });
 })();
