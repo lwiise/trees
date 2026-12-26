@@ -10,7 +10,9 @@ import { regionPage } from './region.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../public/projects');
 const home = '/projects/', assets = `${home}assets/`;
 const read = (p) => readFileSync(join(here, p), 'utf8');
-const soft = JSON.parse(read('data/soft.json')), provinces = JSON.parse(read('data/indonesia-provinces.json')).features;
+const soft = JSON.parse(read('data/soft.json'));
+// The outlines of a country's regions: data/<name>.json, made of GeoJSON features with a "name"
+const outlines = (name) => JSON.parse(read(`data/${name}.json`)).features;
 
 /* ---------- small helpers ---------- */
 const fail = (message) => { throw new Error(message); };
@@ -22,6 +24,7 @@ const para = (v, cls = '') => { const t = text(v); return t ? `<p${cls ? ` class
 const put = (words, fill) => words.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? all);
 const num = (n) => n.toLocaleString('en-US');
 const money = (n, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency, ...(Number.isInteger(n) ? { maximumFractionDigits: 0 } : {}) }).format(n);
+const degrees = ([x, y]) => `${Math.abs(y).toFixed(2)}° ${y < 0 ? 'S' : 'N'}, ${Math.abs(x).toFixed(2)}° ${x < 0 ? 'W' : 'E'}`;
 const honorific = (sign) => `<span class="honorific" lang="ar">${sign}</span>`;
 
 /* The brand logo, unchanged, split into its parts so that they can arrive one by one. */
@@ -93,10 +96,10 @@ ${say}
 const top = (plantHref, path, extra = '') => { const links = menu.map((m) => `<li><a href="${m.href}"${m.href === path ? ' aria-current="page"' : path.startsWith(m.href) ? ' aria-current="true"' : ''}>${m.label}</a></li>`).join(''); return `<header class="top"><nav class="menu" aria-label="${ui.mainNav}">
 <a class="menu-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="menu-links">${links}</ul>
-<p class="cart" data-cart hidden></p>
+<a class="cart" href="${plantHref}" data-cart hidden></a>
 ${extra}<a class="menu-plant" href="${plantHref}">${ui.plantTree}</a>
 <button class="menu-more" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="${ui.menu}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/></svg></button>
-<div class="menu-panel" id="menu-panel"><ul>${links}</ul></div>
+<div class="menu-panel" id="menu-panel"><ul>${links}<li><a href="${plantHref}">${ui.plantTree}</a></li></ul></div>
 </nav></header>`; };
 
 const key = (c, r) => `${c.slug}/${r.slug}`, ready = (c, r) => Boolean(r.slug && pages[key(c, r)]);
@@ -110,29 +113,40 @@ const ahead = (file, sizes) => `<link rel="preload" as="image" type="image/avif"
 <link rel="preload" as="image" type="image/avif" media="(min-aspect-ratio:1101/1000)" href="${assets}opening/${file}-2160.avif" imagesrcset="${assets}opening/${file}-2160.avif 2160w, ${assets}opening/${file}.avif 3200w" imagesizes="${sizes}" fetchpriority="high">`;
 
 // A photo from the folder "cards", in two sizes
-const cardPhoto = ({ file, alt, w = 1280, h = 960 }, sizes, how) => {
+// "tall": when its own cut for phones (<file>-tall) is shown
+const cardPhoto = ({ file, alt, w = 1280, h = 960 }, sizes, how, tall = '') => {
   const set = (type) => `${assets}cards/${file}-small.${type} ${w / 2 + 80}w, ${assets}cards/${file}.${type} ${w}w`;
-  return `<picture class="soft" style="${softly(`cards/${file}`).slice(1)}"><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img ${how} srcset="${set('webp')}" sizes="${sizes}" src="${assets}cards/${file}.webp" width="${w}" height="${h}" alt="${esc(alt)}"></picture>`;
+  return `<picture class="soft" style="${softly(`cards/${file}`).slice(1)}${tall ? softly(`cards/${file}-tall`).replace('--soft:', '--soft-tall:') : ''}">${tall ? source(`cards/${file}-tall`, tall) : ''}<source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img ${how} srcset="${set('webp')}" sizes="${sizes}" src="${assets}cards/${file}.webp" width="${w}" height="${h}" alt="${esc(alt)}"></picture>`;
 };
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 const pin = '<svg viewBox="0 0 16 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 1a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Zm0 4.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5Z"/></svg>';
 const landLinks = (cls, numbers) => `<ul class="${cls}">${countries.map((c, i) => `<li><a href="#${c.slug}" data-land="${c.slug}"${i ? '' : ' aria-current="true"'}>${numbers ? `<i aria-hidden="true">${i + 1}</i>` : ''}<span>${c.name}</span></a></li>`).join('')}</ul>`;
 
+// Figures that light up one after the other. Who listens to the page hears the whole number
+const digits = (v) => `<span class="sr">${esc(v)}</span><span class="digits" aria-hidden="true">${[...v].map((d, i) => `<i style="--i:${i}">${esc(d)}</i>`).join('')}</span>`;
+const go = `<i class="go" aria-hidden="true">${dots}</i>`;
 const opening = () => `<section class="open" aria-labelledby="open-title">
-<div class="open-words"><p class="open-label">${esc(projects.label)}</p>
-<h1 id="open-title">${projects.heading.map((l) => `<span><span>${esc(l)}</span></span>`).join(' ')}</h1>
+<div class="open-words"><h1 id="open-title">${projects.heading.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h1>
 <p class="open-intro">${esc(projects.intro)}</p></div>
-<div class="open-photos">${projects.photos.map((p, i) => `<div class="open-photo is-${i + 1}"><div>${cardPhoto(p, '(max-width:48rem) 46vw, 24vw', i ? 'fetchpriority="low"' : 'fetchpriority="high"')}</div></div>`).join('')}</div>
-<a class="open-down" href="#${countries[0].slug}" aria-label="${esc(projects.down)}">${dots}</a>
+<div class="open-view" data-frame=".62"><div class="open-photo">${cardPhoto(projects.photo, '100vw', 'fetchpriority="high"', '(max-width:48rem),(max-aspect-ratio:11/10)')}</div>
+<ul class="open-lands">${countries.map((c) => { const l = projects.lands[c.slug]; return `<li><a href="#${c.slug}"><span class="glass notch"><span class="open-thumb">${cardPhoto({ file: l.photo, alt: '', ...(l.photo === 'open-leaf' ? { w: 900, h: 900 } : {}) }, '8rem', 'loading="lazy" decoding="async"')}</span><span class="open-land"><b>${c.name}</b><span>${esc(l.line)}</span></span></span>${go}</a></li>`; }).join('')}</ul></div>
 </section>`;
+// The founding hadith stands on the same ground as the last country. Then the frame of the goal opens: so the page goes over without an edge
+const { founding } = site, million = projects.million;
+const vow = () => `<section class="vow" data-read aria-label="${esc(founding.source)}"><p class="vow-says">${esc(founding.says[0])}${honorific(founding.says[1])}${esc(founding.says[2])}</p>
+<blockquote><p><span class="fill">${esc(founding.text)}</span></p></blockquote><p class="vow-source">${esc(founding.source)}</p></section>`;
+const goal = () => `<div class="million-ground"><section class="million" data-frame=".8" aria-labelledby="million-title"><div class="million-photo"><picture class="soft" style="${softly(`cards/${million.photo}`).slice(1)}">${source(`cards/${million.photo}-tall`, '(max-aspect-ratio:1/1)')}${source(`cards/${million.photo}`)}<img src="${assets}cards/${million.photo}.webp" alt="${esc(million.alt)}" loading="lazy" decoding="async"></picture></div>
+<div class="million-in"><h2 id="million-title">${million.heading.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h2>
+<div class="million-cards"><dl>${million.cards.map((c) => `<div class="glass rises"><dt>${esc(c.label)}</dt><dd>${digits(c.value)}</dd><dd class="unit">${esc(c.unit)}</dd></div>`).join('')}</dl>
+<div class="million-record glass rises"><div class="million-shot">${cardPhoto({ file: million.record.photo, alt: million.record.alt, w: 1200, h: 1014 }, '(min-width:64rem) 20rem, 44vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(Object.values(pages)[0].map.areas[0].at)}</span></div><div><h3>${esc(million.record.title)}</h3><p>${esc(million.record.text)}</p><a class="button" href="${home}${Object.keys(pages)[0]}/#plant">${ui.plantTree}</a></div></div></div></div>
+</section></div>`;
 const regionCard = (c, r, i) => {
   const open = ready(c, r), name = r.view.name ?? `Region ${i + 1}`;
   const words = esc(name);
-  return `<li class="card${open ? ' is-open' : ''}" id="${c.slug}-region-${i + 1}" style="--k:${i % 3}"><div class="card-photo">${cardPhoto({ file: r.photo, alt: r.view.alt ?? c.view }, '(min-width:64rem) 25vw, (min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div>
+  return `<li class="card${open ? ' is-open' : ''}" id="${c.slug}-region-${i + 1}" style="--k:${i % 3}"><div class="card-photo${open ? ' notch' : ''}">${cardPhoto({ file: r.photo, alt: r.view.alt ?? c.view }, '(min-width:64rem) 25vw, (min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div>${open ? go : ''}
 <div class="card-words"><h3>${open ? `<a class="card-link" href="${home}${key(c, r)}/">${words}</a>` : words}</h3>
-<p class="card-place">${pin}${esc(r.place ? `${r.place}, ${c.name}` : c.name)}</p>
-<p class="card-intro">${esc(r.intro)}</p></div>
-${open ? `<i class="card-go">${dots}</i>` : `<p class="card-soon">${esc(ui.soon)}</p>`}</li>`;
+<p class="card-place">${pin}${esc(r.place ? `${r.place}, ${c.name}` : c.name)}${open ? '' : `<span class="card-soon">${esc(ui.soon)}</span>`}</p>
+<p class="card-intro">${esc(r.intro)}</p></div></li>`;
 };
 // The sapling of the logo, traced in a thin line: the quiet pattern behind a country
 const traced = `<svg class="traced" viewBox="-4 -4 133 165" aria-hidden="true">${logoParts.icon.map((p) => `<path d="${p.d}"/>`).join('')}</svg>`;
@@ -145,11 +159,10 @@ ${c.regions.map((r, i) => regionCard(c, r, i)).join('\n')}
 </section>`;
 
 const projectsPage = () => {
-  const plant = `#${countries[0].slug}`; // first the country and the region, then the tree
+  const plant = `${home}${Object.keys(pages)[0]}/#plant`; // the first region with a page. With more pages: the list of countries, so that people choose the place first
   return page({
     path: home, title: projects.title, description: projects.description, sky: '#ffffff', bodyClass: 'page-projects', css: ['projects'],
-    header: top(plant, home, `${landLinks('menu-lands')}
-`),
+    header: top(plant, home),
     footer: `<footer class="leave"><div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.filter((m) => m.href !== home).map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="${plant}">${ui.plantTree}</a></li></ul>
 <p class="leave-note">${showMarks ? projects.note : ui.noteWithoutMarks} ${ui.photosBy} ${projects.credits.map((c) => `<a href="${c.href}">${esc(c.what)}</a>, ${esc(c.by)}`).join('. ')}. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped.</p></div></footer>`,
@@ -158,6 +171,8 @@ ${opening()}
 <div class="lands"><nav class="rail" aria-label="${esc(projects.list)}"><div class="rail-in"><p>${esc(projects.list)}</p>${landLinks('rail-list', true)}</div></nav>
 ${countries.map(countryPart).join('\n')}
 </div>
+${vow()}
+${goal()}
 </main>
 <script>${read('projects.js').replace(/^\/\*[\s\S]*?\*\/\s*/, '')}</script>`,
   });
@@ -165,7 +180,7 @@ ${countries.map(countryPart).join('\n')}
 
 /* ---------- Page B: one page for every entry in "pages" ---------- */
 // Under "Browse other projects": every country with its regions, the page's own country last. The region of the page itself is no link.
-const nearbyOf = (c, reg) => [...countries.filter((x) => x !== c), c].map((x) => { const shown = x.regions.find((r) => r !== reg) ?? x.regions[0]; return { country: x.name, href: `${home}#${x.slug}`, photo: shown.photo, alt: shown.view.alt ?? x.view, regions: x.regions.map((r, i) => ({ name: r.view.name ?? `Region ${i + 1}`, here: r === reg, href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` })) }; });
+const nearbyOf = (c, reg) => [...countries.filter((x) => x !== c), c].map((x) => { const shown = x.regions.find((r) => r !== reg) ?? x.regions[0]; return { country: x.name, href: `${home}#${x.slug}`, photo: shown.photo, alt: shown.view.alt ?? x.view, regions: x.regions.map((r, i) => ({ name: r.view.name ?? `Region ${i + 1}`, here: r === reg, open: ready(x, r), href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` })) }; });
 
 /* ---------- what every page that is not open yet shows. close.mjs puts it in their place after the build ---------- */
 const soonPage = () => page({
@@ -184,7 +199,7 @@ const out = (p, html) => { const f = join(root, p); mkdirSync(dirname(f), { recu
 writeFileSync(join(root, 'assets/icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -1 165 165">${draw(logoParts.icon, '#6B976D')}</svg>`);
 out('index.html', projectsPage());
 out('soon/index.html', soonPage());
-const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, provinces, hadith: site.hadith, cardPhoto, arrow, pin };
+const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, outlines, degrees, hadith: site.hadith, cardPhoto, arrow, pin, digits, traced };
 for (const [where, entry] of Object.entries(pages)) {
   const c = countries.find((x) => x.regions.some((r) => key(x, r) === where)) ?? fail(`"${where}" is not in the list of countries and regions.`);
   out(`${where}/index.html`, regionPage(entry, `${home}${where}/`, { ...kit, nearby: nearbyOf(c, c.regions.find((r) => key(c, r) === where)) }));

@@ -9,6 +9,12 @@ export const showMarks = true;
 const todo = (text) => ({ todo: text });
 
 export const site = {
+  // The founding hadith, exactly as supplied. Do not edit or re-type it. The home page carries another translation (src/lib/tpi-brand.ts).
+  founding: {
+    says: ['The Prophet Muhammad ', 'ﷺ', ' said:'],
+    text: '“If the Final Hour comes while one of you has a sapling in his hand, and he is able to plant it before the Hour comes, then let him plant it.”',
+    source: 'Musnad Ahmad',
+  },
   // Exactly as supplied. Do not edit or re-type it.
   hadith: {
     before: 'Allah\'s Messenger (', honorific: 'ﷺ', after: ') said, “There is none amongst the Muslims who plants a tree or sows seeds, and then a bird, or a person or an animal eats from it, but is regarded as a charitable gift for him.”',
@@ -32,19 +38,20 @@ export const countries = [
     slug: 'morocco', name: 'Morocco',
     view: 'A large palm grove in the Draa valley, Morocco, between an old village of red earth and mountains in soft evening light',
     regions: [
-      { photo: 'palms', intro: 'Palm groves around an old village of red earth.', view: { line: 'Palm grove and old village' } },
-      { photo: 'valley', intro: 'A green river valley below the snow peaks.', view: { photo: 'valley', line: 'Green valley under snow peaks', alt: 'A green valley with a river near Asni, Morocco, with snow peaks of the High Atlas behind the hills', card: true } },
-      { photo: 'olives', intro: 'Old olive trees with green ground in their shade.', view: { alt: 'An olive grove in Azilal, Morocco: old trees with silver leaves, and green grass under them' } },
-      { photo: 'hills', intro: 'Red hills with small fields in between.', view: { photo: 'hills', line: 'Red hills and terraced fields', alt: 'Red hills with small terraced fields in the Atlas mountains, Morocco', card: true } },
-      { photo: 'argan', intro: 'Argan trees on dry, open ground.', view: { alt: 'Two argan trees on dry red ground near Taroudannt, Morocco, under a blue sky' } },
-      { photo: 'dates', intro: 'Date palms, heavy with fruit.', view: { alt: 'Large bunches of green dates hang from a palm near Errachidia, Morocco' } },
+      // The first project in Morocco: fruit trees for rural communes in this region
+      { photo: 'dates', intro: 'Fruit trees for families in 21 rural communes.', view: { name: 'Guelmim-Oued Noun', alt: 'Large bunches of green dates hang from a palm near Errachidia, Morocco' } },
+      { photo: 'valley', intro: 'Trees that hold the soil along a mountain river.', view: { photo: 'valley', line: 'Green valley under snow peaks', alt: 'A green valley with a river near Asni, Morocco, with snow peaks of the High Atlas behind the hills', card: true } },
+      { photo: 'olives', intro: 'Olive trees that give oil, shade and an income.', view: { alt: 'An olive grove in Azilal, Morocco: old trees with silver leaves, and green grass under them' } },
+      { photo: 'hills', intro: 'Roots that keep the earth on steep fields.', view: { photo: 'hills', line: 'Red hills and terraced fields', alt: 'Red hills with small terraced fields in the Atlas mountains, Morocco', card: true } },
+      { photo: 'argan', intro: 'Argan trees that live where little else grows.', view: { alt: 'Two argan trees on dry red ground near Taroudannt, Morocco, under a blue sky' } },
+      { photo: 'palms', intro: 'Palm groves that feed a village.', view: {} },
     ],
   },
   {
     slug: 'indonesia', name: 'Indonesia',
     view: 'Green hills in West Java, Indonesia, with trees and tea fields, as the sun comes up behind the ridge',
     regions: [
-      { slug: 'jambi', photo: 'jambi', place: 'Meribung', intro: 'Green fields and forest under misty hills.', view: { name: 'Jambi', photo: 'jambi', line: 'Meribung, green fields under misty hills', alt: 'Meribung in Jambi, Indonesia, seen from above: red roofs and a winding road between green fields, under hills in the mist', card: true } },
+      { slug: 'jambi', photo: 'jambi', place: 'Meribung', intro: 'New trees, planted with the families who live here.', view: { name: 'Jambi', photo: 'jambi', line: 'Meribung, green fields under misty hills', alt: 'Meribung in Jambi, Indonesia, seen from above: red roofs and a winding road between green fields, under hills in the mist', card: true } },
       { photo: 'bengkulu', place: 'Cinta Makmur', intro: 'New trees go into the ground beside the forest.', view: { name: 'Bengkulu', photo: 'bengkulu', line: 'Cinta Makmur, planting beside the forest', alt: 'A man digs a hole for a tree in Cinta Makmur, Bengkulu, Indonesia. In front of him waits the sapling with its roots in earth', card: true } },
       { photo: 'nursery-rows', intro: 'Young trees in a nursery, before they are planted.', view: { alt: 'Rows of young trees with bright green leaves in a nursery on Sumatra, Indonesia' } },
     ],
@@ -54,15 +61,19 @@ export const countries = [
 export const projects = {
   title: 'Projects | Then Plant It',
   description: 'Where Then Plant It plants trees: Morocco and Indonesia, region by region.',
-  label: 'Projects', heading: ['Where', 'we plant'],
+  heading: ['Where', 'we plant'],
   intro: 'We start in two countries, Morocco and Indonesia. Choose a region and see the place your tree will grow.',
-  list: 'Our projects', down: 'Go to the regions of Morocco',
-  photos: [
-    { file: 'open-planting', alt: 'A woman in a wide straw hat sets a young tree into the ground in Meribung, Indonesia', w: 1000, h: 1250 },
-    { file: 'open-leaf', alt: 'Two hands hold the first leaves of a young tree', w: 900, h: 900 },
-    { file: 'open-seedlings', alt: 'Hundreds of young trees in a nursery, seen from above', w: 1280, h: 960 },
-  ],
-  note: 'Sample page. Regions that have no name yet show a placeholder photo and text.',
+  list: 'Our projects',
+  // The photo of the opening. The two countries stand on it, on glass
+  photo: { file: 'open-walk', alt: 'Four people walk in a line to the field beside the forest in Bengkulu, Indonesia, with young trees in baskets on their backs', w: 1800, h: 840 },
+  lands: { morocco: { photo: 'argan', line: 'Six regions, starting with fruit trees' }, indonesia: { photo: 'open-leaf', line: 'Three regions on the island of Sumatra' } },
+  // The end of the page: the goal, over the village of Meribung from the air
+  million: {
+    heading: ['One', 'million trees'], photo: 'carpet', alt: 'Hundreds of young trees in a nursery, seen from above',
+    cards: [{ label: 'Our goal', value: '1,000,000', unit: 'trees' }, { label: 'Planted so far', value: '0', unit: 'The first can be yours' }],
+    record: { title: 'Follow your tree', text: 'Every tree gets a photo, its exact location and its planting date.', photo: 'record', alt: 'A newly planted young tree with bright green leaves in an open field, with the edge of the forest behind it' },
+  },
+  note: 'Sample page. The photos of Morocco and the texts of regions without a name are placeholders.',
   // Photos by others that ask for their names
   credits: [
     { what: 'Argan trees', by: 'Tom Field', href: 'https://www.inaturalist.org/observations/281357995' },
@@ -83,11 +94,11 @@ export const soon = {
 /* ---------- labels, buttons and messages ---------- */
 export const ui = {
   skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', menu: 'Menu', plantTree: 'Plant a tree',
-  regions: 'regions', otherProjects: 'Browse other projects', allProjects: 'All projects', soon: 'Page coming soon', howWeWork: 'How we work here',
+  regions: 'regions', otherProjects: 'Browse other projects', allProjects: 'All projects', soon: 'Coming soon', othersSoon: 'The pages of the other regions follow soon.', youAreHere: 'You are here', openMaps: 'Open in Google Maps', howWeWork: 'How we work here',
   pause: 'Pause the film', where: 'Where it is', plantingArea: 'Planting area', mapOf: 'Map of {country}. The region of {region} is filled in, and the planting areas are marked',
   priceRow: 'Price', seasonRow: 'Planting window', toCome: todo('To come'), choose: 'Choose', chosen: 'Chosen', yourName: 'From',
   species: 'Which tree', howMany: 'How many', fewer: 'One tree fewer', more: 'One tree more',
-  who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', optional: '(optional)', sampleOnly: 'Sample only: nothing is sent and nothing is charged.',
+  who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', optional: '(optional)', sampleOnly: 'Sample only: nothing is sent and nothing is charged. Later, the cart leads on to the web app, where people pay.', later: 'Names, prices and planting windows will follow.',
   gallery: 'Photos', enlarge: 'Enlarge:', previous: 'Previous photo', next: 'Next photo', close: 'Close',
   noteWithoutMarks: 'Sample page.', sources: 'Sources and photo credits', edited: 'The wildlife photos were cropped and made a little brighter.', photoBy: 'Photo: {name}', photosBy: 'Photos:',
   // Used by the page script. {words} in braces are filled in.

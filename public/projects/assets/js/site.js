@@ -1,4 +1,4 @@
-/* Then Plant It, what all project pages share: their short texts, and the number of trees in the cart, which is kept in this browser tab only. */
+/* Then Plant It, what all project pages share: their short texts, the menu, the quiet motion, and the number of trees in the cart, which is kept in this browser tab only. */
 (() => {
   'use strict';
   const words = JSON.parse(document.getElementById('say').textContent), say = (key, fill = {}) => words[key].replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? all);
@@ -8,6 +8,31 @@
   const add = (item) => { const kept = read(); if (kept.length) cart = kept; cart.push(item); try { sessionStorage.setItem('tpi-cart', JSON.stringify(cart)); } catch { /* private mode: the count lasts for this page */ } show(); };
   show(); addEventListener('pageshow', (e) => { if (e.persisted) { const kept = read(); if (kept.length) cart = kept; show(); } });
   window.tpi = { say, cart: { add } };
+
+  const all = (s) => [...document.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches, part = (a, b, v) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+  // with a mouse the page glides (Lenis). Phones and tablets already do so by themselves
+  if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const s = document.createElement('script'); s.src = `/projects/assets/js/lenis.js?v=${document.documentElement.dataset.v}`;
+    s.onload = () => { const glide = window.tpi.glide = new window.Lenis({ autoRaf: true, lerp: 0.11 });
+      addEventListener('click', (e) => { const a = e.target.closest?.('a[href*="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.origin + a.pathname !== location.origin + location.pathname) return; const to = document.getElementById(decodeURIComponent(a.hash.slice(1))); if (!to) return;
+        e.preventDefault(); history.pushState(null, '', a.hash); glide.scrollTo(to, { duration: 1.3, onComplete: () => { to.tabIndex = -1; to.focus({ preventScroll: true }); to.style.outline = 'none'; } }); }); };
+    document.head.append(s);
+  }
+  if (!still) {
+    // pictures in a frame open to the edges, and the words of a hadith or a quote light up while they are read
+    const frames = all('[data-frame]'), reads = all('[data-read]').map((el) => [el, el.querySelector('.fill'), el.querySelector('blockquote')]), near = new Set(); let asked = false;
+    const paint = () => { asked = false; const vh = innerHeight;
+      for (const el of frames) if (near.has(el)) { const from = Number(el.dataset.frame) || 0.75; el.style.setProperty('--o', (el.dataset.frame === 'top' ? part(0, 0.42 * vh, scrollY) : part(from * vh, (from - 0.42) * vh, el.getBoundingClientRect().top)).toFixed(4)); }
+      for (const [el, fill, quote] of reads) if (near.has(el)) { const r = quote.getBoundingClientRect(); fill.style.setProperty('--p', part(0.82 * vh, Math.max(0.42 * vh - r.height * 0.75, Math.min(0.3 * vh, 0.88 * vh - r.height)), r.top).toFixed(4)); } };
+    const ask = () => { if (!asked && near.size) { asked = true; requestAnimationFrame(paint); } };
+    const watch = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) near.add(e.target); else near.delete(e.target); ask(); }, { rootMargin: '30% 0px' });
+    for (const el of [...frames, ...reads.map((r) => r[0])]) watch.observe(el);
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+    // things that rise into their place once, when they are reached. Nobody who walks by keyboard lands on something hidden
+    const once = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-in'); once.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
+    for (const el of all('.rises,.card')) once.observe(el);
+    addEventListener('focusin', (e) => e.target.closest?.('.rises,.card')?.classList.add('is-in'));
+  } else for (const el of all('[data-frame]')) el.style.setProperty('--o', 1);
 
   // the line under the header once the page has moved
   const below = () => document.documentElement.classList.toggle('is-below', scrollY > 8); addEventListener('scroll', below, { passive: true }); below();

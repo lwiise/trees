@@ -1,26 +1,26 @@
-/* Then Plant It, the projects page: a white opening, then one part per country with its regions.
-   Colours: the brand's green, cream and white. Morocco stands on cream (soil), Indonesia on a pale mist (water). No colour runs into another. */
+/* Then Plant It, the projects page: a white opening, one part per country with its regions, the founding hadith, and the goal.
+   Every country stands on one flat colour of nature: Morocco on soil, Indonesia on water. */
 .page-projects main{overflow:clip}
-.page-projects{--mist:#e9efed}
 
-/* ---------- 1 opening ---------- */
-.open{position:relative;min-height:max(36rem,calc(100*var(--s) - var(--top)));padding:4rem var(--gutter) 7rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff}
-.open-words{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
-.open-label{font-size:1.0625rem;font-weight:650;color:#4d6f54}
-.open h1{margin-top:1.25rem;font-size:min(clamp(3.5rem,8.6vw,10rem),19*var(--s));font-weight:550;line-height:1;letter-spacing:-.055em;color:var(--deep)}
-.open h1>span{display:block}
-.open-intro{margin-top:clamp(1.6rem,2.4vw,2.75rem);max-width:27em;font-size:clamp(1.0625rem,1.3vw,1.3125rem);line-height:1.5;text-wrap:balance}
-.open-photos{position:absolute;inset:0;z-index:1;pointer-events:none}
-.open-photo{position:absolute}
-.open-photo img{width:100%;height:auto;border-radius:20px}
-.open-photo.is-1{left:var(--gutter);bottom:9rem;width:clamp(10rem,15.5vw,19rem)}
-.open-photo.is-2{right:calc(var(--gutter) + 13vw);top:14%;width:clamp(6rem,9vw,11rem)}
-.open-photo.is-3{right:var(--gutter);bottom:11rem;width:clamp(11rem,19vw,23rem)}
-.open-down{position:absolute;z-index:3;left:50%;bottom:2.25rem;width:3.25rem;height:3.25rem;margin-left:-1.625rem;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--deep);color:var(--deep);transition:background-color .25s,color .25s}
-.open-down svg{width:1.4rem;rotate:90deg}
-.open-down:hover{background:var(--deep);color:#fff}
-/* an arrow made of dots */
-:is(.open-down,.card-go) svg{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;overflow:visible}
+/* ---------- 1 opening: very large light words in steps, then the people who plant, with the two countries on glass.
+   The two cards wait at the lower edge of the window until their place in the photo is reached ---------- */
+.open{background:#fff}
+.open-words{display:grid;grid-template-columns:auto minmax(16rem,1fr);align-items:end;column-gap:clamp(2rem,3.4vw,4rem);padding:clamp(2.5rem,calc(6.5*var(--s)),6rem) var(--gutter) clamp(2.25rem,calc(5.5*var(--s)),4.5rem) max(var(--gutter),9vw)}
+.open h1{font-size:min(11.2vw,20.5*var(--s));font-weight:430;line-height:.98;letter-spacing:-.052em;word-spacing:.06em}
+.open h1>span{display:block;white-space:nowrap}
+.open h1>span+span{margin-left:1.62em}
+.open-intro{max-width:23em;padding-bottom:.7em;font-size:clamp(1.0625rem,1.3vw,1.375rem);line-height:1.5;text-wrap:pretty}
+.open-view{position:relative;display:grid;align-items:end;height:max(24rem,calc(66*var(--s)));isolation:isolate}
+.open-photo{position:absolute;inset:0;z-index:-1}
+.open-photo img{width:100%;height:100%;object-fit:cover;object-position:40% 20%}
+.open-lands{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(2,minmax(0,29rem));justify-content:space-between;gap:1rem;padding:0 var(--gutter) calc(var(--gutter)*.5 + 1rem)}
+.open-lands a{position:relative;display:block;height:100%;text-decoration:none;border-radius:22px}
+.open-lands .glass{display:grid;grid-template-columns:6.25rem minmax(0,1fr);gap:1.25rem;height:100%;min-height:8.25rem;padding:.7rem;--c:4rem}
+.open-thumb{border-radius:14px;overflow:hidden;overflow:clip}
+.open-thumb img{width:100%;height:100%;object-fit:cover}
+.open-land{padding:.55rem 3.5rem .5rem 0}
+.open-land b{display:block;font-size:clamp(1.5rem,1.9vw,2rem);font-weight:500;letter-spacing:-.04em;line-height:1.15}
+.open-land>span{display:block;margin-top:.4rem;line-height:1.4;text-wrap:balance}
 
 /* ---------- the list of countries. It stays on the left while the regions go by ---------- */
 .lands{position:relative;--rail:12.5rem;--side:max(var(--gutter),calc(50vw - 52rem))}
@@ -30,75 +30,133 @@
 .rail ul{margin-top:1rem;display:grid;gap:.5rem;justify-items:start}
 .rail a{pointer-events:auto;display:flex;align-items:center;gap:.7rem;height:2.75rem;padding-right:1.2rem;border-radius:99px;font-size:1rem;font-weight:600;text-decoration:none;transition:background-color .3s,color .3s}
 .rail i{font-style:normal;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid currentColor}
-.rail a:hover{background:#fff}
+.rail a:hover{background:rgba(255,255,255,.6)}
 .rail a[aria-current]{background:var(--deep);color:#fff}
 .rail a[aria-current] i{border-color:transparent}
 
 /* ---------- 2 and 3 a country: its name, very large, then its regions ---------- */
-.country{position:relative;isolation:isolate;padding:clamp(6rem,10vw,10rem) var(--side) clamp(6rem,11vw,12rem) calc(var(--side) + var(--rail) + 1.5rem);scroll-margin-top:var(--top)}
-.morocco{background:var(--cream)}
-.indonesia{background:var(--mist)}
-/* the sapling, traced in a thin line */
+.country{position:relative;isolation:isolate;padding:clamp(6rem,10vw,10rem) var(--side) clamp(6rem,11vw,12rem) calc(var(--side) + var(--rail) + 1.5rem);scroll-margin-top:calc(-1rem - 1px);color:var(--ink)}
+.morocco{background:var(--soil);--ink:var(--soil-ink)}
+.indonesia,.vow{background:var(--water);--ink:var(--water-ink)}
+.vow .fill{--dim:rgba(30,50,59,.38)}
 .country-trace{position:absolute;z-index:-1;inset:0;overflow:hidden;overflow:clip;pointer-events:none}
-.traced{position:absolute;top:clamp(1rem,3vw,3rem);right:-9vw;height:clamp(44rem,78vw,82rem);fill:none;stroke:var(--deep);stroke-opacity:.18}
-.traced path{vector-effect:non-scaling-stroke;stroke-width:1.25px}
-.indonesia .traced{right:auto;left:clamp(2rem,8vw,12rem)}
-@media (max-width:47.99rem){.traced,.indonesia .traced{inset:auto 3vw 1.5rem auto;height:17rem}}
-.country-name{color:var(--deep);font-size:min(13.5vw,15.5rem);font-weight:550;line-height:1.1;letter-spacing:-.06em;text-align:center;white-space:nowrap}
-.cards{margin-top:clamp(3rem,6vw,6.5rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5rem,8vw,8.5rem) clamp(2rem,5vw,5.5rem);--fall:clamp(4rem,7vw,8rem);padding-bottom:var(--fall)}
-.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;align-content:start;scroll-margin-top:calc(var(--top) + 3rem)}
+/* the line drawing stands behind the name and the photos only, never behind small words */
+.country .traced{position:absolute;top:2rem;right:2vw;height:44vw;stroke-opacity:.3}
+.indonesia .traced{right:auto;left:calc(var(--side) + var(--rail))}
+@media (max-width:63.99rem){.country .traced,.indonesia .traced{inset:auto 4vw 1.5rem auto;height:8.5rem}}
+.country-name{font-size:min(13.8vw,16rem);font-weight:430;line-height:1.1;letter-spacing:-.055em;text-align:center;white-space:nowrap}
+.cards{margin-top:clamp(3rem,6vw,6.5rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5rem,8vw,8.5rem) clamp(2rem,4.4vw,5rem);--fall:clamp(4rem,7vw,8rem);padding-bottom:var(--fall)}
+.card{position:relative;display:grid;align-content:start;scroll-margin-top:calc(var(--top) + 3rem)}
 .card:nth-child(3n+2){top:var(--fall)}
-.card-photo{grid-column:1/-1;position:relative;aspect-ratio:3/2;border-radius:20px;overflow:clip}
+.card-photo{grid-area:1/1;aspect-ratio:3/2;border-radius:22px;overflow:hidden;overflow:clip}
 .card-photo img{width:100%;height:100%;object-fit:cover;transition:scale .8s var(--rise)}
-.card-words{grid-column:1;padding-top:1.4rem}
-.card h3{font-size:clamp(1.4rem,1.7vw,1.875rem);font-weight:600;line-height:1.2;letter-spacing:-.03em;color:var(--deep)}
+.card>.go{position:static;grid-area:1/1;align-self:end;justify-self:end}
+.card-photo.notch{border-radius:22px 22px 0 22px;--c:4rem}
+.card h3{padding-top:1.4rem;font-size:clamp(1.5rem,1.9vw,2.125rem);font-weight:500;line-height:1.2;letter-spacing:-.04em}
 .card-link{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;text-decoration:none}
-.card-link::after{content:"";position:absolute;inset:0;z-index:2;border-radius:20px}
+.card-link::after{content:"";position:absolute;inset:0;z-index:2;border-radius:22px}
 .card-link:focus-visible{outline:0}
-.card-link:focus-visible::after{outline:3px solid var(--deep);outline-offset:6px}
-.card-place{display:flex;align-items:center;gap:.45rem;margin-top:.35rem;font-weight:600;color:#3f5d53}
-.card-place svg{flex:none;width:.75rem;fill:#6b996d}
+.card-link:focus-visible::after{outline:3px solid var(--ink);outline-offset:6px}
+.card-place{display:flex;align-items:center;gap:.45rem;margin-top:.35rem;font-weight:600}
+.card-soon{margin-left:auto;font-weight:500;opacity:.85}
+.card-place svg{flex:none;width:.75rem;fill:currentColor;opacity:.7}
 .card-intro{margin-top:.6rem;max-width:22em;font-size:1.0625rem;line-height:1.5;text-wrap:pretty}
-.card-go{grid-area:2/2;margin-top:1.4rem;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;border:1.5px solid var(--deep);color:var(--deep);transition:background-color .25s,color .25s}
-.card-go svg{width:1.15rem}
-.card-soon{grid-column:1/-1;margin-top:.7rem;font-weight:600;color:#5d7069}
-@media (hover:hover){.is-open:hover .card-photo img{scale:1.03}.is-open:hover .card-go{background:var(--deep);color:#fff}}
+@media (hover:hover){.is-open:hover .card-photo img{scale:1.03}}
 
-/* ---------- where there is no room for the list on the left, the countries stand in the header, one tap apart ---------- */
+/* ---------- 4 the founding hadith, on the ground of the last country ---------- */
+.vow{padding:clamp(3rem,6vw,6rem) var(--gutter) clamp(7rem,14vw,14rem);text-align:center;color:var(--ink)}
+.vow-says,.vow-source{font-size:clamp(1.0625rem,1.3vw,1.3125rem);font-weight:600}
+.vow blockquote{max-width:21em;margin:1.75rem auto;font-size:clamp(1.9rem,4.1vw,4.5rem);font-weight:450;line-height:1.18;letter-spacing:-.045em;word-spacing:.05em;text-wrap:balance}
+
+/* ---------- 5 the goal ---------- */
+.million{position:relative;display:grid;min-height:max(44rem,calc(100*var(--l)));isolation:isolate}
+.million-ground{background:var(--water)}
+.million-photo{position:absolute;inset:0;z-index:-1}
+.million-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.million-photo::after{content:"";position:absolute;inset:0;background:rgba(9,52,46,.44)}
+.million-in{display:grid;align-content:space-between;gap:3rem;padding:calc(var(--top) + 3.5*var(--s)) var(--gutter) calc(var(--gutter)*.5 + 1rem)}
+.million h2{padding-left:max(0px,5vw);color:#fff;font-size:min(12.6vw,24*var(--s));font-weight:430;line-height:.98;letter-spacing:-.052em;word-spacing:.08em}
+.million h2>span{display:block;white-space:nowrap}
+.million h2>span+span{margin-left:1.05em}
+.million-cards,.million dl{display:grid;gap:1rem}
+.million-cards{grid-template-columns:1.12fr 1fr}
+.million dl{grid-template-columns:1.35fr 1fr}
+.million dl>div{display:flex;flex-direction:column;padding:1.35rem 1.5rem 1.4rem}
+.million dt{margin-bottom:auto;padding-bottom:2.5rem;font-size:1.0625rem;font-weight:600}
+.million dd{font-size:clamp(2.5rem,4vw,4.5rem);font-weight:450;line-height:1;letter-spacing:-.06em}
+.million .unit{margin-top:.6rem;font-size:1.0625rem;font-weight:550;line-height:1.35;letter-spacing:0}
+.million-record{display:grid;grid-template-columns:.8fr 1fr;gap:1.5rem;padding:.75rem}
+.million-shot{min-height:13rem;border-radius:14px;overflow:hidden;overflow:clip;position:relative}
+.million-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:10% 40%}
+.million-record>div:last-child{display:flex;flex-direction:column;align-items:flex-start;padding:.7rem .75rem .65rem 0}
+.million h3{font-size:clamp(1.4rem,1.9vw,2rem);font-weight:500;letter-spacing:-.04em}
+.million-record p{margin:.6rem 0 1.4rem;font-size:1.0625rem;line-height:1.45;text-wrap:pretty}
+.button{display:inline-flex;align-items:center;min-height:3.125rem;margin-top:auto;padding:0 1.6rem;border-radius:99px;background:var(--deep);color:#fff;font-size:1.0625rem;font-weight:650;letter-spacing:-.01em;text-decoration:none;transition:background-color .25s}
+.button:hover{background:#0b6256}
+
+/* ---------- where there is no room for the list on the left, it stands on glass under the header ---------- */
 @media (max-width:63.99rem){
-  .rail{display:none}
-  .in-lands :is(.cart,.menu-plant){display:none}
-  .in-lands .menu-lands{display:flex;gap:2px;padding:3px;border-radius:99px;background:var(--cream)}
-  .menu-lands a{position:relative;display:flex;align-items:center;height:40px;padding:0 clamp(11px,3.6vw,18px);border-radius:99px;font-size:.9375rem;font-weight:650;text-decoration:none;transition:background-color .3s,color .3s}
-  .menu-lands a::after{content:"";position:absolute;inset:-4px 0}
-  .menu-lands a[aria-current]{color:#fff;background:var(--deep)}
+  .rail{inset:0 0 11rem}
+  .rail-in{top:var(--top);width:auto;margin:0;padding:.6rem 0;display:grid;justify-items:center;background:var(--soil);transition:background-color .2s}
+  .lands[data-ground=indonesia] .rail-in{background:var(--water)}
+  .rail p,.rail i{display:none}
+  .rail ul{display:flex;gap:2px;margin:0;padding:4px;border-radius:99px;background:rgba(255,255,255,.72)}
+  .rail a{height:44px;padding:0 1.3rem}
   .country{padding-inline:var(--gutter)}
   .country-name{font-size:17vw}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card:nth-child(n){top:0}
   .card:nth-child(2n){top:var(--fall)}
+  .million-cards{grid-template-columns:1fr}
 }
 @media (max-width:39.99rem){
-  .in-lands .menu-logo{width:22px;overflow:clip visible}
-  .country{padding-block:5rem 19rem}
-  .country-name{font-size:19.5vw}
+  .country{padding-block:6.5rem 11.5rem}
+  .country-name{font-size:20vw}
   .cards{grid-template-columns:minmax(0,1fr);gap:3.75rem;padding-bottom:0;margin-top:2.25rem}
   .card:nth-child(n){top:0}
+  .vow{text-align:left;padding-bottom:6rem}
+  .vow blockquote{margin-block:1.25rem}
+  .million-in{gap:2rem}
+  .million dl{grid-template-columns:1fr 1fr}
+  .million dl>div:first-child{grid-column:1/-1}
+  .million dl{gap:.6rem}.million-cards{gap:.6rem}
+  .million dt{padding-bottom:1.25rem}
+  .million dl>div{padding:1rem 1.15rem 1.1rem}
+  .million dl>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .million dl>div:last-child :is(dt,.unit){grid-column:1;margin:0;padding:0}
+  .million dl>div:last-child .unit{font-size:1rem;font-weight:500}
+  .million dl>div:last-child dd:not(.unit){grid-area:1/2/3/3}
+  .million dl>div:first-child dd:not(.unit){font-size:14.5vw}
+  .million-record{grid-template-columns:.8fr 1fr;gap:1rem}
+  .million-shot .spot{right:.6rem;padding:.35rem .6rem;border-radius:14px;font-size:.8125rem;white-space:normal}
+  .million-record p{margin:.4rem 0 .9rem;font-size:1rem}
 }
 @media (max-width:48rem),(max-aspect-ratio:11/10){
-  .open{justify-content:flex-start;padding:max(3rem,7*var(--s)) var(--gutter) 6rem}
-  .open h1{font-size:min(17vw,14*var(--s))}
-  .open-photos{position:relative;inset:auto;flex:1;width:100%;max-width:36rem;margin-top:2.5rem;display:grid;grid-template-columns:1fr .72fr 1.1fr;gap:.75rem;align-items:center}
-  .open-photo.is-1,.open-photo.is-2,.open-photo.is-3{position:static;width:auto}
-  .open-photo img{border-radius:14px}
-  .open-down{bottom:1.5rem}
+  .open-words{grid-template-columns:1fr;gap:1.5rem;padding:max(1.75rem,4.5*var(--s)) var(--gutter) 2rem}
+  .open h1{font-size:min(20.5vw,15*var(--s))}
+  .open h1>span+span{margin-left:.55em}
+  .open-intro{padding:0;max-width:25em}
+  .open-view{height:max(26rem,calc(62*var(--s)))}
+  .open-photo img{object-position:22% 50%}
+  .open-lands{grid-template-columns:minmax(0,34rem);justify-content:center;gap:.6rem;padding:0 var(--gutter) 1.25rem}
+  .open-lands .glass{grid-template-columns:4.75rem minmax(0,1fr);gap:1rem;min-height:6.1rem;padding:.55rem;--c:3.6rem}
+  .open-lands .go{width:3rem;height:3rem}
+  .open-land{padding:.3rem 2.9rem .2rem 0}
+  .open-land>span{margin-top:.2rem;font-size:.9375rem;line-height:1.35}
+  .million h2{padding:0;font-size:min(17.6vw,13*var(--s))}
+  .million h2>span+span{margin-left:0}
 }
 @media (min-width:64rem) and (max-width:79.99rem){.lands{--rail:10.5rem}}
-@media (max-height:480px) and (min-aspect-ratio:11/10){.open{min-height:24rem;padding-block:2rem}.open-down{display:none}.open-photo.is-1{width:16vw;bottom:2rem}.open-photo.is-2{display:none}.open-photo.is-3{width:18vw;bottom:2rem}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){.open-view{height:19rem}.open-lands .glass{min-height:6.5rem;grid-template-columns:5rem 1fr}}
 
 /* ---------- motion: one quiet fade, once ---------- */
 @media (prefers-reduced-motion:no-preference){
-  .js .card{transition:opacity .7s,transform .9s var(--rise)}
-  .js .card:not(.is-in){opacity:0;transform:translateY(1.5rem)}
+  .js .card,.js .rises{transition:opacity .7s,transform .9s var(--rise)}
+  .js .card:not(.is-in),.js .rises:not(.is-in){opacity:0;transform:translateY(1.5rem)}
+  .js .open-words>*,.js .open-lands li{animation:come 1s var(--rise) .05s backwards}
+  .js .open-intro{animation-delay:.18s}
+  .js .open-lands li{animation-delay:.3s}
+  .js .open-lands li+li{animation-delay:.4s}
+  @keyframes come{from{opacity:0;transform:translateY(1.5rem)}}
 }
-@media print{.js .card{opacity:1!important;transform:none!important}}
+@media print{.js :is(.card,.rises){opacity:1!important;transform:none!important}}

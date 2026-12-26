@@ -18,11 +18,13 @@ export default {
   // The opening: the flight over the village fills the screen. A title and a short text stand above the name of the country, the map beside them
   opening: { title: 'Planting new beginnings in Sumatra’s forests', text: 'This project helps revive ecosystems, protect watersheds and strengthen the community.', alt: 'A flight over green forest and limestone hills to Meribung: red roofs along a winding road, rice fields, and mist on the mountains' },
 
-  // The map. "province" is filled in (a name from data/indonesia-provinces.json). "areas" are the planting areas: longitude, latitude.
-  // "views" are the two closer looks (left, top, width, height; 10 units are one degree, from 94° E and 7° N). "steps" are the words beside them.
+  // The map. "data" is the file with the outlines of the country's regions (data/<data>.json), "from" its upper left corner in degrees. "province" is filled in (a name from that file). "island" are the regions the small map shows. "also" are the other regions of the country where trees are planted, in a lighter green. "areas" are the planting areas: longitude, latitude.
+  // "views" are the two closer looks (left, top, width, height; 10 units are one degree, counted from "from"). "steps" are the words beside them.
   map: {
-    province: 'Jambi', areas: [{ name: 'Meribung', at: [102.46, -2.66] }],
-    views: { island: [4, 8, 160, 126], region: [59, 66, 62, 47] },
+    data: 'indonesia-provinces', from: [94, 7],
+    island: ['Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Kepulauan Riau', 'Sumatera Selatan', 'Bangka-Belitung', 'Lampung'],
+    province: 'Jambi', also: ['Bengkulu'], areas: [{ name: 'Meribung', at: [102.46, -2.66] }],
+    views: { country: [2, 6, 474, 178], island: [4, 8, 160, 126], region: [59, 66, 62, 47] },
     steps: [
       { title: 'Indonesia', text: 'Thousands of islands along the equator, home to some of the largest rainforests on earth.' },
       { title: 'Jambi', tag: 'Indonesia', text: 'A province on the island of Sumatra. It reaches from the mountains in the west to the sea in the east.' },
@@ -30,16 +32,16 @@ export default {
     ],
   },
 
-  // The snapshot: five cards that rise over the photo
+  // The snapshot: glass cards that rise over the photo, the one with the map in the middle
   snapshot: {
     title: 'Planting trees in Meribung', text: 'We plant with the families who live and farm here.',
     photo: { file: 'snap', alt: 'A woman in a wide straw hat plants a young tree, with a basket full of seedlings beside her and a green hill behind' },
     facts: [
-      { icon: 'where', label: 'Where', text: 'Meribung, in Jambi, on the island of Sumatra' },
-      { icon: 'threats', label: 'Main threats', text: 'Oil palm expansion and logging' },
+      { icon: 'where', label: 'Where', text: 'Meribung, in Jambi, on the island of Sumatra', map: true },
+      { icon: 'threats', label: 'Main threats', text: ['Oil palm expansion', 'Logging'] },
       { icon: 'trees', label: 'Trees planted', text: todo('Tree names to come') },
       { icon: 'people', label: 'Beneficiaries', text: 'The families of Meribung' },
-      { icon: 'map', label: 'GPS map', text: '2.66° S, 102.46° E. Every tree gets a photo and its exact location.' },
+      { icon: 'map', label: 'GPS map', text: 'Every tree gets a photo and its exact location.', photo: { file: 'record', alt: 'A newly planted young tree with bright green leaves in an open field, with the edge of the forest behind it', w: 1200, h: 1014 } },
     ],
   },
 
@@ -48,10 +50,8 @@ export default {
     text: [
       'Over the past 20 years, Indonesia has lost 30.8 million hectares of forest, mainly to oil palm expansion and logging.',
       'Here in Meribung, young trees grow up in a nursery first. Then they are planted by hand.',
-      todo('Words about the local partner to come'),
     ],
     photo: { file: 'path', alt: 'Two men walk up a path, seen from behind. One carries a basket of seedlings on his back' },
-    wide: { file: 'wide', alt: 'Two hands set a young tree with its roots in earth into the ground' },
   },
 
   // Films without sound. Files: <file>.mp4 and <file>.webp, its first picture
@@ -80,7 +80,7 @@ export default {
 
   numbers: {
     title: 'The project in numbers',
-    photo: { file: 'count', alt: 'Shining green leaves of young trees in the nursery' },
+    photo: { file: 'hold', alt: 'Two hands hold a young tree with bright green leaves and its roots in earth' }, // cut out, without a background
     cards: [
       { label: 'Trees planted', value: '0' },
       { label: 'Families supported', value: todo('To come') },
@@ -101,7 +101,7 @@ export default {
       { file: 'siamang', alt: 'A siamang, a black gibbon, holds on to a branch with one long arm', caption: 'Siamang, a black gibbon', focus: '52% 50%' },
       { file: 'barbet', alt: 'A green bird with a blue and yellow throat between bright leaves', caption: 'Black-browed barbet', focus: '52% 40%' },
       { file: 'planting', alt: 'A man sets a young tree with its roots in earth into the ground', caption: 'Into the ground, by hand', focus: '55% 50%' },
-      { file: 'feathery', alt: 'Two hands beside a young tree with feathery leaves, just set into the ground', caption: 'A young tree, just planted', focus: '34% 40%' },
+      { file: 'feathery', alt: 'Two hands beside a young tree with feathery leaves, just set into the ground', caption: 'A young tree, just planted', focus: '66% 50%' },
       { file: 'simpai', alt: 'An orange monkey with a dark band over its eyes sits in a treetop', caption: 'Simpai, a monkey that lives only in Sumatra', focus: '52% 40%' },
       { file: 'corn', alt: 'Orange ears of corn', caption: 'Corn, just harvested' },
       { file: 'butterfly', alt: 'A black, white and yellow butterfly hangs from a purple flower', caption: 'Yellow glassy tiger', focus: '50% 60%' },
@@ -115,9 +115,9 @@ export default {
     currency: null, // for example 'USD'. Needed as soon as a species has a price
     // price: a number for one tree. season: for example 'November to January'
     species: [
-      { name: todo('Tree 1, name to come'), photo: 'young-leaf', focus: '62% 50%', price: null, season: null },
-      { name: todo('Tree 2, name to come'), photo: 'kind-hand', focus: '55% 50%', price: null, season: null },
-      { name: todo('Tree 3, name to come'), photo: 'kind-leaves', focus: '50% 50%', price: null, season: null },
+      { name: todo('Tree 1'), photo: 'young-leaf', focus: '62% 50%', price: null, season: null },
+      { name: todo('Tree 2'), photo: 'kind-hand', focus: '55% 50%', price: null, season: null },
+      { name: todo('Tree 3'), photo: 'kind-leaves', focus: '50% 50%', price: null, season: null },
     ],
   },
 
