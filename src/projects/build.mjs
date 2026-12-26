@@ -123,18 +123,21 @@ const opening = () => `<section class="open" aria-labelledby="open-title">
 <h1 id="open-title">${projects.heading.map((l) => `<span><span>${esc(l)}</span></span>`).join(' ')}</h1>
 <p class="open-intro">${esc(projects.intro)}</p></div>
 <div class="open-photos">${projects.photos.map((p, i) => `<div class="open-photo is-${i + 1}"><div>${cardPhoto(p, '(max-width:48rem) 46vw, 24vw', i ? 'fetchpriority="low"' : 'fetchpriority="high"')}</div></div>`).join('')}</div>
-<a class="open-down" href="#${countries[0].slug}" aria-label="${esc(projects.down)}">${arrow}</a>
+<a class="open-down" href="#${countries[0].slug}" aria-label="${esc(projects.down)}">${dots}</a>
 </section>`;
 const regionCard = (c, r, i) => {
   const open = ready(c, r), name = r.view.name ?? `Region ${i + 1}`;
-  const words = `<span>${esc(name)}</span>`;
-  return `<li class="card" id="${c.slug}-region-${i + 1}" style="--k:${i % 3}"><div class="card-photo">${cardPhoto({ file: r.photo, alt: r.view.alt ?? c.view }, '(min-width:64rem) 25vw, (min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div>
-<div class="card-words"><h3>${open ? `<a class="card-link" href="${home}${key(c, r)}/">${words}</a>` : `<button class="card-link" type="button">${words}</button>`}</h3>
+  const words = esc(name);
+  return `<li class="card${open ? ' is-open' : ''}" id="${c.slug}-region-${i + 1}" style="--k:${i % 3}"><div class="card-photo">${cardPhoto({ file: r.photo, alt: r.view.alt ?? c.view }, '(min-width:64rem) 25vw, (min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div>
+<div class="card-words"><h3>${open ? `<a class="card-link" href="${home}${key(c, r)}/">${words}</a>` : words}</h3>
 <p class="card-place">${pin}${esc(r.place ? `${r.place}, ${c.name}` : c.name)}</p>
 <p class="card-intro">${esc(r.intro)}</p></div>
-<div class="card-go">${open ? '' : `<span class="card-soon" role="status" data-say="${esc(ui.soon)}"></span>`}<i>${arrow}</i></div></li>`;
+${open ? `<i class="card-go">${dots}</i>` : `<p class="card-soon">${esc(ui.soon)}</p>`}</li>`;
 };
+// The sapling of the logo, traced in a thin line: the quiet pattern behind a country
+const traced = `<svg class="traced" viewBox="-4 -4 133 165" aria-hidden="true">${logoParts.icon.map((p) => `<path d="${p.d}"/>`).join('')}</svg>`;
 const countryPart = (c) => `<section class="country ${c.slug}" id="${c.slug}" data-land="${c.slug}" aria-labelledby="${c.slug}-name">
+<div class="country-trace">${traced}</div>
 <h2 class="country-name" id="${c.slug}-name">${c.name}</h2>
 <ul class="cards">
 ${c.regions.map((r, i) => regionCard(c, r, i)).join('\n')}
@@ -142,28 +145,27 @@ ${c.regions.map((r, i) => regionCard(c, r, i)).join('\n')}
 </section>`;
 
 const projectsPage = () => {
-  const plant = `${home}${Object.keys(pages)[0]}/#plant`;
+  const plant = `#${countries[0].slug}`; // first the country and the region, then the tree
   return page({
     path: home, title: projects.title, description: projects.description, sky: '#ffffff', bodyClass: 'page-projects', css: ['projects'],
     header: top(plant, home, `${landLinks('menu-lands')}
 `),
     footer: `<footer class="leave"><div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.filter((m) => m.href !== home).map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="${plant}">${ui.plantTree}</a></li></ul>
-<p class="leave-note">${showMarks ? projects.note : ui.noteWithoutMarks}</p></div></footer>`,
+<p class="leave-note">${showMarks ? projects.note : ui.noteWithoutMarks} ${ui.photosBy} ${projects.credits.map((c) => `<a href="${c.href}">${esc(c.what)}</a>, ${esc(c.by)}`).join('. ')}. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped.</p></div></footer>`,
     body: `<main id="main">
 ${opening()}
 <div class="lands"><nav class="rail" aria-label="${esc(projects.list)}"><div class="rail-in"><p>${esc(projects.list)}</p>${landLinks('rail-list', true)}</div></nav>
 ${countries.map(countryPart).join('\n')}
 </div>
-<a class="plant-near" href="${plant}">${ui.plantTree}</a>
 </main>
 <script>${read('projects.js').replace(/^\/\*[\s\S]*?\*\/\s*/, '')}</script>`,
   });
 };
 
 /* ---------- Page B: one page for every entry in "pages" ---------- */
-// Under "Other projects": the next region of the same country, then of the other one.
-const nearbyOf = (c, reg) => { const [same, others] = [countries.filter((x) => x === c), countries.filter((x) => x !== c)].map((l) => l.flatMap((x) => x.regions.filter((r) => r !== reg).map((r) => { const i = x.regions.indexOf(r); return { photo: r.photo, alt: r.view.alt ?? x.view, name: r.view.name ?? `Region ${i + 1}`, country: x.name, href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` }; }))); return [same[0], ...others.slice(0, 2)].filter(Boolean); };
+// Under "Browse other projects": every country with its regions, the page's own country last. The region of the page itself is no link.
+const nearbyOf = (c, reg) => [...countries.filter((x) => x !== c), c].map((x) => { const shown = x.regions.find((r) => r !== reg) ?? x.regions[0]; return { country: x.name, href: `${home}#${x.slug}`, photo: shown.photo, alt: shown.view.alt ?? x.view, regions: x.regions.map((r, i) => ({ name: r.view.name ?? `Region ${i + 1}`, here: r === reg, href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` })) }; });
 
 /* ---------- what every page that is not open yet shows. close.mjs puts it in their place after the build ---------- */
 const soonPage = () => page({

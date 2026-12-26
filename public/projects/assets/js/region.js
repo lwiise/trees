@@ -76,14 +76,42 @@
     } else { new ResizeObserver(() => show(box)).observe(svg); }
   }
 
-  /* ---------- how we work: a name shows its film and its words ---------- */
+  /* ---------- how we work: the name in the middle, its film and its words ---------- */
   const how = $('[data-how]');
   if (how && !still) {
-    const films = $$('.how-film', how), names = $$('.how-names button', how); let now = 0, on = false;
-    const go = (i) => { now = i; films.forEach((f, k) => { f.classList.toggle('is-on', k === i); film($('video', f), on && k === i); }); names.forEach((n, k) => (k === i ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'))); };
-    names.forEach((n, i) => n.addEventListener('click', () => go(i)));
-    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); for (const f of films) fetchFilm($('video', f)); for (const i of $$('img', how)) i.loading = 'eager'; }, { rootMargin: '80% 0px' }); near.observe(how);
-    new IntersectionObserver(([e]) => { on = e.isIntersecting; go(now); }, { threshold: 0.2 }).observe(how);
+    const films = $$('.how-film', how), names = $$('.how-names button', how), list = $('.how-names', how), last = films.length - 1; let now = -1, on = false;
+    const go = (i) => { if (i !== now) { now = i; list.style.setProperty('--now', i); films.forEach((f, k) => f.classList.toggle('is-on', k === i)); names.forEach((n, k) => (k === i ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'))); } films.forEach((f, k) => film($('video', f), on && k === i)); };
+    const s = scene(how, 1.9, () => {}, (_, t) => { const seen = t > -0.8 && t < 2.8; if (seen !== on || now < 0 || seen) { on = seen; go(Math.min(last, Math.max(0, Math.floor((t + 0.1) / 0.65)))); } }, { open: () => { for (const f of films) fetchFilm($('video', f)); for (const i of $$('img', how)) i.loading = 'eager'; }, close: () => { on = false; for (const f of films) film($('video', f), false); } });
+    names.forEach((n, i) => n.addEventListener('click', () => goTo(s, i * 0.65 + 0.2)));
+  }
+
+  /* ---------- 3. The partner's words fill with colour while they are read ---------- */
+  if (!still) for (const el of $$('[data-read]')) {
+    const fill = $('.fill', el); let near = false, asked = false;
+    const read = () => { asked = false; const r = $('blockquote', el).getBoundingClientRect(), vh = innerHeight; fill.style.setProperty('--p', part(0.82 * vh, Math.max(0.42 * vh - r.height * 0.75, Math.min(0.3 * vh, 0.88 * vh - r.height)), r.top).toFixed(4)); };
+    const ask = () => { if (near && !asked) { asked = true; requestAnimationFrame(read); } };
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; read(); }, { rootMargin: '20% 0px' }).observe(el); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+  }
+
+  /* ---------- 5. The wall: a film as large as the screen takes its place between the photos ---------- */
+  const wall = $('[data-wall]');
+  if (wall && !still) {
+    const main = $('.wall-main', wall), plate = $('.wall-film', main), clip = $('video', main), title = $('.wall-title', wall), tiles = $$('.wall-tile:not(.wall-main)', wall); let g = {};
+    const fit = (s) => {
+      const box = main.parentNode, l = box.offsetLeft, o = box.offsetTop, w = main.offsetWidth, h = main.offsetHeight, c = (e) => [l + e.offsetLeft + e.offsetWidth / 2, o + e.offsetTop + e.offsetHeight / 2], [cx, cy] = c(main), k = Math.max(s.W / w, s.H / h) * 1.02;
+      g = { k, w, h, x: s.W / 2 - cx, y: s.H / 2 - cy, ways: tiles.map((e) => { const [x, y] = c(e); return [x - cx, y - cy]; }) };
+      plate.style.cssText = `width:${px(w * k)};height:${px(h * k)};border-radius:${px(parseFloat(getComputedStyle(main).borderRadius) * k)}`;
+    };
+    /* the wall is one flat thing, and the camera goes back from it: at first only the film is in view */
+    const s = scene(wall, 2, fit, (s, t) => {
+      const u = ease(0.2, 1.2, t), z = g.k ** (1 - u), v = (z - 1) / (g.k - 1), x = g.x * v, y = g.y * v;
+      plate.style.transform = `translate3d(${px(x + (g.w - g.w * z) / 2)},${px(y + (g.h - g.h * z) / 2)},0) scale(${(z / g.k).toFixed(4)})`;
+      tiles.forEach((e, i) => { const [dx, dy] = g.ways[i]; e.style.transform = u === 1 ? '' : `translate3d(${px(dx * (z - 1) + x)},${px(dy * (z - 1) + y)},0) scale(${z.toFixed(4)})`; e.style.opacity = u === 0 ? 0 : ''; });
+      const up = ease(-0.5, -0.05, t), off = ease(0.16, 0.5, t); title.style.opacity = up * (1 - off); title.style.transform = `translate3d(0,${px((1 - up) * 70 - off * 60)},0)`; title.style.visibility = off === 1 ? 'hidden' : ''; plate.style.setProperty('--shade', (1 - off).toFixed(3));
+      film(clip, t > -1 && t < 3);
+    }, { open: () => { fetchFilm(clip); for (const i of $$('img', wall)) i.loading = 'eager'; }, close: () => film(clip, false) });
+    /* a photo reached with the keyboard brings the finished wall into view */
+    wall.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && s.S && place(s) < 1.2) scrollTo({ top: scrollY + wall.getBoundingClientRect().top + 1.3 * s.S, behavior: 'instant' }); });
   }
 
   /* ---------- photos, enlarged ---------- */

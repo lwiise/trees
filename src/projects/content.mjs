@@ -34,10 +34,10 @@ export const countries = [
     regions: [
       { photo: 'palms', intro: 'Palm groves around an old village of red earth.', view: { line: 'Palm grove and old village' } },
       { photo: 'valley', intro: 'A green river valley below the snow peaks.', view: { photo: 'valley', line: 'Green valley under snow peaks', alt: 'A green valley with a river near Asni, Morocco, with snow peaks of the High Atlas behind the hills', card: true } },
-      { photo: 'lake', intro: 'Fields and trees beside a wide blue lake.', view: { photo: 'lake', line: 'Blue lake among the fields', alt: 'A blue lake near Taounate, Morocco, between low mountains, fields and trees' } },
+      { photo: 'olives', intro: 'Old olive trees with green ground in their shade.', view: { alt: 'An olive grove in Azilal, Morocco: old trees with silver leaves, and green grass under them' } },
       { photo: 'hills', intro: 'Red hills with small fields in between.', view: { photo: 'hills', line: 'Red hills and terraced fields', alt: 'Red hills with small terraced fields in the Atlas mountains, Morocco', card: true } },
-      { photo: 'peaks', intro: 'Green terraces high in the mountains.', view: { photo: 'peaks', line: 'Snow peaks above green terraces', alt: 'Snow peaks of the Atlas mountains above green terraces and trees near Tachdirt, Morocco' } },
-      { photo: 'bay', intro: 'Dry slopes above the Atlantic coast.', view: { photo: 'bay', line: 'Bay on the Atlantic coast', alt: 'The bay of Imsouane, Morocco, seen from above: blue sea, a long beach and a small white and red town' } },
+      { photo: 'argan', intro: 'Argan trees on dry, open ground.', view: { alt: 'Two argan trees on dry red ground near Taroudannt, Morocco, under a blue sky' } },
+      { photo: 'dates', intro: 'Date palms, heavy with fruit.', view: { alt: 'Large bunches of green dates hang from a palm near Errachidia, Morocco' } },
     ],
   },
   {
@@ -46,7 +46,7 @@ export const countries = [
     regions: [
       { slug: 'jambi', photo: 'jambi', place: 'Meribung', intro: 'Green fields and forest under misty hills.', view: { name: 'Jambi', photo: 'jambi', line: 'Meribung, green fields under misty hills', alt: 'Meribung in Jambi, Indonesia, seen from above: red roofs and a winding road between green fields, under hills in the mist', card: true } },
       { photo: 'bengkulu', place: 'Cinta Makmur', intro: 'New trees go into the ground beside the forest.', view: { name: 'Bengkulu', photo: 'bengkulu', line: 'Cinta Makmur, planting beside the forest', alt: 'A man digs a hole for a tree in Cinta Makmur, Bengkulu, Indonesia. In front of him waits the sapling with its roots in earth', card: true } },
-      { photo: 'tea', intro: 'Tea hills in the first light of the day.', view: { line: 'Tea hills at sunrise' } },
+      { photo: 'nursery-rows', intro: 'Young trees in a nursery, before they are planted.', view: { alt: 'Rows of young trees with bright green leaves in a nursery on Sumatra, Indonesia' } },
     ],
   },
 ];
@@ -63,6 +63,11 @@ export const projects = {
     { file: 'open-seedlings', alt: 'Hundreds of young trees in a nursery, seen from above', w: 1280, h: 960 },
   ],
   note: 'Sample page. Regions that have no name yet show a placeholder photo and text.',
+  // Photos by others that ask for their names
+  credits: [
+    { what: 'Argan trees', by: 'Tom Field', href: 'https://www.inaturalist.org/observations/281357995' },
+    { what: 'Date palm', by: 'Luis G Restrepo', href: 'https://www.inaturalist.org/observations/279370547' },
+  ],
 };
 
 /* ---------- Page B: the pages of single regions ----------
@@ -84,7 +89,7 @@ export const ui = {
   species: 'Which tree', howMany: 'How many', fewer: 'One tree fewer', more: 'One tree more',
   who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', optional: '(optional)', sampleOnly: 'Sample only: nothing is sent and nothing is charged.',
   gallery: 'Photos', enlarge: 'Enlarge:', previous: 'Previous photo', next: 'Next photo', close: 'Close',
-  noteWithoutMarks: 'Sample page.', sources: 'Sources and photo credits', edited: 'The wildlife photos were cropped and made a little brighter.', photoBy: 'Photo: {name}',
+  noteWithoutMarks: 'Sample page.', sources: 'Sources and photo credits', edited: 'The wildlife photos were cropped and made a little brighter.', photoBy: 'Photo: {name}', photosBy: 'Photos:',
   // Used by the page script. {words} in braces are filled in.
   script: {
     one: 'tree', many: 'trees', tree: '{n} tree', trees: '{n} trees', inCart: '{trees} in your cart', add: 'Add {trees} to cart',

@@ -15,8 +15,8 @@ export default {
   title: 'Jambi, Indonesia | Then Plant It',
   description: 'Plant a tree in Meribung, a village among the limestone hills of Jambi, on the island of Sumatra.',
 
-  // The opening: the flight over the village fills the screen
-  opening: { alt: 'A flight over green forest and limestone hills to Meribung: red roofs along a winding road, rice fields, and mist on the mountains' },
+  // The opening: the flight over the village fills the screen. A title and a short text stand above the name of the country, the map beside them
+  opening: { title: 'Planting new beginnings in Sumatra’s forests', text: 'This project helps revive ecosystems, protect watersheds and strengthen the community.', alt: 'A flight over green forest and limestone hills to Meribung: red roofs along a winding road, rice fields, and mist on the mountains' },
 
   // The map. "province" is filled in (a name from data/indonesia-provinces.json). "areas" are the planting areas: longitude, latitude.
   // "views" are the two closer looks (left, top, width, height; 10 units are one degree, from 94° E and 7° N). "steps" are the words beside them.
@@ -36,19 +36,18 @@ export default {
     photo: { file: 'snap', alt: 'A woman in a wide straw hat plants a young tree, with a basket full of seedlings beside her and a green hill behind' },
     facts: [
       { icon: 'where', label: 'Where', text: 'Meribung, in Jambi, on the island of Sumatra' },
-      { icon: 'threats', label: 'Main threats', text: 'Oil palm, mining and fires' },
+      { icon: 'threats', label: 'Main threats', text: 'Oil palm expansion and logging' },
       { icon: 'trees', label: 'Trees planted', text: todo('Tree names to come') },
       { icon: 'people', label: 'Beneficiaries', text: 'The families of Meribung' },
-      { icon: 'map', label: 'GPS map', text: '2.66° S, 102.46° E' },
+      { icon: 'map', label: 'GPS map', text: '2.66° S, 102.46° E. Every tree gets a photo and its exact location.' },
     ],
   },
 
   story: {
-    label: 'The place', title: 'When the forest goes, the village feels it.',
+    label: 'The place', title: 'Restoring native forests on the island of Sumatra',
     text: [
-      'In 2006, natural forest covered 40% of Jambi. In 2017, it was 22%.',
-      'Oil palm, mining and fires took much of it. Without trees, rain washes the soil off the slopes, and the fields give less.',
-      'In Meribung, families raise young trees in a nursery and plant them on their own land, by hand.',
+      'Over the past 20 years, Indonesia has lost 30.8 million hectares of forest, mainly to oil palm expansion and logging.',
+      'Here in Meribung, young trees grow up in a nursery first. Then they are planted by hand.',
       todo('Words about the local partner to come'),
     ],
     photo: { file: 'path', alt: 'Two men walk up a path, seen from behind. One carries a basket of seedlings on his back' },
@@ -68,7 +67,7 @@ export default {
 
   chapters: [
     { title: 'Our approach', text: 'Each tree starts small, in a nursery. Then it goes into the ground by hand, one at a time.', film: 'hands', alt: 'Hands press the earth around a young tree' },
-    { title: 'Social impact', text: 'The people who plant are the people who live here. A fruit tree feeds a family, year after year.', film: 'basket', alt: 'A woman in a wide straw hat plants a seedling beside a basket full of young trees' },
+    { title: 'Social impact', text: 'When a tree bears fruit, families can use it for their livelihoods. That makes the whole community stronger.', film: 'basket', alt: 'A woman in a wide straw hat plants a seedling beside a basket full of young trees' },
     { title: 'Environmental impact', text: 'Roots hold the soil on the slopes. Under trees, the ground takes in more of the rain.', film: 'leaves', alt: 'Rain drops on bright green leaves' },
   ],
 
@@ -102,7 +101,7 @@ export default {
       { file: 'siamang', alt: 'A siamang, a black gibbon, holds on to a branch with one long arm', caption: 'Siamang, a black gibbon', focus: '52% 50%' },
       { file: 'barbet', alt: 'A green bird with a blue and yellow throat between bright leaves', caption: 'Black-browed barbet', focus: '52% 40%' },
       { file: 'planting', alt: 'A man sets a young tree with its roots in earth into the ground', caption: 'Into the ground, by hand', focus: '55% 50%' },
-      { file: 'feathery', alt: 'A young tree with feathery leaves', caption: 'A young tree in the nursery', focus: '34% 40%' },
+      { file: 'feathery', alt: 'Two hands beside a young tree with feathery leaves, just set into the ground', caption: 'A young tree, just planted', focus: '34% 40%' },
       { file: 'simpai', alt: 'An orange monkey with a dark band over its eyes sits in a treetop', caption: 'Simpai, a monkey that lives only in Sumatra', focus: '52% 40%' },
       { file: 'corn', alt: 'Orange ears of corn', caption: 'Corn, just harvested' },
       { file: 'butterfly', alt: 'A black, white and yellow butterfly hangs from a purple flower', caption: 'Yellow glassy tiger', focus: '50% 60%' },
@@ -117,13 +116,13 @@ export default {
     // price: a number for one tree. season: for example 'November to January'
     species: [
       { name: todo('Tree 1, name to come'), photo: 'young-leaf', focus: '62% 50%', price: null, season: null },
-      { name: todo('Tree 2, name to come'), photo: 'feathery', focus: '34% 40%', price: null, season: null },
-      { name: todo('Tree 3, name to come'), photo: 'nursery', focus: '52% 55%', price: null, season: null },
+      { name: todo('Tree 2, name to come'), photo: 'kind-hand', focus: '55% 50%', price: null, season: null },
+      { name: todo('Tree 3, name to come'), photo: 'kind-leaves', focus: '50% 50%', price: null, season: null },
     ],
   },
 
   note: 'Sample page. Facts marked “to come” are still to come.',
-  sources: [{ text: 'Forest in Jambi: World Bank, 2021', href: 'https://documents1.worldbank.org/curated/en/118101636014904768/pdf/Concept-Project-Information-Document-PID-ID-Jambi-Emission-Reduction-Results-Project-P175144.pdf' }],
+  sources: [],
   // Photos by others, free to use as long as their names stay here. All were cropped and made a little brighter
   credits: [
     { file: 'eats-bird', what: 'Orange-bellied flowerpecker', by: 'Erik Karits', href: 'https://www.pexels.com/photo/19946887/', licence: 'Pexels' },

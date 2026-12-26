@@ -1,5 +1,5 @@
 // The page of one region. Every region has this same page: its words are in regions/<slug>.mjs, its films and photos in public/projects/assets/<slug>/.
-// The order: opening with the map, the map up close, the snapshot, the story, the film, how we work, the partner, the numbers, the hadith, the photos, choosing a tree, other projects.
+// The order: opening with the map, the snapshot, the map up close, the story, the film, how we work, the partner, the numbers, the hadith, the photos, choosing a tree, other projects.
 import { existsSync } from 'node:fs';
 import { contains } from './dots.mjs';
 
@@ -38,7 +38,8 @@ export const regionPage = (r, at, kit) => {
   const [x, y, w] = view.island;
   const start = `<section class="start" data-start aria-labelledby="start-title">
 <div class="start-film">${film('flight', r.opening.alt, { eager: true, once: true })}</div>
-<div class="start-in"><h1 id="start-title" aria-label="${esc(r.country)}, ${esc(r.name)}"><span class="start-country" aria-hidden="true"><span>${esc(r.country)}</span></span><span class="start-region" aria-hidden="true">${esc(r.name)}</span></h1>
+<div class="start-in"><div class="start-lead"><p class="start-title">${esc(r.opening.title)}</p>${para(r.opening.text)}</div>
+<h1 id="start-title" aria-label="${esc(r.country)}, ${esc(r.name)}"><span class="start-country" aria-hidden="true"><span>${esc(r.country)}</span></span><span class="start-region" aria-hidden="true">${esc(r.name)}</span></h1>
 <a class="start-map" href="#where">${map(view.island, w / 330)}<span class="start-key"><b><i class="key-region"></i>${esc(r.name)}</b><b><i class="key-area"></i>${ui.plantingArea}</b></span></a></div>
 ${hold}
 </section>`;
@@ -85,7 +86,7 @@ ${hold}
 </section>`;
 
   /* ---------- 7. The partner ---------- */
-  const voice = `<section class="voice"><figure class="voice-in rises"><blockquote><p>${r.quote.standIn ? esc(r.quote.text) : `“${esc(r.quote.text)}”`}</p></blockquote>
+  const voice = `<section class="voice"><figure class="voice-in" data-read><blockquote><p><span class="fill">${r.quote.standIn ? esc(r.quote.text) : `“${esc(r.quote.text)}”`}</span></p></blockquote>
 <figcaption>${para(r.quote.by)}</figcaption></figure></section>`;
 
   /* ---------- 8. The numbers ---------- */
@@ -94,13 +95,13 @@ ${hold}
 <dl class="count-cards">${r.numbers.cards.map((c) => `<div class="rises${/^\d/.test(plain(c.value)) ? '' : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${text(c.value)}</dd></div>`).join('')}</dl></section>`;
 
   /* ---------- 9. The hadith, over one wildlife photo ---------- */
-  const eats = `<section class="eats" aria-label="${esc(hadith.source)}"><div class="eats-photo">${full(r.wildlife)}</div>
-<div class="eats-words"><blockquote><p>${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</p></blockquote><p class="eats-source">${hadith.source}</p></div></section>`;
+  const eats = `<section class="eats" data-read aria-label="${esc(hadith.source)}"><div class="eats-photo">${full(r.wildlife)}</div>
+<div class="eats-words"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div></section>`;
 
   /* ---------- 10. The wall of photos ---------- */
   const shots = r.gallery.photos; if (shots.length > 10) fail('the wall holds ten photos at most.');
   const by = (file) => { const c = r.credits.find((k) => k.file === file); return c ? ` data-by="${esc(put(ui.photoBy, { name: `${c.by}, ${c.licence}` }))}"` : ''; };
-  const wall = `<section class="wall" aria-labelledby="wall-title">
+  const wall = `<section class="wall" data-wall aria-labelledby="wall-title">
 <div class="wall-stage">
 <h2 class="wall-title" id="wall-title">${esc(r.gallery.title)}</h2>
 <ul class="wall-tiles"><li class="wall-tile wall-main"><div class="wall-film" data-near>${film(r.gallery.film, r.gallery.filmAlt, { once: true })}</div></li>
@@ -126,7 +127,8 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
 </form></section>`;
 
   /* ---------- 12. Other projects ---------- */
-  const other = (o) => `<li class="other rises"><div class="other-photo">${cardPhoto({ file: o.photo, alt: o.alt }, '(min-width:64rem) 30vw, (min-width:40rem) 46vw, 78vw', 'loading="lazy" decoding="async"')}</div><div><h3><a href="${o.href}">${esc(o.name)}</a></h3><p>${pin}${esc(o.country)}</p></div><i aria-hidden="true">${arrow}</i></li>`;
+  const other = (o) => `<li class="other rises"><a class="other-land" href="${o.href}"><div class="other-photo">${cardPhoto({ file: o.photo, alt: '' }, '(min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div><h3>${esc(o.country)}</h3></a>
+<ul class="other-list">${o.regions.map((x) => `<li>${x.here ? `<span aria-current="page">${esc(x.name)}</span>` : `<a href="${x.href}">${esc(x.name)}</a>`}</li>`).join('')}</ul></li>`;
   const more = `<section class="others" aria-labelledby="others-title"><div class="others-head"><h2 id="others-title">${ui.otherProjects}</h2><a href="${home}">${ui.allProjects}</a></div>
 <ul class="others-row">${nearby.map(other).join('\n')}</ul></section>`;
 
@@ -141,6 +143,6 @@ ${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button typ
     path: at, title: r.title, description: r.description, sky: '#ffffff', bodyClass: 'page-region', data: ` data-media="${own}"`, header: top('#plant', at), footer,
     first: [['-tall', isTall], ['', '(min-aspect-ratio:1001/1000)']].map(([k, media]) => `<link rel="preload" as="image" type="image/avif" media="${media}" href="${own}flight-first${k}.avif" fetchpriority="high">`).join('\n'), css: ['region'],
     head: `\n<script defer data-need onerror="retry(this)" src="${assets}js/region.js"></script>`,
-    body: `${land}\n<main id="main">\n${[start, where, snap, story, people, how, voice, count, eats, wall, plant, more].join('\n\n')}\n</main>`,
+    body: `${land}\n<main id="main">\n${[start, snap, where, story, people, how, voice, count, eats, wall, plant, more].join('\n\n')}\n</main>`,
   });
 };
