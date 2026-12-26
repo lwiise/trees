@@ -27,7 +27,7 @@ def one(file):
     return f'{file.relative_to(assets).as_posix()} {before // 1024} -> {after // 1024} KB' + (' (not kept)' if after > .9 * before else '')
 
 
-files = [f for f in sorted(assets.glob('*/*.webp')) if f.parent.name != 'photos' and word in f.name and 'edge' not in f.name and 'under' not in f.name]
+files = [f for f in sorted(assets.glob('*/*.webp')) if f.parent.name != 'photos' and not f.name.startswith('rings') and word in f.name and 'edge' not in f.name and 'under' not in f.name]
 with ThreadPoolExecutor(3) as pool:
     for line in pool.map(one, files):
         if line:

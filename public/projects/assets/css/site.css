@@ -17,8 +17,7 @@
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
 /* the colour above the page (behind a phone's clock, and when the page is pulled down) is the sky. Safari takes it from the body first, so the body has none of its own */
-html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 1rem);overscroll-behavior-x:none;background:#53a2ef}
-html.is-below{background:var(--cream)}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 1rem);overscroll-behavior-x:none;background:#fff}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{font:500 1rem/1.45 "Manrope Wght",Manrope,Honorific,system-ui,sans-serif;color:var(--night);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,svg,canvas,video{display:block;max-width:100%}
@@ -42,55 +41,47 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 .skip:focus{top:1rem}
 .honorific{font-family:Honorific,serif;letter-spacing:0}
 
-/* ---------- glass. A light tint, a bright rim that catches the light at the top left and bottom right, and a soft shadow. js/lens.js bends what lies behind its edge ---------- */
-/* (the numbers stand here in full: Safari on macOS 14 leaves out a blur that is written with var()) */
-.glass{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);transform:translateZ(0);box-shadow:0 14px 40px -12px rgba(4,40,44,.34),0 2px 6px rgba(4,40,44,.08),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -8px 16px -8px rgba(255,255,255,.4),inset 0 10px 18px -10px rgba(255,255,255,.55)}
-.glass::after{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;background:linear-gradient(135deg,#fff 4%,rgba(255,255,255,.34) 30%,rgba(255,255,255,.12) 52%,rgba(255,255,255,.4) 74%,#fff 97%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-
-/* ---------- the menu, in glass. Below the opening the glass is denser: there it passes over text and photos ---------- */
-.top{position:sticky;top:0;z-index:20;height:var(--top);pointer-events:none}
-.menu{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;height:56px;max-width:calc(100% - 24px);padding:6px 6px 6px 20px;border-radius:99px;pointer-events:auto;background:rgba(255,255,255,.5);color:var(--leaf);font:400 17px/1.6 "Manrope Wght",Manrope,system-ui,sans-serif;transition:background-color .5s,box-shadow .5s}
-.is-below .menu{background:rgba(255,255,255,.8)}
-.menu-logo{flex:none;position:relative}
+/* ---------- the header: logo at the left edge, menu at the right edge ---------- */
+.top{position:sticky;top:0;z-index:20;height:var(--top);background:#fff;transition:box-shadow .3s}
+.is-below .top{box-shadow:0 1px 0 rgba(7,77,67,.12)}
+.menu{display:flex;align-items:center;gap:.5rem;height:100%;padding-inline:var(--gutter);color:var(--leaf)}
+.menu-logo{flex:none;margin-inline-end:auto;padding-block:.6rem}
 .logo-art{width:100%;height:auto}
-.menu .logo-art{width:auto;max-width:none;height:27px}
-.menu-links{display:flex;align-items:center;gap:0;margin:0 10px 0 22px}
-.menu-links a{display:block;position:relative;padding:10px 14px;border-radius:99px;font-size:15px;font-weight:500;letter-spacing:-.01em;line-height:1.45;color:inherit;text-decoration:none;white-space:nowrap;transition:background-color .25s}
-.menu-links :is(a:hover,a[aria-current]){background:rgba(255,255,255,.55)}
-.is-below .menu-links :is(a:hover,a[aria-current]){background:rgba(11,61,53,.09)}
-/* a finger may land above or below the words */
-.menu-logo::after,.menu-links a::after{content:"";position:absolute;inset:-.55rem 0}
-.menu-plant{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 clamp(14px,5vw,20px);border-radius:99px;background:var(--leaf);color:#fff;font-size:15px;font-weight:700;line-height:1;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background-color .25s,color .25s}
-.menu-plant:hover{background:#12604f;color:#fff}
-/* on the page of a region: back to all projects. Wide windows have the word "Projects" in the menu instead */
-.menu-back{display:none;position:relative;place-items:center;width:44px;height:44px;margin-inline:-14px -4px;border-radius:50%;color:var(--leaf)}
-.menu-back svg{width:22px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;overflow:visible;transform:rotate(180deg)}
-.cart{font-size:15px;line-height:1.2;color:var(--leaf);font-weight:700}
-@media (max-width:63.99rem){.has-cart .menu-links li:not(:last-child){display:none}}
-@media (max-width:760px),(max-aspect-ratio:11/10){
-  .menu{width:calc(100% - 24px);max-width:560px}
-  .menu-logo{margin-inline-end:auto}
+.menu .logo-art{width:auto;max-width:none;height:30px}
+.menu-links{display:flex;align-items:center;gap:clamp(.25rem,1vw,1rem);margin-inline-end:1.25rem}
+.menu-links a{display:flex;align-items:center;min-height:44px;padding:0 .75rem;font-size:1rem;font-weight:550;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.menu-links :is(a:hover,a[aria-current]){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.45em}
+.menu-plant{flex:none;display:inline-flex;align-items:center;height:46px;padding:0 1.4rem;border-radius:99px;background:var(--deep);color:#fff;font-size:1rem;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background-color .25s}
+.menu-plant:hover{background:#0b6256}
+.menu-back,.menu-more,.menu-panel,.menu-lands,.plant-near{display:none}
+.cart{font-size:.9375rem;line-height:1.2;font-weight:650;margin-inline-end:.5rem}
+@media (max-width:63.99rem){
   .menu-links{display:none}
-  .menu-back{display:grid}
-  .has-cart .cart{max-width:7.5rem;padding-inline-end:4px;font-size:13.5px;text-align:end}
+  html:not(.js) .menu-more{display:none}
+  .menu-more{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-inline-end:-10px;color:var(--leaf)}
+  .menu-more svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .menu-more path{transition:transform .3s;transform-origin:12px 12px}
+  .menu-more[aria-expanded=true] path:first-child{transform:translateY(3px) rotate(45deg)}
+  .menu-more[aria-expanded=true] path:last-child{transform:translateY(-3px) rotate(-45deg)}
+  .menu-panel{display:block;position:absolute;left:0;right:0;top:100%;padding:.5rem var(--gutter) 1.5rem;background:#fff;box-shadow:0 1px 0 rgba(7,77,67,.12),0 30px 40px -30px rgba(7,47,42,.35);visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+  .menu-panel.is-open{visibility:visible;opacity:1;transition-delay:0s}
+  .menu-panel a{display:flex;align-items:center;min-height:56px;border-bottom:1px solid rgba(7,77,67,.12);font-size:1.25rem;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+  .has-cart .cart{max-width:6.5rem;font-size:.8125rem;text-align:end}
 }
-@media (max-width:360px){.has-cart .menu-back{display:none}}
-@media (max-width:360px){.has-cart .menu-logo{width:26px;overflow:hidden;overflow:clip visible}}
-@media (max-width:300px){.menu{padding-left:12px;gap:4px}.menu .logo-art{height:22px}.menu-plant{padding:0 12px}}
-@media (prefers-reduced-transparency:reduce){.glass{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (max-width:23rem){.menu .logo-art{height:25px}.menu-plant{padding:0 1rem;height:42px;font-size:.9375rem}}
 
 /* ---------- the way home: the last photo and the footer ---------- */
-.leave{position:relative;z-index:2;margin-top:-1px;background:#ffeecb;color:var(--night);font:500 16px/1.45 "Manrope Wght",Manrope,system-ui,sans-serif}
-.leave-photo{overflow:hidden;overflow:clip}
-.leave-photo img{width:100%;height:auto;max-height:calc(96*var(--s));min-height:calc(66*var(--s));object-fit:cover;object-position:50% 100%;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%);mask-image:linear-gradient(transparent,rgba(0,0,0,.35) 16%,#000 38%)}
-.leave-in{position:relative;margin-top:-34px;padding:34px max(clamp(24px,4vw,64px),env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(clamp(24px,4vw,64px),env(safe-area-inset-left));border-radius:34px 34px 0 0;background:#fff;display:grid;gap:20px 40px;align-items:center}
+.leave{position:relative;z-index:6;background:#fff;border-top:1px solid rgba(7,77,67,.12);color:var(--night)}
+.leave-in{padding:3.5rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom));display:grid;gap:1.75rem 2.5rem;align-items:center}
 .leave-logo{width:11rem}
 .leave-links{display:flex;flex-wrap:wrap;gap:4px 26px}
 .leave-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;letter-spacing:-.01em;text-decoration:none}
 .leave-links a:hover{text-decoration:underline;text-underline-offset:.3em}
 .leave-note{font-size:.875rem;color:#4b5f5a}
-@media (min-width:64rem){.leave-in{grid-template-columns:auto 1fr;padding-block:36px 32px}.leave-links{justify-content:flex-end}.leave-note{grid-column:1/-1}}
+@media (min-width:64rem){.leave-in{grid-template-columns:auto 1fr}.leave-links{justify-content:flex-end}.leave-note{grid-column:1/-1}}
 
 /* words that light up while they are read. --p goes from 0 to 1 */
 .fill{color:transparent;background:linear-gradient(var(--deep),var(--deep)) no-repeat 0 0/calc(var(--p,1)*100%) 100%,linear-gradient(rgba(7,77,67,.36),rgba(7,77,67,.36));-webkit-background-clip:text;background-clip:text}
 @media (forced-colors:active){.fill{color:CanvasText;background:none}}
+@media (max-width:39.99rem){.leave-links{display:grid;grid-template-columns:repeat(2,max-content);column-gap:2.5rem}}
+@media (max-width:39.99rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}.has-cart .cart{max-width:none;white-space:nowrap}}
