@@ -5,10 +5,11 @@
 @font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(../fonts/manrope-digits.woff2) format("woff2");unicode-range:U+20,U+2C,U+2E,U+30-39}
 @font-face{font-family:Honorific;font-weight:500;src:url(../fonts/noto-naskh-honorific.woff2) format("woff2");unicode-range:U+FDFA}
 
-/* The colours come from nature: soil (brown and sand), water (blue-grey), air (white), plants (the green of the logo, and olive for small words).
-   Green is kept for what one can press, and for the region on the map. Every ground is one flat colour. */
-:root{--deep:#074D43;--leaf:#0b3d35;--night:#1d2624;
-  --soil:#dccfbe;--soil-soft:#ece4d9;--soil-ink:#3b2d23;--water:#c5d1d6;--water-soft:#e3e9eb;--water-ink:#1e323b;--olive:#5b5d3e;--cream:var(--soil-soft);--mist:var(--water);
+/* One family of colours, taken from the photo of the opening. White and one pale stone are the grounds, the photos bring the strong colours.
+   One dark green for all headings, one for all text, one quieter for small words. The green of the logo is the only accent: for what one can press, and for the region on the map.
+   Every large photo wears the same even veil (--veil), so white words stand on it without a gradient. */
+:root{--deep:#074D43;--leaf:#0b3d35;--night:#1b2a27;--quiet:#52635e;--green:#6b976d;
+  --stone:#ebeae6;--pale:#f4f3f0;--line:rgba(11,61,53,.16);--veil:14,36,34;
   --ink:var(--leaf);
   --gutter:max(clamp(1.25rem,.5rem + 3.4vw,4.5rem),env(safe-area-inset-left),env(safe-area-inset-right));
   --top:4.75rem;--rise:cubic-bezier(.16,1,.3,1);--sink:cubic-bezier(.55,0,.85,.35);
@@ -48,6 +49,15 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--ink);text-wrap:balanc
 /* ---------- the header: logo at the left edge, menu at the right edge ---------- */
 .top{position:sticky;top:0;z-index:20;height:var(--top);background:#fff;transition:box-shadow .3s}
 .is-below .top{box-shadow:0 1px 0 rgba(7,77,67,.12)}
+/* over the photo of an opening the header has no ground of its own, and everything on it is white. The script says when it is left (is-below) */
+:is(.page-projects,.page-region) main{margin-top:calc(-1*var(--top))}
+html:not(.js) :is(.page-projects,.page-region) main{margin-top:0}
+.top,.menu,.menu .logo-art path,.menu-plant{transition:background-color .3s,color .3s,fill .3s,box-shadow .3s}
+.js:not(.is-below):not(.has-menu) :is(.page-projects,.page-region) .top{background:none}
+.js:not(.is-below):not(.has-menu) :is(.page-projects,.page-region) :is(.menu,.menu-more){color:#fff}
+.js:not(.is-below):not(.has-menu) :is(.page-projects,.page-region) .menu .logo-art path{fill:#fff}
+.js:not(.is-below):not(.has-menu) :is(.page-projects,.page-region) .menu-plant{background:#fff;color:var(--deep)}
+.js:not(.is-below):not(.has-menu) :is(.page-projects,.page-region) .menu :focus-visible{outline-color:#fff}
 .menu{display:flex;align-items:center;gap:.5rem;height:100%;padding-inline:var(--gutter);color:var(--leaf)}
 .menu-logo{flex:none;margin-inline-end:auto;padding-block:.6rem}
 .logo-art{width:100%;height:auto}
@@ -88,20 +98,22 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--ink);text-wrap:balanc
 @media (min-width:64rem){.leave-in{grid-template-columns:auto 1fr}.leave-links{justify-content:flex-end}.leave-note{grid-column:1/-1}}
 
 /* words that light up while they are read. --p goes from 0 to 1 */
-.fill{--lit:var(--ink);--dim:rgba(29,38,36,.38);color:transparent;background:linear-gradient(90deg,var(--lit) calc(var(--p,1)*106% - 6%),var(--dim) calc(var(--p,1)*106%));-webkit-background-clip:text;background-clip:text}
+.fill{--lit:var(--ink);--dim:rgba(27,42,39,.36);color:transparent;background:linear-gradient(90deg,var(--lit) calc(var(--p,1)*106% - 6%),var(--dim) calc(var(--p,1)*106%));-webkit-background-clip:text;background-clip:text}
 @media (forced-colors:active){.fill{color:CanvasText;background:none}}
 @media (max-width:39.99rem){.leave-links{display:grid;grid-template-columns:repeat(2,max-content);column-gap:2.5rem}}
 @media (max-width:39.99rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}.has-cart .cart{max-width:none;white-space:nowrap}}
 
 /* ---------- glass: a clear card over a photo or a film ---------- */
-.glass{background:rgba(255,255,255,.9);border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);color:var(--night)}
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.glass{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}}
-@media (prefers-reduced-transparency:reduce){.glass{background:rgba(255,255,255,.95);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.glass{background:rgba(255,255,255,.92);border-radius:22px;color:var(--night)}
+/* the same glass, clear: small, and with white words, straight on the photo of an opening */
+.clear{background:rgba(40,62,56,.72);border-radius:22px;color:#fff}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.glass,.clear{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}.glass{background:rgba(255,255,255,.8)}.clear{-webkit-backdrop-filter:blur(20px) brightness(.62);backdrop-filter:blur(20px) brightness(.62);background:rgba(255,255,255,.14)}}
+@media (prefers-reduced-transparency:reduce){.glass,.clear{-webkit-backdrop-filter:none;backdrop-filter:none}.glass{background:rgba(255,255,255,.95)}.clear{background:rgba(40,62,56,.86)}}
 /* a corner cut out for the round button. --c: the size of the cut, --q: how round it is */
 .notch{--c:4rem;--q:1.375rem;--all:linear-gradient(#000 0 0);--out:radial-gradient(circle at 0 0,#000 calc(var(--q) - .5px),#0000 var(--q));
-  --cut:var(--all) left 0 top 0/100% calc(100% - var(--c) - var(--q) + 1px),var(--all) left 0 top 0/calc(100% - var(--q) + 1px) calc(100% - var(--c)),var(--out) right 0 bottom var(--c)/var(--q) var(--q),
-  var(--all) left 0 bottom 0/calc(100% - var(--c) - var(--q) + 1px) calc(var(--c) + 1px),var(--all) left 0 bottom var(--q)/calc(100% - var(--c)) var(--c),var(--out) right var(--c) bottom 0/var(--q) var(--q),
-  radial-gradient(circle at 100% 100%,#0000 calc(var(--q) - .5px),#000 var(--q)) right calc(var(--c) - var(--q)) bottom calc(var(--c) - var(--q))/calc(var(--q) + 1px) calc(var(--q) + 1px);
+  --cut:var(--all) left 0 top 0/100% calc(100% - var(--c) - var(--q) + 2px),var(--all) left 0 top 0/calc(100% - var(--q) + 2px) calc(100% - var(--c)),var(--out) right 0 bottom var(--c)/var(--q) var(--q),
+  var(--all) left 0 bottom 0/calc(100% - var(--c) - var(--q) + 2px) calc(var(--c) + 2px),var(--all) left 0 bottom calc(var(--q) - 2px)/calc(100% - var(--c)) calc(var(--c) + 2px),var(--out) right var(--c) bottom 0/var(--q) var(--q),
+  radial-gradient(circle at 100% 100%,#0000 calc(var(--q) - .5px),#000 var(--q)) right calc(var(--c) - var(--q)) bottom calc(var(--c) - var(--q))/calc(var(--q) + 2px) calc(var(--q) + 2px);
   -webkit-mask:var(--cut);-webkit-mask-repeat:no-repeat;mask:var(--cut);mask-repeat:no-repeat}
 .go{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:3.375rem;height:3.375rem;border-radius:50%;background:var(--deep);color:#fff;transition:background-color .25s}
 .go svg{width:1.5rem;fill:none;stroke:currentColor;stroke-width:2.9;stroke-linecap:round;overflow:visible}
@@ -109,14 +121,23 @@ a:hover .go,.is-open:hover .go{background:#0b6256}
 /* where a tree stands: a small tag on its photo */
 .spot{position:absolute;left:.6rem;bottom:.6rem;display:flex;align-items:center;gap:.4rem;padding:.4rem .8rem .4rem .6rem;border-radius:99px;background:rgba(255,255,255,.92);color:var(--leaf);font-size:.875rem;font-weight:650;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .spot svg{flex:none;width:.75rem;fill:currentColor}
-/* the sapling of the logo, traced in a thin line */
-.traced{fill:none;stroke:var(--ink);stroke-opacity:.2;pointer-events:none;overflow:visible}
-.traced path{vector-effect:non-scaling-stroke;stroke-width:1.25px}
+/* the sapling of the logo, one shade darker than its ground */
+.traced{fill:var(--ink);fill-opacity:.045;pointer-events:none;overflow:visible}
+/* large photos wear one even veil */
+.veil::after{content:"";position:absolute;inset:0;background:rgba(var(--veil),var(--v,.3));pointer-events:none}
+/* over an opening the menu stands on the photo itself: a soft shade behind it, no more than it needs */
+:is(.open-photo,.start-film)::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--top)*2.1);background:linear-gradient(rgba(var(--veil),.5),rgba(var(--veil),0));pointer-events:none}
+/* the record of one tree: what a person can see of it later */
+.record-tag{flex:none;margin-left:auto;padding:.15rem .7rem;border-radius:99px;background:var(--deep);color:#fff;font-size:.8125rem;font-weight:650;letter-spacing:0}
+.record-rows{display:grid;margin:0}
+.record-rows>div{display:flex;justify-content:space-between;gap:1rem;padding:.42rem 0;border-top:1px solid var(--line);font-size:1rem;font-weight:500}
+.record-rows dt{color:var(--night);font-weight:500}
+.record-rows dd{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.record-rows .is-live::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;border-radius:50%;background:var(--green)}
 
 /* ---------- motion that all pages share ---------- */
 /* a picture that stands in a frame, and opens to the edges of the window while it is reached. --o goes from 0 to 1 */
 [data-frame]{--in:calc((1 - var(--o,0))*var(--inset,1rem));clip-path:inset(0 var(--in) round calc((1 - var(--o,0))*26px))}
-[data-frame=top]{clip-path:inset(0 var(--in) var(--in) round calc((1 - var(--o,0))*26px))}
 @media (max-width:39.99rem){:root{--inset:.5rem}}
 /* figures light up one after the other */
 .digits i{font-style:normal}

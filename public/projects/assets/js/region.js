@@ -27,7 +27,7 @@
     if (busy) return; busy = true;
     while (line.length) {
       for (let n = 0; n < 20 && waiting(); n++) await new Promise((ok) => setTimeout(ok, 200));
-      const v = line.shift(); if (v.src) continue;
+      const v = line.shift(); if (!v || v.src) continue; // while waiting, a film that was passed may have left the line
       v.dataset.src = file(v); v.preload = 'auto'; v.src = v.dataset.src;
       await new Promise((ok) => { for (const e of ['canplaythrough', 'error', 'emptied']) v.addEventListener(e, ok, { once: true }); setTimeout(ok, 6000); });
     }
@@ -106,25 +106,26 @@
     names.forEach((b, i) => b.addEventListener('click', () => goTo(s, i ? start(i) + RISE + 0.02 : 0.1)));
   }
 
-  /* ---------- 5. The wall: a film as large as the screen takes its place between the photos ---------- */
+  /* ---------- the gallery: one film fills the window with a sentence on it. The camera goes back, and shows what is around it ---------- */
   const wall = $('[data-wall]');
   if (wall && !still) {
-    const main = $('.wall-main', wall), plate = $('.wall-film', main), clip = $('video', main), title = $('.wall-title', wall), tiles = $$('.wall-tile:not(.wall-main)', wall); let g = {};
+    const main = $('.wall-main', wall), plate = $('.wall-film', main), clip = $('video', main), sides = $$('.wall-left video,.wall-right video', wall), titles = $$('.wall-title', wall), tiles = $$('.wall-tile:not(.wall-main)', wall); let g = {};
     const fit = (s) => {
       const box = main.parentNode, l = box.offsetLeft, o = box.offsetTop, w = main.offsetWidth, h = main.offsetHeight, c = (e) => [l + e.offsetLeft + e.offsetWidth / 2, o + e.offsetTop + e.offsetHeight / 2], [cx, cy] = c(main), k = Math.max(s.W / w, s.H / h) * 1.02;
       g = { k, w, h, x: s.W / 2 - cx, y: s.H / 2 - cy, ways: tiles.map((e) => { const [x, y] = c(e); return [x - cx, y - cy]; }) };
-      plate.style.cssText = `width:${px(w * k)};height:${px(h * k)};border-radius:${px(parseFloat(getComputedStyle(main).borderRadius) * k)}`;
+      plate.style.cssText = `width:${px(w * k)};height:${px(h * k)};border-radius:${px(16 * k)}`;
     };
-    /* the wall is one flat thing, and the camera goes back from it: at first only the film is in view */
-    const s = scene(wall, 1.5, fit, (s, t) => {
-      const u = ease(0.12, 1, t), z = g.k ** (1 - u), v = (z - 1) / (g.k - 1), x = g.x * v, y = g.y * v;
+    /* the camera goes back from one flat wall: at first only the film is in view. The first sentence is there when the film is, the second one follows it */
+    const says = [[-0.35, 0.05, 0.42, 0.62], [0.66, 0.92, 1.3, 1.5]];
+    const s = scene(wall, 1.6, fit, (s, t) => {
+      const u = part(0.05, 1.45, t), z = 1 + (g.k - 1) * (1 - u), v = 1 - u, x = g.x * v, y = g.y * v;
       plate.style.transform = `translate3d(${px(x + (g.w - g.w * z) / 2)},${px(y + (g.h - g.h * z) / 2)},0) scale(${(z / g.k).toFixed(4)})`;
-      tiles.forEach((e, i) => { const [dx, dy] = g.ways[i]; e.style.transform = u === 1 ? '' : `translate3d(${px(dx * (z - 1) + x)},${px(dy * (z - 1) + y)},0) scale(${z.toFixed(4)})`; e.style.opacity = u === 0 ? 0 : ''; });
-      const up = ease(-0.5, -0.05, t), off = ease(0.1, 0.4, t); title.style.opacity = up * (1 - off); title.style.transform = `translate3d(0,${px((1 - up) * 70 - off * 60)},0)`; title.style.visibility = off === 1 ? 'hidden' : ''; plate.style.setProperty('--shade', (1 - off).toFixed(3));
-      film(clip, t > -1 && t < 2.5);
-    }, { open: () => { fetchFilm(clip); for (const i of $$('img', wall)) i.loading = 'eager'; }, close: () => film(clip, false) });
-    /* a photo reached with the keyboard brings the finished wall into view */
-    wall.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && s.S && place(s) < 1) scrollTo({ top: scrollY + wall.getBoundingClientRect().top + 1.1 * s.S, behavior: 'instant' }); });
+      tiles.forEach((e, i) => { const [dx, dy] = g.ways[i]; e.style.transform = u === 1 ? '' : `translate3d(${px(dx * (z - 1) + x)},${px(dy * (z - 1) + y)},0) scale(${z.toFixed(4)})`; });
+      titles.forEach((e, i) => { const [a, b, c, d] = says[i]; e.style.setProperty('--in', part(a, b, t).toFixed(3)); e.style.setProperty('--out', part(c, d, t).toFixed(3)); e.style.visibility = t <= a || t >= d ? 'hidden' : ''; });
+      film(clip, t > -1 && t < 2.6); for (const f of sides) film(f, !tall.matches && u > 0 && t < 2.6);
+    }, { open: () => { fetchFilm(clip); if (!tall.matches) for (const f of sides) fetchFilm(f); for (const i of $$('img', wall)) i.loading = 'eager'; }, close: () => { for (const f of [clip, ...sides]) { film(f, false); drop(f); } } });
+    /* a photo reached with the keyboard brings the finished gallery into view */
+    wall.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && s.S && place(s) < 1.45) scrollTo({ top: scrollY + wall.getBoundingClientRect().top + 1.5 * s.S, behavior: 'instant' }); });
   }
 
   /* ---------- photos, enlarged ---------- */

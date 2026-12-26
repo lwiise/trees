@@ -20,6 +20,12 @@ export const site = {
     before: 'Allah\'s Messenger (', honorific: 'ﷺ', after: ') said, “There is none amongst the Muslims who plants a tree or sows seeds, and then a bird, or a person or an animal eats from it, but is regarded as a charitable gift for him.”',
     source: 'Sahih al-Bukhari, 2320',
   },
+  // The record of one tree, as people will see it later. An example: the number, the date and the status are made up, and the tag says so
+  record: {
+    tag: 'Sample', title: 'Follow your tree', text: 'Every tree gets a photo, its exact location and its planting date.',
+    photo: { file: 'record', alt: 'A newly planted young tree with bright green leaves in an open field, with the edge of the forest behind it' },
+    rows: [['Tree number', '000 001'], ['Planted', '12 March 2027'], ['Status', 'Growing', true]],
+  },
 };
 
 // The same menu as on the home page. Its texts are in src/lib/tpi-brand.ts: change both together.
@@ -62,16 +68,15 @@ export const projects = {
   title: 'Projects | Then Plant It',
   description: 'Where Then Plant It plants trees: Morocco and Indonesia, region by region.',
   heading: ['Where', 'we plant'],
-  intro: 'We start in two countries, Morocco and Indonesia. Choose a region and see the place your tree will grow.',
+  intro: 'Choose a country, and see the place your tree will grow.',
   list: 'Our projects',
-  // The photo of the opening. The two countries stand on it, on glass
-  photo: { file: 'open-walk', alt: 'Four people walk in a line to the field beside the forest in Bengkulu, Indonesia, with young trees in baskets on their backs', w: 1800, h: 840 },
-  lands: { morocco: { photo: 'argan', line: 'Six regions, starting with fruit trees' }, indonesia: { photo: 'open-leaf', line: 'Three regions on the island of Sumatra' } },
-  // The end of the page: the goal, over the village of Meribung from the air
+  // The photo of the opening fills the window: <file> for wide windows, <file>-tall for phones. "lands": the small photo beside each country
+  photo: { file: 'open-hand', alt: 'A hand holds the thin stem of a young tree between bright green leaves, in a nursery in Jambi, Indonesia', w: 2560, h: 1600 },
+  lands: { morocco: 'argan', indonesia: 'jambi' },
+  // The end of the page: the goal, over young trees seen from above
   million: {
-    heading: ['One', 'million trees'], photo: 'carpet', alt: 'Hundreds of young trees in a nursery, seen from above',
-    cards: [{ label: 'Our goal', value: '1,000,000', unit: 'trees' }, { label: 'Planted so far', value: '0', unit: 'The first can be yours' }],
-    record: { title: 'Follow your tree', text: 'Every tree gets a photo, its exact location and its planting date.', photo: 'record', alt: 'A newly planted young tree with bright green leaves in an open field, with the edge of the forest behind it' },
+    heading: ['Our goal', '1,000,000', 'trees'], photo: 'carpet', alt: 'Hundreds of young trees in a nursery, seen from above',
+    so: { label: 'Planted so far', value: '0', unit: 'The first can be yours' },
   },
   note: 'Sample page. The photos of Morocco and the texts of regions without a name are placeholders.',
   // Photos by others that ask for their names

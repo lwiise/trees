@@ -124,21 +124,24 @@ const landLinks = (cls, numbers) => `<ul class="${cls}">${countries.map((c, i) =
 
 // Figures that light up one after the other. Who listens to the page hears the whole number
 const digits = (v) => `<span class="sr">${esc(v)}</span><span class="digits" aria-hidden="true">${[...v].map((d, i) => `<i style="--i:${i}">${esc(d)}</i>`).join('')}</span>`;
+// Words that come in letter by letter while the page scrolls (--in and --out go from 0 to 1). Who listens to the page hears the whole sentence
+const letters = (t) => { let i = 0; const out = t.split(' ').map((w) => `<b>${[...w].map((l) => `<i style="--i:${i++}">${esc(l)}</i>`).join('')}</b>`).join(' '); return `<span class="sr">${esc(t)}</span><span class="letters" style="--n:${i}" aria-hidden="true">${out}</span>`; };
 const go = `<i class="go" aria-hidden="true">${dots}</i>`;
-const opening = () => `<section class="open" aria-labelledby="open-title">
-<div class="open-words"><h1 id="open-title">${projects.heading.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h1>
-<p class="open-intro">${esc(projects.intro)}</p></div>
-<div class="open-view" data-frame=".62"><div class="open-photo">${cardPhoto(projects.photo, '100vw', 'fetchpriority="high"', '(max-width:48rem),(max-aspect-ratio:11/10)')}</div>
-<ul class="open-lands">${countries.map((c) => { const l = projects.lands[c.slug]; return `<li><a href="#${c.slug}"><span class="glass notch"><span class="open-thumb">${cardPhoto({ file: l.photo, alt: '', ...(l.photo === 'open-leaf' ? { w: 900, h: 900 } : {}) }, '8rem', 'loading="lazy" decoding="async"')}</span><span class="open-land"><b>${c.name}</b><span>${esc(l.line)}</span></span></span>${go}</a></li>`; }).join('')}</ul></div>
+const opening = () => `<section class="open" aria-labelledby="open-title"><div class="open-photo veil">${cardPhoto(projects.photo, '100vw', 'fetchpriority="high"', '(max-width:48rem),(max-aspect-ratio:11/10)')}</div>
+<div class="open-in"><h1 id="open-title" data-words>${projects.heading.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h1>
+<p class="open-intro">${esc(projects.intro)}</p>
+<ul class="open-lands">${countries.map((c) => `<li><a class="clear" href="#${c.slug}"><span class="open-thumb">${cardPhoto({ file: projects.lands[c.slug], alt: '' }, '4rem', 'decoding="async"')}</span>${c.name}</a></li>`).join('')}</ul></div>
 </section>`;
+// What a person can see of one tree later. The rows are an example, and marked as one
+const { record } = site, recordRows = () => `<dl class="record-rows">${record.rows.map(([k, v, live]) => `<div><dt>${esc(k)}</dt><dd${live ? ' class="is-live"' : ''}>${esc(v)}</dd></div>`).join('')}</dl>`, recordTag = `<span class="record-tag">${esc(record.tag)}</span>`;
 // The founding hadith stands on the same ground as the last country. Then the frame of the goal opens: so the page goes over without an edge
 const { founding } = site, million = projects.million;
 const vow = () => `<section class="vow" data-read aria-label="${esc(founding.source)}"><p class="vow-says">${esc(founding.says[0])}${honorific(founding.says[1])}${esc(founding.says[2])}</p>
 <blockquote><p><span class="fill">${esc(founding.text)}</span></p></blockquote><p class="vow-source">${esc(founding.source)}</p></section>`;
-const goal = () => `<div class="million-ground"><section class="million" data-frame=".8" aria-labelledby="million-title"><div class="million-photo"><picture class="soft" style="${softly(`cards/${million.photo}`).slice(1)}">${source(`cards/${million.photo}-tall`, '(max-aspect-ratio:1/1)')}${source(`cards/${million.photo}`)}<img src="${assets}cards/${million.photo}.webp" alt="${esc(million.alt)}" loading="lazy" decoding="async"></picture></div>
-<div class="million-in"><h2 id="million-title">${million.heading.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h2>
-<div class="million-cards"><dl>${million.cards.map((c) => `<div class="glass rises"><dt>${esc(c.label)}</dt><dd>${digits(c.value)}</dd><dd class="unit">${esc(c.unit)}</dd></div>`).join('')}</dl>
-<div class="million-record glass rises"><div class="million-shot">${cardPhoto({ file: million.record.photo, alt: million.record.alt, w: 1200, h: 1014 }, '(min-width:64rem) 20rem, 44vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(Object.values(pages)[0].map.areas[0].at)}</span></div><div><h3>${esc(million.record.title)}</h3><p>${esc(million.record.text)}</p><a class="button" href="${home}${Object.keys(pages)[0]}/#plant">${ui.plantTree}</a></div></div></div></div>
+const goal = () => `<div class="million-ground"><section class="million" data-frame=".8" aria-labelledby="million-title"><div class="million-photo veil"><picture class="soft" style="${softly(`cards/${million.photo}`).slice(1)}">${source(`cards/${million.photo}-tall`, '(max-aspect-ratio:1/1)')}${source(`cards/${million.photo}`)}<img src="${assets}cards/${million.photo}.webp" alt="${esc(million.alt)}" loading="lazy" decoding="async"></picture></div>
+<div class="million-in"><h2 id="million-title" class="rises">${esc(million.heading[0])} ${digits(million.heading[1])} ${esc(million.heading[2])}</h2>
+<div class="million-cards"><dl class="million-so glass rises"><dt>${esc(million.so.label)}</dt><dd>${digits(million.so.value)}</dd><dd class="unit">${esc(million.so.unit)}</dd></dl>
+<div class="million-record glass rises"><div class="million-shot">${cardPhoto({ file: record.photo.file, alt: record.photo.alt, w: 1200, h: 1014 }, '(min-width:64rem) 20rem, 92vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(Object.values(pages)[0].map.areas[0].at)}</span></div><div><h3>${esc(record.title)}${recordTag}</h3><p>${esc(record.text)}</p>${recordRows()}<a class="button" href="${home}${Object.keys(pages)[0]}/#plant">${ui.plantTree}</a></div></div></div></div>
 </section></div>`;
 const regionCard = (c, r, i) => {
   const open = ready(c, r), name = r.view.name ?? `Region ${i + 1}`;
@@ -161,7 +164,7 @@ ${c.regions.map((r, i) => regionCard(c, r, i)).join('\n')}
 const projectsPage = () => {
   const plant = `${home}${Object.keys(pages)[0]}/#plant`; // the first region with a page. With more pages: the list of countries, so that people choose the place first
   return page({
-    path: home, title: projects.title, description: projects.description, sky: '#ffffff', bodyClass: 'page-projects', css: ['projects'],
+    path: home, title: projects.title, description: projects.description, sky: '#4d5f47', bodyClass: 'page-projects', css: ['projects'],
     header: top(plant, home),
     footer: `<footer class="leave"><div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.filter((m) => m.href !== home).map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="${plant}">${ui.plantTree}</a></li></ul>
@@ -199,7 +202,7 @@ const out = (p, html) => { const f = join(root, p); mkdirSync(dirname(f), { recu
 writeFileSync(join(root, 'assets/icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -1 165 165">${draw(logoParts.icon, '#6B976D')}</svg>`);
 out('index.html', projectsPage());
 out('soon/index.html', soonPage());
-const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, outlines, degrees, hadith: site.hadith, cardPhoto, arrow, pin, digits, traced };
+const kit = { source, has, soft, esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, outlines, degrees, hadith: site.hadith, cardPhoto, arrow, pin, digits, traced, letters, record, recordRows, recordTag };
 for (const [where, entry] of Object.entries(pages)) {
   const c = countries.find((x) => x.regions.some((r) => key(x, r) === where)) ?? fail(`"${where}" is not in the list of countries and regions.`);
   out(`${where}/index.html`, regionPage(entry, `${home}${where}/`, { ...kit, nearby: nearbyOf(c, c.regions.find((r) => key(c, r) === where)) }));

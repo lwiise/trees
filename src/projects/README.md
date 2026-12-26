@@ -13,14 +13,18 @@ How the pages are put together:
 |---|---|---|
 | Both | header, footer, colours, glass, frames, words that light up | `assets/css/site.css`, `assets/js/site.js` |
 | Projects | opening with the two countries, Morocco, Indonesia, the founding hadith, the goal | `assets/css/projects.css`, `src/projects/projects.js` |
-| Region | opening, snapshot, map, story, films, how we work, partner, numbers, hadith, photos, choosing a tree, other projects | `region.mjs`, `regions/<slug>.mjs`, `assets/css/region.css`, `assets/js/region.js` |
+| Region | opening, snapshot, map, story, film of the people, how we work, partner, numbers, hadith, gallery, choosing a tree, other projects | `region.mjs`, `regions/<slug>.mjs`, `assets/css/region.css`, `assets/js/region.js` |
 
 The look, in short:
 
-- **Colours come from nature** and stand at the top of `site.css`: soil (brown, sand), water (blue-grey), air (white), plants (olive, and the green of the logo).
-  Green is kept for buttons and for the region on the map. Every ground is one flat colour. A section sets `--ink`, the dark colour of its words.
-- **Glass** (`.glass`) only stands on a photo, a film or a coloured ground, never on white. `.notch` cuts the corner for a round button (`.go`).
+- **One family of colours**, at the top of `site.css`: white, one pale stone, one dark green for words, buttons and the footer, and the green of the logo for the region on the map.
+  Every ground is one flat colour. All other colour comes from the photos and films.
+- **Openings fill the window**, under a clear header. The header turns white once the words of the opening reach it (`data-words`).
+- **Veil** (`.veil`): white words on a photo or film stand on one even veil. `--v` says how strong it is. Measure the contrast after changing a photo.
+- **Glass** (`.glass`, and `.clear` with white words) only stands on a photo, a film or the stone, never on white. `.notch` cuts the corner for a round button (`.go`).
 - **Frames** (`data-frame`): a picture stands in a frame and opens to the edges of the window while it is reached. The number says where that begins (0 to 1, from the top of the window).
+- **The gallery** of a region: one film fills the window, two sentences come and go on it (`letters`), and the camera goes back to show two more films and four photos.
+- **The record of a tree** (`record` in `content.mjs`) is an example with made-up values, and carries the tag that says so.
 - **Motion is quiet:** things fade in once, words of a hadith or a quote light up while they are read (`data-read`), figures light up one after the other (`.digits`).
 
 ## Changing things
@@ -64,10 +68,11 @@ A photo needs a `.webp` and an `.avif` of the same name; cards need a `-small` c
 
 - **Photos on the projects page.** All six of Morocco are placeholders. Those of Indonesia were supplied for this website.
 - **Texts.** Apart from the two hadith and the names of the places, the words on both pages were written for this sample.
-- **Photos on the region page.** The films and most photos were supplied for this website. The bird behind the hadith, and the siamang, the barbet,
+- **Photos on the region page.** The films and most photos were supplied for this website. The bird behind the hadith, and the barbet,
   the simpai and the butterfly in the gallery are by others: see `credits` in the region file.
 - **Names of the regions.** Only Jambi and Bengkulu have one, and both still have to be confirmed.
 - **The goal.** One goal for both countries, or one for each: still open.
+- **The record of a tree.** Number, date and status are examples.
 - **Text marked “to come”.** It says what belongs there.
 - **The place on the map.** Province and village are real. The exact planting areas inside the village are still to come.
 - **The cart.** It only counts, in the open browser tab. Nothing is sent and nothing is charged.
@@ -95,7 +100,7 @@ before launch.
 
 ## Films and photos
 
-Each region keeps its media in `public/projects/assets/<slug>/`. A film has a wide cut (`name.mp4`), a tall cut for phones (`name-tall.mp4`) and a still picture of each (`.webp`). A photo on the wall also needs a small copy (`name-small.webp`, 760 px wide). 
+Each region keeps its media in `public/projects/assets/<slug>/`. A film has a wide cut (`name.mp4`), a tall cut for phones (`name-tall.mp4`) and a still picture of each (`.webp`). A photo in the gallery also needs a small copy (`name-small.webp`, 760 px wide). 
 A film that also exists as `name-av1.mp4` is offered in that finer and smaller kind wherever the device plays it easily; the
 plain `name.mp4` (H.264) must always be there for all others. A first picture may exist as `.avif` too.
 

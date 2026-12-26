@@ -12,7 +12,7 @@ const shape = (features) => features.map(({ geometry: g }) => (g.type === 'Polyg
 }).join('')).join('');
 
 export const regionPage = (r, at, kit) => {
-  const { esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, outlines, degrees, hadith, nearby, source, soft, cardPhoto, arrow, pin, digits, traced } = kit;
+  const { esc, text, isTodo, plain, para, put, money, honorific, logo, dots, page, top, ui, menu, home, assets, showMarks, outlines, degrees, hadith, nearby, source, soft, cardPhoto, arrow, pin, digits, traced, letters, record, recordRows, recordTag } = kit;
   const own = `${assets}${r.slug}/`, fail = (message) => { throw new Error(`${r.name}: ${message}`); };
   from = r.map.from; const provinces = outlines(r.map.data);
   const lit = provinces.find((f) => f.properties.name === r.map.province) ?? fail(`there is no province called "${r.map.province}" in data/${r.map.data}.json.`);
@@ -39,11 +39,10 @@ export const regionPage = (r, at, kit) => {
 
   /* ---------- 1. Opening: country, region, and the map beside them ---------- */
   const [x, y, w] = view.island;
-  const start = `<section class="start" data-start data-frame="top" aria-labelledby="start-title">
-<div class="start-film">${film('flight', r.opening.alt, { eager: true, once: true })}</div>
-<div class="start-in"><div class="start-lead"><p class="start-title">${esc(r.opening.title)}</p>${para(r.opening.text)}</div>
-<h1 id="start-title" aria-label="${esc(r.country)}, ${esc(r.name)}"><span class="start-country" aria-hidden="true"><span>${esc(r.country)}</span></span><span class="start-region" aria-hidden="true">${esc(r.name)}</span></h1>
-<a class="start-map glass" href="#where">${map(view.island, w / 330, { isle: true })}<span class="start-key"><b><i class="key-region"></i>${esc(r.name)}</b><b><i class="key-area"></i>${ui.plantingArea}</b></span></a>
+  const start = `<section class="start" aria-labelledby="start-title">
+<div class="start-film veil">${film('flight', r.opening.alt, { eager: true, once: true })}</div>
+<div class="start-in"><h1 id="start-title" aria-label="${esc(r.country)}, ${esc(r.name)}"><span class="start-country" aria-hidden="true"><span>${esc(r.country)}</span></span><span class="start-region" aria-hidden="true">${esc(r.name)}</span></h1>
+<a class="start-map glass" href="#where" data-words><span class="start-sea">${map(view.island, w / 330, { isle: true })}</span><span class="start-lead"><b>${esc(r.opening.title)}</b><span>${esc(r.opening.text)}</span></span></a>
 ${hold}</div>
 </section>`;
 
@@ -57,9 +56,9 @@ ${hold}</div>
 
   /* ---------- 3. Snapshot: glass cards rise over the photo, the map in the middle ---------- */
   const icons = { where: '<path d="M12 21s7-6.4 7-11.5a7 7 0 1 0-14 0C5 14.600 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>', threats: '<path d="M12 4 21 19.500H3Z"/><path d="M12 10v4.500M12 17h0"/>', trees: '<path d="M12 21v-9M12 14c-5 0-7-2.500-7-7 5 0 7 2.500 7 7ZM12 11c0-4 2-6.500 7-6.500 0 4.500-2.500 6.500-7 6.500Z"/>', people: '<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 5.200a3 3 0 0 1 0 5.600M17.500 14.400c2.300.7 3.500 2.600 3.500 5.600"/>', map: '<path d="M4 6.500 9 4.500l6 2 5-2v13l-5 2-6-2-5 2ZM9 4.500v13M15 6.500v13"/>' };
-  const fact = (f) => `<li class="fact is-${f.icon} glass rises"><h3><svg viewBox="0 0 24 24" aria-hidden="true">${icons[f.icon]}</svg>${esc(f.label)}</h3>${f.map ? `<div class="fact-map">${map(view.region, .11, { fill: true })}</div>` : ''}${f.photo ? `<div class="fact-photo">${cardPhoto(f.photo, '(min-width:64rem) 24vw, 90vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(r.map.areas[0].at)}</span></div>` : ''}${[f.text].flat().map((t) => para(t)).join('')}${f.photo ? `<a class="fact-link" href="https://www.google.com/maps?q=${r.map.areas[0].at[1]},${r.map.areas[0].at[0]}" target="_blank" rel="noopener">${ui.openMaps}</a>` : ''}</li>`;
+  const fact = (f) => `<li class="fact is-${f.icon} glass rises"><h3><svg viewBox="0 0 24 24" aria-hidden="true">${icons[f.icon]}</svg>${esc(f.label)}${f.record ? recordTag : ''}</h3>${f.map ? `<div class="fact-map">${map(view.region, .11, { fill: true })}</div>` : ''}${f.photo ? `<div class="fact-photo">${cardPhoto(f.photo, '(min-width:64rem) 24vw, 90vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(r.map.areas[0].at)}</span></div>` : ''}${[f.text].flat().map((t) => para(t)).join('')}${f.record ? recordRows() : ''}${f.photo ? `<a class="fact-link" href="https://www.google.com/maps?q=${r.map.areas[0].at[1]},${r.map.areas[0].at[0]}" target="_blank" rel="noopener">${ui.openMaps}</a>` : ''}</li>`;
   const snap = `<section class="snap" aria-labelledby="snap-title">
-<div class="snap-photo">${full(r.snapshot.photo)}</div>
+<div class="snap-photo veil">${full(r.snapshot.photo)}</div>
 <div class="snap-in"><div class="snap-title"><h2 id="snap-title">${esc(r.snapshot.title)}</h2>${para(r.snapshot.text)}</div>
 <ul class="snap-facts">${r.snapshot.facts.map(fact).join('\n')}</ul></div>
 </section>`;
@@ -70,11 +69,8 @@ ${hold}</div>
 <div class="story-words"><p class="label">${esc(r.story.label)}</p><h2 id="story-title">${esc(r.story.title)}</h2>${r.story.text.map((t, i) => para(t, i ? '' : 'lead')).join('')}</div></div>
 </section>`;
 
-  /* ---------- 5. The film of the people, and short films ---------- */
-  const people = `<section class="people" aria-labelledby="people-title">
-<div class="people-film" data-near>${film(r.films.main.file, r.films.main.alt, { one: true })}<h2 id="people-title">${esc(r.films.title)}</h2>${hold}</div>
-<ul class="people-shorts">${r.films.shorts.map((f) => `<li data-near><div>${film(f.file, f.alt, { one: true })}</div><p>${esc(f.caption)}</p></li>`).join('')}</ul>
-</section>`;
+  /* ---------- 5. The film of the people ---------- */
+  const people = `<section class="people" data-frame=".8" aria-labelledby="people-title"><div class="people-film veil" data-near>${film(r.films.main.file, r.films.main.alt, { one: true })}<h2 id="people-title">${esc(r.films.title)}</h2>${hold}</div></section>`;
 
   /* ---------- 6. How we work: the names on the left, film and words on the right ---------- */
   const how = `<section class="how" data-how aria-labelledby="how-title">
@@ -95,17 +91,21 @@ ${hold}
 <dl class="count-cards">${r.numbers.cards.map((c) => `<div class="glass rises${/^\d/.test(plain(c.value)) ? '' : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${typeof c.value === 'string' && /^\d/.test(c.value) ? digits(c.value) : text(c.value)}</dd></div>`).join('')}</dl></section>`;
 
   /* ---------- 9. The hadith, over one wildlife photo ---------- */
-  const eats = `<section class="eats" data-read aria-label="${esc(hadith.source)}"><div class="eats-photo">${full(r.wildlife)}</div>
+  const eats = `<section class="eats" data-read data-frame=".8" aria-label="${esc(hadith.source)}"><div class="eats-photo veil">${full(r.wildlife)}</div>
 <div class="eats-words"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div></section>`;
 
-  /* ---------- 10. The wall of photos ---------- */
-  const shots = r.gallery.photos; if (shots.length > 10) fail('the wall holds ten photos at most.');
+  /* ---------- 10. The gallery: one film fills the window, then the camera goes back and shows what is around it ---------- */
+  const shots = r.gallery.photos; if (shots.length !== 4) fail('the gallery holds four photos, one for each corner.');
   const by = (file) => { const c = r.credits.find((k) => k.file === file); return c ? ` data-by="${esc(put(ui.photoBy, { name: `${c.by}, ${c.licence}` }))}"` : ''; };
+  const shot = (p, i) => `<li class="wall-tile wall-${'abcd'[i]}"><button type="button" class="veil" data-shot="${i}" data-full="${own}${p.file}.webp"${has(`${p.file}.avif`) ? ` data-fine="${own}${p.file}.avif"` : ''} data-caption="${esc(p.caption)}"${by(p.file)} aria-label="${ui.enlarge} ${esc(p.caption)}">${photo(p, { vw: '(max-aspect-ratio:1/1) 60vw, 50vw' })}</button></li>`;
+  const side = (s, k) => `<li class="wall-tile wall-${k} veil">${film(s.file, s.alt, { one: true })}</li>`;
   const wall = `<section class="wall" data-wall aria-labelledby="wall-title">
 <div class="wall-stage">
-<h2 class="wall-title" id="wall-title">${esc(r.gallery.title)}</h2>
-<ul class="wall-tiles"><li class="wall-tile wall-main"><div class="wall-film" data-near>${film(r.gallery.film, r.gallery.filmAlt, { once: true })}</div></li>
-${shots.map((p, i) => `<li class="wall-tile wall-${'abcdefghij'[i]}"><button type="button" data-shot="${i}" data-full="${own}${p.file}.webp"${has(`${p.file}.avif`) ? ` data-fine="${own}${p.file}.avif"` : ''} data-caption="${esc(p.caption)}"${by(p.file)} aria-label="${ui.enlarge} ${esc(p.caption)}">${photo(p, { vw: '(max-aspect-ratio:1/1) 46vw, 24vw' })}</button></li>`).join('\n')}</ul>
+<div class="wall-words"><h2 class="wall-title" id="wall-title">${letters(r.gallery.title)}</h2><p class="wall-title">${letters(r.gallery.then)}</p></div>
+<ul class="wall-tiles">${shot(shots[0], 0)}${shot(shots[1], 1)}
+${side(r.gallery.sides[0], 'left')}<li class="wall-tile wall-main"><div class="wall-film veil">${film(r.gallery.film, r.gallery.filmAlt)}</div></li>${side(r.gallery.sides[1], 'right')}
+${shot(shots[2], 2)}${shot(shots[3], 3)}</ul>
+${hold}
 </div>
 </section>
 <dialog class="light" data-light aria-label="${ui.gallery}"><button type="button" class="light-btn light-close" data-close aria-label="${ui.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -141,7 +141,7 @@ ${r.plant.species.some((s) => isTodo(s.name) || s.price == null || s.season == n
 <details class="leave-more"><summary>${ui.sources}</summary><ul>${r.sources.map((s) => `<li><a href="${s.href}">${esc(s.text)}</a></li>`).join('')}${r.credits.map(credit).join('')}</ul><p>${ui.edited}</p></details></div></div></footer>`;
 
   return page({
-    path: at, title: r.title, description: r.description, sky: '#ffffff', bodyClass: 'page-region', data: ` data-media="${own}"`, header: top('#plant', at), footer,
+    path: at, title: r.title, description: r.description, sky: '#5d6f5b', bodyClass: 'page-region', data: ` data-media="${own}"`, header: top('#plant', at), footer,
     first: [['-tall', isTall], ['', '(min-aspect-ratio:1001/1000)']].map(([k, media]) => `<link rel="preload" as="image" type="image/avif" media="${media}" href="${own}flight-first${k}.avif" fetchpriority="high">`).join('\n'), css: ['region'],
     head: `\n<script defer data-need onerror="retry(this)" src="${assets}js/region.js"></script>`,
     body: `${land}\n<main id="main">\n${[start, snap, where, story, people, how, voice, count, eats, wall, plant, more].join('\n\n')}\n</main>`,
