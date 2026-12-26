@@ -76,13 +76,23 @@
     } else { new ResizeObserver(() => show(box)).observe(svg); }
   }
 
-  /* ---------- how we work: the name in the middle, its film and its words ---------- */
+  /* ---------- how we work: the name rolls to the middle, the next film rises over the last one ---------- */
   const how = $('[data-how]');
   if (how && !still) {
-    const films = $$('.how-film', how), names = $$('.how-names button', how), list = $('.how-names', how), last = films.length - 1; let now = -1, on = false;
-    const go = (i) => { if (i !== now) { now = i; list.style.setProperty('--now', i); films.forEach((f, k) => f.classList.toggle('is-on', k === i)); names.forEach((n, k) => (k === i ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current'))); } films.forEach((f, k) => film($('video', f), on && k === i)); };
-    const s = scene(how, 1.9, () => {}, (_, t) => { const seen = t > -0.8 && t < 2.8; if (seen !== on || now < 0 || seen) { on = seen; go(Math.min(last, Math.max(0, Math.floor((t + 0.1) / 0.65)))); } }, { open: () => { for (const f of films) fetchFilm($('video', f)); for (const i of $$('img', how)) i.loading = 'eager'; }, close: () => { on = false; for (const f of films) film($('video', f), false); } });
-    names.forEach((n, i) => n.addEventListener('click', () => goTo(s, i * 0.65 + 0.2)));
+    const films = $$('.how-film', how), cuts = films.map((f) => $('.how-cut', f)), views = cuts.map((c) => $$('img,video', c)), texts = films.map((f) => $('.how-text', f)), names = $$('.how-names button', how), list = $('.how-names', how), last = films.length - 1;
+    /* screens: the first film stands still, then each next one rises over it, one after the other */
+    const HOLD = 0.3, RISE = 0.9, STEP = 0.95, start = (i) => HOLD + (i - 1) * STEP; let now = 0, on = false;
+    const go = (i) => { if (i === now) return; now = i; list.style.setProperty('--now', i); films.forEach((f, k) => f.classList.toggle('is-on', k === i)); names.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); b.parentElement.classList.toggle('is-far', Math.abs(k - i) > 1); }); };
+    names.forEach((b, k) => b.parentElement.classList.toggle('is-far', k > 1));
+    const fit = () => { for (const x of texts) x.style.minHeight = ''; const h = Math.max(...texts.map((x) => x.offsetHeight)); for (const x of texts) x.style.minHeight = `${h}px`; };
+    const s = scene(how, HOLD + last * STEP + 0.2, fit, (_, t) => {
+      on = t > -0.8 && t < s.screens + 0.9; const up = films.map((_f, i) => (i ? part(start(i), start(i) + RISE, t) : 1));
+      cuts.forEach((c, i) => { if (!i) return; const down = 1 - up[i]; c.style.transform = down ? `translate3d(0,${(down * 100).toFixed(3)}%,0)` : 'none'; for (const x of views[i]) x.style.translate = down ? `0 ${(down * -90).toFixed(3)}%` : ''; });
+      let i = last; while (i && up[i] < 0.03) i -= 1; go(i);
+      /* a film runs while any of it can be seen */
+      films.forEach((f, k) => film($('video', f), on && (k ? up[k] > 0 : true) && !(up[k + 1] >= 1)));
+    }, { open: () => { for (const f of films) fetchFilm($('video', f)); for (const i of $$('img', how)) i.loading = 'eager'; }, close: () => { on = false; for (const f of films) film($('video', f), false); } });
+    names.forEach((b, i) => b.addEventListener('click', () => goTo(s, i ? start(i) + RISE + 0.02 : 0.1)));
   }
 
   /* ---------- 3. The partner's words fill with colour while they are read ---------- */

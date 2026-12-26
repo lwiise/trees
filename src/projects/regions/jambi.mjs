@@ -61,12 +61,12 @@ export default {
     shorts: [
       { file: 'dig', alt: 'A man digs beside a basket full of young trees', caption: 'Digging' },
       { file: 'rows', alt: 'Rows of young trees in the nursery', caption: 'Raising young trees' },
-      { file: 'short-leaves', alt: 'A hand between the leaves of the seedlings', caption: 'Caring for them' },
+      { file: 'hands-tall', alt: 'Hands press the earth around a young tree', caption: 'Planting by hand' },
     ],
   },
 
   chapters: [
-    { title: 'Our approach', text: 'Each tree starts small, in a nursery. Then it goes into the ground by hand, one at a time.', film: 'hands', alt: 'Hands press the earth around a young tree' },
+    { title: 'Our approach', text: 'Each tree starts small, in a nursery. Then it goes into the ground by hand, one at a time.', film: 'seedlings', alt: 'Hands reach between bright green young trees in the nursery' },
     { title: 'Social impact', text: 'When a tree bears fruit, families can use it for their livelihoods. That makes the whole community stronger.', film: 'basket', alt: 'A woman in a wide straw hat plants a seedling beside a basket full of young trees' },
     { title: 'Environmental impact', text: 'Roots hold the soil on the slopes. Under trees, the ground takes in more of the rain.', film: 'leaves', alt: 'Rain drops on bright green leaves' },
   ],

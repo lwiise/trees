@@ -281,17 +281,23 @@
   .js .where-dots button::before{content:"";width:12px;height:12px;border-radius:50%;background:#cfd5d1;transition:background-color .3s}
   .js .where-dots [aria-current]::before{background:var(--deep)}
 
-  .js .how{height:calc(var(--full) + 150*var(--s))}
+  .js .how{height:calc(var(--full) + 240*var(--s))}
   .js .how-stage{position:sticky;top:0;height:var(--full);padding:calc(var(--top) + 1.5rem) var(--side) calc(1.5rem + var(--under));display:grid;grid-template-columns:.72fr 1fr;gap:1rem}
   .js .how-card{position:relative;display:grid;place-items:center;overflow:clip;border-radius:20px;background:#fff}
   .js .how-card .label{position:absolute;top:1.75rem}
-  .js .how-names{display:grid;justify-items:center}
+  .js .how-names{display:grid;justify-items:center;transform:translateY(calc((1 - var(--now,0))*100%/3));transition:transform .6s cubic-bezier(.22,.8,.25,1)}
+  .js .how-names li{transition:opacity .4s}
+  .js .how-names .is-far:not(:focus-within){opacity:0}
   .js .how-names button{padding:.28em .6em;font-size:clamp(1.5rem,2.5vw,2.75rem);font-weight:550;line-height:1.2;letter-spacing:-.04em;color:#71807a;transition:color .4s}
   .js .how-names [aria-current]{color:var(--deep)}
-  .js .how-films{position:relative;margin:0;display:block;border-radius:20px;overflow:clip}
-  .js .how-film{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-  .js .how-film.is-on{opacity:1;visibility:visible;transition:opacity .5s}
-  .js .how-cut{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+  .js .how-films{position:relative;margin:0;display:block;border-radius:20px;overflow:clip;isolation:isolate}
+  /* the next film rises from the lower edge with the scroll and covers the one before; the words stay in their place */
+  .js .how-cut{position:absolute;inset:0;aspect-ratio:auto;z-index:1;will-change:transform}
+  .js .how-film:not(:first-child) .how-cut{transform:translateY(100%)}
+  .js .how-text{z-index:2;visibility:hidden}
+  .js .is-on .how-text{visibility:visible}
+  .js .is-on .how-text p{animation:words .45s both}
+  @keyframes words{from{opacity:0}}
   .js .how-text{position:absolute;right:1.25rem;bottom:1.25rem;margin:0;width:min(23rem,calc(100% - 2.5rem));padding:1.3rem 1.5rem 1.4rem;border-radius:16px;background:#fff}
   .js .how-text h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .js .how-text p{margin:0;font-weight:550}
