@@ -147,6 +147,8 @@
   .million h2>span+span{margin-left:0}
 }
 @media (min-width:64rem) and (max-width:79.99rem){.lands{--rail:10.5rem}}
+/* short phone windows: the planter is seen first, the two countries follow */
+@media (max-width:39.99rem) and (max-height:46rem){.open-lands{position:relative}}
 @media (max-height:480px) and (min-aspect-ratio:11/10){.open-view{height:19rem}.open-lands .glass{min-height:6.5rem;grid-template-columns:5rem 1fr}}
 
 /* ---------- motion: one quiet fade, once ---------- */
