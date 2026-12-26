@@ -41,7 +41,7 @@ export const menu = [
    "view" is what the pages of the other regions show of it under "Other projects" ("card: true"). */
 export const countries = [
   {
-    slug: 'morocco', name: 'Morocco',
+    slug: 'morocco', cover: 'palms', name: 'Morocco',
     view: 'A large palm grove in the Draa valley, Morocco, between an old village of red earth and mountains in soft evening light',
     regions: [
       // The first project in Morocco: fruit trees for rural communes in this region
@@ -68,7 +68,7 @@ export const projects = {
   title: 'Projects | Then Plant It',
   description: 'Where Then Plant It plants trees: Morocco and Indonesia, region by region.',
   heading: ['Where', 'we plant'],
-  intro: 'Choose a country, and see the place your tree will grow.',
+  intro: 'Every tree gets a photo and its exact location.',
   list: 'Our projects',
   // The photo of the opening fills the window: <file> for wide windows, <file>-tall for phones. "lands": the small photo beside each country
   photo: { file: 'open-hand', alt: 'A hand holds the thin stem of a young tree between bright green leaves, in a nursery in Jambi, Indonesia', w: 2560, h: 1600 },

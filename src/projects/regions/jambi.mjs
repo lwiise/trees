@@ -24,7 +24,7 @@ export default {
     data: 'indonesia-provinces', from: [94, 7],
     island: ['Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Kepulauan Riau', 'Sumatera Selatan', 'Bangka-Belitung', 'Lampung'],
     province: 'Jambi', also: ['Bengkulu'], areas: [{ name: 'Meribung', at: [102.46, -2.66] }],
-    views: { country: [2, 6, 474, 178], island: [4, 8, 160, 126], region: [59, 66, 62, 47] },
+    views: { country: [2, 6, 474, 178], near: [2, -14, 212, 212], island: [4, 8, 160, 126], region: [59, 66, 62, 47] },
     steps: [
       { title: 'Indonesia', text: 'Thousands of islands along the equator, home to some of the largest rainforests on earth.' },
       { title: 'Jambi', tag: 'Indonesia', text: 'A province on the island of Sumatra. It reaches from the mountains in the west to the sea in the east.' },
@@ -61,7 +61,7 @@ export default {
   },
 
   chapters: [
-    { title: 'Our approach', text: 'Each tree starts small, in a nursery. Then it goes into the ground by hand, one at a time.', film: 'seedlings', alt: 'Hands reach between bright green young trees in the nursery' },
+    { title: 'Our approach', text: 'Each tree starts small, in a nursery. Then it goes into the ground by hand, one at a time.', film: 'pots', alt: 'Two hands set a young tree in its pot of earth down among the others in the nursery' },
     { title: 'Social impact', text: 'When a tree bears fruit, families can use it for their livelihoods. That makes the whole community stronger.', film: 'basket', alt: 'A woman in a wide straw hat plants a seedling beside a basket full of young trees' },
     { title: 'Environmental impact', text: 'Roots hold the soil on the slopes. Under trees, the ground takes in more of the rain.', film: 'leaves', alt: 'Rain drops on bright green leaves' },
   ],
@@ -90,7 +90,7 @@ export default {
   gallery: {
     // Two short sentences. They come and go on the film, letter by letter, while the page scrolls
     title: 'Life around the trees', then: 'Birds, fields and families',
-    film: 'village', filmAlt: 'Meribung from the air: a winding road between red roofs and green fields',
+    film: 'village', filmAlt: 'Meribung from above: a winding road between houses, gardens and trees',
     // Left and right of the film. On phones their first pictures stand still
     sides: [
       { file: 'side-hands', alt: 'Two hands press the earth around a young tree' },

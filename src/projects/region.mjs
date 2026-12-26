@@ -50,7 +50,7 @@ ${hold}</div>
   const where = `<section class="where" id="where" data-where aria-label="${ui.where}">
 <div class="where-stage">
 <div class="where-words">${r.map.steps.map((s, i) => `<div class="where-step${i ? '' : ' is-on'}"><h2>${esc(s.title)}</h2>${s.tag ? `<p class="where-tag">${esc(s.tag)}</p>` : ''}${para(s.text, 'where-text')}${s.more ? para(s.more, 'where-more') : ''}</div>`).join('')}</div>
-<div class="where-map" data-views="${esc(JSON.stringify([view.country, view.island, view.region]))}">${map(view.region, .05, { label: 'area' })}<ul class="where-dots">${r.map.steps.map((s, i) => `<li><button type="button" data-step="${i}" aria-label="${esc(s.title)}"${i ? '' : ' aria-current="true"'}></button></li>`).join('')}</ul></div>
+<div class="where-map" data-views="${esc(JSON.stringify([view.country, view.island, view.region]))}" data-tall="${esc(JSON.stringify(view.near))}">${map(view.region, .05, { label: 'area' })}<ul class="where-dots">${r.map.steps.map((s, i) => `<li><button type="button" data-step="${i}" aria-label="${esc(s.title)}"${i ? '' : ' aria-current="true"'}></button></li>`).join('')}</ul></div>
 </div>
 </section>`;
 
@@ -76,7 +76,7 @@ ${hold}</div>
   const how = `<section class="how" data-how aria-labelledby="how-title">
 <div class="how-stage">
 <div class="how-card"><h2 class="label" id="how-title">${ui.howWeWork}</h2><ol class="how-names">${r.chapters.map((c, i) => `<li><button type="button"${i ? '' : ' aria-current="true"'}>${esc(c.title)}</button></li>`).join('')}</ol></div>
-<div class="how-films">${r.chapters.map((c, i) => `<article class="how-film${i ? '' : ' is-on'}"><div class="how-cut">${film(c.film, c.alt)}</div><div class="how-text glass"><h3>${esc(c.title)}</h3>${para(c.text)}</div></article>`).join('')}</div>
+<div class="how-films">${r.chapters.map((c, i) => `<article class="how-film${i ? '' : ' is-on'}"><div class="how-cut veil">${film(c.film, c.alt)}</div><div class="how-text glass"><h3>${esc(c.title)}</h3>${para(c.text)}</div></article>`).join('')}</div>
 ${hold}
 </div>
 </section>`;

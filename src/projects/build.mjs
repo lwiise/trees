@@ -20,7 +20,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const isTodo = (v) => v !== null && typeof v === 'object' && 'todo' in v;
 const plain = (v) => (isTodo(v) ? v.todo : String(v ?? ''));
 const text = (v) => (!isTodo(v) ? esc(plain(v)) : showMarks ? `<span class="todo">${esc(v.todo)}</span>` : v.marksOnly ? '' : esc(v.todo));
-const para = (v, cls = '') => { const t = text(v); return t ? `<p${cls ? ` class="${cls}"` : ''}>${t}</p>` : ''; };
+const para = (v, cls = '') => { const t = text(v); return t ? `<p${cls ? ` class="${cls}"` : ''}>${t.replace(/ (\S{1,8})$/, '\u00a0$1')}</p>` : ''; }; // the last word never stands alone
 const put = (words, fill) => words.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? all);
 const num = (n) => n.toLocaleString('en-US');
 const money = (n, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency, ...(Number.isInteger(n) ? { maximumFractionDigits: 0 } : {}) }).format(n);
@@ -183,7 +183,7 @@ ${goal()}
 
 /* ---------- Page B: one page for every entry in "pages" ---------- */
 // Under "Browse other projects": every country with its regions, the page's own country last. The region of the page itself is no link.
-const nearbyOf = (c, reg) => [...countries.filter((x) => x !== c), c].map((x) => { const shown = x.regions.find((r) => r !== reg) ?? x.regions[0]; return { country: x.name, href: `${home}#${x.slug}`, photo: shown.photo, alt: shown.view.alt ?? x.view, regions: x.regions.map((r, i) => ({ name: r.view.name ?? `Region ${i + 1}`, here: r === reg, open: ready(x, r), href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` })) }; });
+const nearbyOf = (c, reg) => [...countries.filter((x) => x !== c), c].map((x) => { const shown = x.regions.find((r) => r !== reg) ?? x.regions[0]; return { country: x.name, href: `${home}#${x.slug}`, photo: x.cover ?? shown.photo, alt: shown.view.alt ?? x.view, regions: x.regions.map((r, i) => ({ name: r.view.name ?? `Region ${i + 1}`, here: r === reg, open: ready(x, r), href: ready(x, r) ? `${home}${key(x, r)}/` : `${home}#${x.slug}-region-${i + 1}` })) }; });
 
 /* ---------- what every page that is not open yet shows. close.mjs puts it in their place after the build ---------- */
 const soonPage = () => page({

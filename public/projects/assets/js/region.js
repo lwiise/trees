@@ -69,7 +69,8 @@
   /* ---------- the map up close: country, region, planting area ---------- */
   const where = $('[data-where]');
   if (where) {
-    const svg = $('.where-map .map', where), views = JSON.parse($('.where-map', where).dataset.views), areas = $$('.map-area', svg), names = $$('.map-area:not(.is-name) text', svg), spots = $$('.map-area:not(.is-name)', svg), called = $$('.is-name', svg), words = $$('.where-step', where), dots = $$('.where-dots button', where);
+    const svg = $('.where-map .map', where), views = JSON.parse($('.where-map', where).dataset.views), close = $('.where-map', where).dataset.tall, areas = $$('.map-area', svg), names = $$('.map-area:not(.is-name) text', svg), spots = $$('.map-area:not(.is-name)', svg), called = $$('.is-name', svg), words = $$('.where-step', where), dots = $$('.where-dots button', where);
+    if (tall.matches && close) views[0] = JSON.parse(close); /* on a phone the whole country would be a thin strip: the islands around the region are enough */
     let box = views.at(-1), now = -1, loop = 0;
     const show = (v) => { box = v; svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' ')); const unit = Math.max(v[2] / svg.clientWidth, v[3] / svg.clientHeight); for (const a of areas) a.setAttribute('transform', a.getAttribute('transform').replace(/scale\([^)]*\)/, `scale(${unit.toFixed(4)})`)); };
     if (!still) {
@@ -113,7 +114,7 @@
     const fit = (s) => {
       const box = main.parentNode, l = box.offsetLeft, o = box.offsetTop, w = main.offsetWidth, h = main.offsetHeight, c = (e) => [l + e.offsetLeft + e.offsetWidth / 2, o + e.offsetTop + e.offsetHeight / 2], [cx, cy] = c(main), k = Math.max(s.W / w, s.H / h) * 1.02;
       g = { k, w, h, x: s.W / 2 - cx, y: s.H / 2 - cy, ways: tiles.map((e) => { const [x, y] = c(e); return [x - cx, y - cy]; }) };
-      plate.style.cssText = `width:${px(w * k)};height:${px(h * k)};border-radius:${px(16 * k)}`;
+      plate.style.cssText = `width:${px(w * k)};height:${px(h * k)};border-radius:${px(12 * k)}`;
     };
     /* the camera goes back from one flat wall: at first only the film is in view. The first sentence is there when the film is, the second one follows it */
     const says = [[-0.35, 0.05, 0.42, 0.62], [0.66, 0.92, 1.3, 1.5]];
@@ -122,6 +123,7 @@
       plate.style.transform = `translate3d(${px(x + (g.w - g.w * z) / 2)},${px(y + (g.h - g.h * z) / 2)},0) scale(${(z / g.k).toFixed(4)})`;
       tiles.forEach((e, i) => { const [dx, dy] = g.ways[i]; e.style.transform = u === 1 ? '' : `translate3d(${px(dx * (z - 1) + x)},${px(dy * (z - 1) + y)},0) scale(${z.toFixed(4)})`; });
       titles.forEach((e, i) => { const [a, b, c, d] = says[i]; e.style.setProperty('--in', part(a, b, t).toFixed(3)); e.style.setProperty('--out', part(c, d, t).toFixed(3)); e.style.visibility = t <= a || t >= d ? 'hidden' : ''; });
+      wall.style.setProperty('--d', (1 - part(1.28, 1.55, t)).toFixed(2));
       film(clip, t > -1 && t < 2.6); for (const f of sides) film(f, !tall.matches && u > 0 && t < 2.6);
     }, { open: () => { fetchFilm(clip); if (!tall.matches) for (const f of sides) fetchFilm(f); for (const i of $$('img', wall)) i.loading = 'eager'; }, close: () => { for (const f of [clip, ...sides]) { film(f, false); drop(f); } } });
     /* a photo reached with the keyboard brings the finished gallery into view */
