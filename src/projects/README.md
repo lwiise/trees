@@ -71,14 +71,16 @@ A photo needs a `.webp` and an `.avif` of the same name; cards need a `-small` c
 ## What is not real yet
 
 - **Photos on the projects page.** All six of Morocco are placeholders. Those of Indonesia were supplied for this website.
-- **Texts.** Apart from the two hadith and the names of the places, the words on both pages were written for this sample.
+- **Texts.** The words about Jambi were supplied (December 2026), some of them shortened to whole sentences that fit. The words on the
+  projects page, the first step of the map and most headings were written for this sample.
+- **Prices and planting times** on the region page are examples.
 - **Photos on the region page.** The films and most photos were supplied for this website. The bird behind the hadith, and the barbet,
   the simpai and the butterfly in the gallery are by others: see `credits` in the region file.
 - **Names of the regions.** Only Jambi and Bengkulu have one, and both still have to be confirmed.
 - **The goal.** One goal for both countries, or one for each: still open.
 - **The record of a tree.** Number, date and status are examples.
 - **Text marked “to come”.** It says what belongs there.
-- **The place on the map.** Province and village are real. The exact planting areas inside the village are still to come.
+- **The place on the map.** Province and village are real. The exact planting areas inside the village are not marked yet.
 - **The cart.** It only counts, in the open browser tab. Nothing is sent and nothing is charged.
 
 The two hadith are exactly as supplied. The home page shows another translation of the first one: settle on one wording

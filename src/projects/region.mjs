@@ -88,7 +88,7 @@ ${hold}
   /* ---------- 8. The numbers ---------- */
   const count = `<section class="count sheet" aria-labelledby="count-title"><h2 id="count-title">${esc(r.numbers.title)}</h2>
 <div class="count-hold"><picture style="${softly(r.numbers.photo.file)}"><source type="image/avif" srcset="${own}${r.numbers.photo.file}.avif"><img src="${own}${r.numbers.photo.file}.webp" width="1100" height="1762" alt="${esc(r.numbers.photo.alt)}" loading="lazy" decoding="async" onload="const here = () => this.parentNode.classList.add('is-here'); this.decode().then(here, here)"></picture></div>
-<dl class="count-cards">${r.numbers.cards.map((c) => `<div class="glass pop${/^\d/.test(plain(c.value)) ? '' : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${typeof c.value === 'string' && /^\d/.test(c.value) ? digits(c.value) : text(c.value)}</dd></div>`).join('')}</dl></section>`;
+<dl class="count-cards">${r.numbers.cards.map((c) => `<div class="glass pop${/^\d/.test(plain(c.value)) ? (plain(c.value).length > 5 ? ' is-long' : '') : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${typeof c.value === 'string' && /^\d/.test(c.value) ? digits(c.value) : text(c.value)}</dd></div>`).join('')}</dl></section>`;
 
   /* ---------- 9. The hadith, over one wildlife photo ---------- */
   const eats = `<div class="stay" data-stay style="--longer:calc(45*var(--s))"><section class="eats stage" data-dark data-read data-frame aria-label="${esc(hadith.source)}"><div class="eats-photo veil">${full(r.wildlife)}</div>
