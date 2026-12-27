@@ -19,10 +19,14 @@ The look, in short:
 
 - **One family of colours**, at the top of `site.css`: white, one pale stone, one dark green for words, buttons and the footer, and the green of the logo for the region on the map.
   Every ground is one flat colour. All other colour comes from the photos and films.
-- **Openings fill the window**, under a clear header. The header turns white once the words of the opening reach it (`data-words`).
+- **The menu** hovers over the page as a bar of glass. Its words are white over a part that is, or holds, `data-dark`, and green over all others. `site.js` finds out which part lies under it.
+- **Openings fill the window.**
 - **Veil** (`.veil`): white words on a photo or film stand on one even veil. `--v` says how strong it is. Measure the contrast after changing a photo.
-- **Glass** (`.glass`, and `.clear` with white words) only stands on a photo, a film or the stone, never on white. `.notch` cuts the corner for a round button (`.go`).
-- **Frames** (`data-frame`): a picture stands in a frame and opens to the edges of the window while it is reached. The number says where that begins (0 to 1, from the top of the window).
+- **Glass** is one material in two tones: `.clear` with white words on photos and films, `.glass` with green words on white and stone, and for the purchase. The filter first draws the tones behind it together, so the words stay readable.
+  Write its numbers out in full: some versions of Safari show no glass when they are variables. `.notch` cuts the corner for a round button (`.go`).
+- **From one part to the next** there are only two ways. A part with `data-stay` stands still and darkens a little, and the next one, a `.sheet` with round corners, comes over it. Or the next picture (`data-frame`) opens from a frame to the edges of the window.
+- **Cards** (`.pop`) come up over a photo that stands still, and grow into their place once.
+- **One film at a time** runs while the page moves. Two at once make it jerky.
 - **The gallery** of a region: one film fills the window, two sentences come and go on it (`letters`), and the camera goes back to show two more films and four photos.
 - **The record of a tree** (`record` in `content.mjs`) is an example with made-up values, and carries the tag that says so.
 - **Motion is quiet:** things fade in once, words of a hadith or a quote light up while they are read (`data-read`), figures light up one after the other (`.digits`).

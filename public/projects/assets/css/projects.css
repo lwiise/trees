@@ -2,10 +2,10 @@
    White and one pale stone are the grounds (see site.css). */
 
 /* ---------- 1 opening: one photo from edge to edge, the words low in the middle, the two countries on clear glass ---------- */
-.open{position:relative;display:grid;align-items:end;min-height:max(32rem,calc(100*var(--l)));color:#fff;isolation:isolate;overflow:hidden;overflow:clip;background:#2c4034}
+.open{position:relative;display:grid;align-items:end;min-height:max(32rem,var(--tall));color:#fff;isolation:isolate;overflow:hidden;overflow:clip;background:#2c4034}
 .open-photo{position:absolute;inset:0;z-index:-1;--v:.41}
 .open-photo img{width:100%;height:100%;object-fit:cover;object-position:46% 40%;filter:saturate(1.22) contrast(1.05)}
-.open-in{display:grid;justify-items:center;padding:calc(var(--top) + 2rem) var(--gutter) calc(100*var(--l) - 100*var(--s) + clamp(1.75rem,4.6*var(--s),3.5rem));text-align:center}
+.open-in{display:grid;justify-items:center;padding:calc(var(--top) + 2rem) var(--gutter) calc(var(--under) + clamp(1.75rem,4.6*var(--s),3.5rem));text-align:center}
 .open h1{color:#fff;font-size:min(11vw,21*var(--s));font-weight:450;line-height:1;letter-spacing:-.054em;word-spacing:.05em}
 .open-intro{margin-top:clamp(.9rem,2.2*var(--s),1.5rem);max-width:34em;font-size:clamp(1.125rem,1.45vw,1.5rem);font-weight:550;line-height:1.4;text-wrap:balance}
 .open-lands{display:flex;justify-content:center;gap:.75rem;margin-top:clamp(1.75rem,5*var(--s),3.25rem)}
@@ -86,13 +86,16 @@
 .button{display:inline-flex;align-items:center;min-height:3.125rem;margin-top:auto;padding:0 1.6rem;border-radius:99px;background:var(--deep);color:#fff;font-size:1.0625rem;font-weight:650;letter-spacing:-.01em;text-decoration:none;transition:background-color .25s}
 .button:hover{background:#0b6256}
 
+/* the number and both cards on one screen, also on a low laptop */
+@media (max-height:58rem) and (min-aspect-ratio:1001/1000){.million h2 .digits{font-size:min(18.4vw,25*var(--s))}.million-in{gap:1.5rem;padding-top:calc(var(--top) + 1rem)}.million-record p{display:none}.million-record .record-rows{margin-top:.8rem}}
+
 /* ---------- where there is no room for the list on the left, it hovers on glass at the lower edge, near the thumb ---------- */
 @media (max-width:63.99rem){
-  .rail{inset:4rem 0 1.25rem;display:grid;align-items:end}
+  .rail{inset:4rem 0 3rem;display:grid;align-items:end}
   .rail-in{top:auto;bottom:max(1rem,env(safe-area-inset-bottom));width:auto;margin:0;padding:0;display:grid;justify-items:center}
   .rail p,.rail i{display:none}
   .rail ul{display:flex;gap:2px;margin:0;padding:4px;border-radius:99px;background:#f6f6f2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 1px 0 #fff,0 0 0 .5px rgba(11,43,38,.16),0 14px 34px -14px rgba(11,43,38,.4)}
-  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.rail ul{background:rgba(252,255,251,.55);-webkit-backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2);backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2)}}
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.rail ul{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.1) contrast(.55) brightness(1.35);backdrop-filter:blur(18px) saturate(1.1) contrast(.55) brightness(1.35)}}
   .rail a{height:44px;padding:0 1.3rem}
   .country{padding-inline:var(--gutter)}
   .country-name{font-size:17vw}
@@ -109,13 +112,13 @@
   .vow{text-align:left;padding-bottom:6rem}
   .vow blockquote{margin-block:1.25rem}
   .million-cards{grid-template-columns:minmax(0,1fr);gap:.6rem}
-  .million-in{gap:1.75rem;padding-inline:.75rem}
+  .million-in{gap:1rem;padding-top:calc(var(--top) + .75rem);padding-inline:.75rem}
   .million-so{display:grid;grid-template-columns:1fr auto;align-items:center;padding:.8rem 1.15rem}
   .million-so :is(dt,.unit){grid-column:1;margin:0}
   .million-so .unit{font-size:1rem;font-weight:500}
   .million-so dd:not(.unit){grid-area:1/2/3/3;font-size:3.25rem}
   .million-record{grid-template-columns:minmax(0,1fr);gap:.9rem;padding:.6rem}
-  .million-shot{min-height:0;height:min(42vw,20*var(--s))}
+  .million-shot{min-height:0;height:min(42vw,12*var(--s))}
   .million-record>div:last-child{padding:0 .6rem .5rem}
   .million-record p{display:none}
   .million-record .record-rows{margin-top:.6rem}
@@ -133,7 +136,7 @@
 }
 @media (max-width:22.49rem){.open-lands a{gap:.5rem;font-size:1rem}.open-thumb{width:2.6rem;height:2.6rem}}
 @media (min-width:64rem) and (max-width:79.99rem){.lands{--rail:10.5rem}}
-@media (max-height:480px) and (min-aspect-ratio:11/10){.open{min-height:max(22rem,calc(100*var(--l)))}.open-intro{display:none}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){.open{min-height:max(22rem,var(--tall))}.open-intro{display:none}}
 
 /* ---------- motion: one quiet fade, once ---------- */
 @media (prefers-reduced-motion:no-preference){

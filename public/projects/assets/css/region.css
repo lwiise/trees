@@ -1,6 +1,6 @@
 /* Then Plant It, the page of one region. Loaded on those pages only, after site.css.
    White and one pale stone are the grounds (see site.css). First how everything stands still, then "with motion". */
-.page-region{--full:calc(max(100*var(--l),340px) + var(--more));--under:calc(100*var(--l) - 100*var(--s) + var(--more));--side:max(var(--gutter),calc(50vw - 52rem));--gap:clamp(6rem,10.5vw,11rem);-webkit-tap-highlight-color:transparent}
+.page-region{--full:calc(max(100*var(--l),340px) + var(--more));--side:max(var(--gutter),calc(50vw - 52rem));--gap:clamp(6rem,10.5vw,11rem);-webkit-tap-highlight-color:transparent}
 .page-region main{background:#fff}
 /* every part keeps its layers to itself, so the next one always comes over all of it */
 :is(.start,.snap,.where,.people,.how,.count,.eats,.wall,.others){isolation:isolate}
@@ -37,10 +37,10 @@
 .map-area:not(.is-name) text{fill:#fff;stroke:none;font-size:19px}
 
 /* ---------- 1 opening: the film from edge to edge, the name on it, the map on one card of glass ---------- */
-.start{position:relative;height:max(33rem,calc(100*var(--l)));overflow:hidden;overflow:clip;color:#fff;background:#4a6a3c}
+.start{position:relative;height:max(33rem,var(--tall));overflow:hidden;overflow:clip;color:#fff;background:#4a6a3c}
 .start-film{position:absolute;inset:0;--v:.38}
 .start-film img{width:100%;height:100%;object-fit:cover}
-.start-in{position:relative;height:100%;padding:calc(var(--top) + 1rem) var(--gutter) calc(100*var(--l) - 100*var(--s) + clamp(1.75rem,3.6vw,3.5rem));display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:1rem 2rem}
+.start-in{position:relative;height:100%;padding:calc(var(--top) + 1rem) var(--gutter) calc(var(--under) + clamp(1.75rem,3.6vw,3.5rem));display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:1rem 2rem}
 .start h1{grid-area:2/1;align-self:end;color:#fff;font-weight:450}
 .start-country,.start-region{display:block}
 .start-country{font-size:min(15.4vw,32*var(--s));line-height:.96;letter-spacing:-.058em;margin-left:-.05em}
@@ -73,6 +73,8 @@
 .snap{position:relative;color:#fff;background:#3d5238}
 .snap-photo{position:sticky;top:0;height:var(--full);margin-bottom:calc(-1*var(--full));overflow:hidden;overflow:clip;--v:.42}
 .snap-photo img{width:100%;height:100%;object-fit:cover}
+.snap-photo img,.plant-view:not(:first-child) img{filter:saturate(1.22) contrast(1.05)}
+@media (min-aspect-ratio:1001/1000){.snap-photo img{transform:scale(1.17);transform-origin:50% 100%}}
 .snap-in{position:relative;padding:0 var(--side)}
 .snap-title{display:grid;align-content:start;gap:1.5rem;padding-top:calc(var(--top) + clamp(2.5rem,14*var(--s),9rem))}
 .snap-title h2{color:#fff;font-size:clamp(2.75rem,5.6vw,6.25rem);line-height:1;max-width:6.2em}
@@ -89,6 +91,7 @@
 .fact .todo{color:inherit}
 .fact-link{display:inline-flex;align-items:center;min-height:44px;margin:.35rem 0 -.6rem;font-size:1.0625rem;font-weight:650;text-underline-offset:.3em}
 .fact-map,.fact-photo{position:relative;height:15rem;margin:0 -.65rem 1rem;border-radius:16px;overflow:hidden;overflow:clip}
+.fact-map{background:rgba(6,38,32,.3)}
 .fact-map .map{position:absolute;inset:0;height:100%!important}
 .fact .record-rows{margin-top:.8rem}
 .fact-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -106,13 +109,13 @@
 
 /* ---------- 5 the film of the people. It opens to the edges, with its title on it ---------- */
 .people{position:relative;background:#33443a}
-.people-film{position:relative;height:max(32rem,calc(100*var(--l)));overflow:hidden;overflow:clip;--v:.28}
+.people-film{position:relative;height:max(32rem,var(--tall));overflow:hidden;overflow:clip;--v:.28}
 .people-film :is(img,video){width:100%;height:100%;object-fit:cover}
 .people-film>picture{position:absolute;inset:0}
 /* closer: the woman alone */
 @media (min-aspect-ratio:1001/1000){.people-film :is(img,video){scale:1.2;transform-origin:95% 45%}}
-.page-region .people h2{position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);bottom:calc(100*var(--l) - 100*var(--s) + clamp(1.75rem,3.6vw,3.5rem));max-width:7em;color:#fff;font-size:min(11vw,21*var(--s));font-weight:450;line-height:.98;letter-spacing:-.054em;word-spacing:.08em}
-.people-film .hold{right:var(--gutter);top:auto;bottom:calc(100*var(--l) - 100*var(--s) + clamp(2.25rem,4vw,4rem))}
+.page-region .people h2{position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);bottom:calc(var(--under) + clamp(1.75rem,3.6vw,3.5rem));max-width:7em;color:#fff;font-size:min(11vw,21*var(--s));font-weight:450;line-height:.98;letter-spacing:-.054em;word-spacing:.08em}
+.people-film .hold{right:var(--gutter);top:auto;bottom:calc(var(--under) + clamp(2.25rem,4vw,4rem))}
 
 /* ---------- 6 how we work ---------- */
 .how{background:var(--stone);color:var(--ink)}
@@ -124,6 +127,8 @@
 .how-cut.veil{--v:.12}
 .how-text{margin-top:.75rem;max-width:32em;padding:1.2rem 1.4rem 1.3rem}
 .how-text h3{font-size:1.5rem;font-weight:600}
+/* without motion the words stand below the photo, not on it */
+@media (prefers-reduced-motion:reduce){.how-text.clear{background:var(--deep)}}html:not(.js) .how-text.clear{background:var(--deep)}
 .how-text p{margin-top:.5rem;font-size:1.0625rem;line-height:1.5}
 
 /* ---------- 7 the partner's words. They fill in while they are read ---------- */
@@ -153,11 +158,11 @@
 .count .is-word dd{font-size:clamp(1.6rem,2.7vw,2.75rem);line-height:1.1;letter-spacing:-.05em}
 
 /* ---------- 9 the hadith, large, over one photo of those who eat from the tree. It stands still a little longer, so that it can be read ---------- */
-.eats{position:relative;display:grid;align-items:end;min-height:max(38rem,calc(100*var(--l)));overflow:hidden;overflow:clip;background:#22371f;color:#fff}
+.eats{position:relative;display:grid;align-items:end;min-height:max(38rem,var(--tall));overflow:hidden;overflow:clip;background:#22371f;color:#fff}
 .eats-photo{position:absolute;inset:0}
 .eats-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .eats-photo{--v:.42}
-.eats-words{position:relative;padding:calc(30*var(--s)) var(--side) calc(100*var(--l) - 100*var(--s) + clamp(2.5rem,5vw,5rem))}
+.eats-words{position:relative;padding:calc(30*var(--s)) var(--side) calc(var(--under) + clamp(2.5rem,5vw,5rem))}
 .eats blockquote{max-width:27em;font-size:clamp(1.45rem,2.75vw,3rem);font-weight:500;line-height:1.28;letter-spacing:-.04em}
 .eats .honorific{font-size:1.2em;vertical-align:-.1em}
 .eats-source{width:fit-content;margin-top:1.5rem;font-size:1.0625rem;font-weight:600}
@@ -194,11 +199,12 @@
 .light-prev{left:12px;bottom:calc(20px + env(safe-area-inset-bottom))}.light-next{right:12px;bottom:calc(20px + env(safe-area-inset-bottom))}
 .light-close{right:12px;top:calc(12px + env(safe-area-inset-top))}
 .light-close svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+@media (max-height:480px) and (orientation:landscape){.light{--rest:64px}.light figure{padding:10px 84px 6px}.light figcaption{min-height:0;padding:8px 0 0;font-size:14px;line-height:1.3}.light figcaption>*{display:inline;margin-inline:.35rem}}
 @media (min-width:64rem){.light{--rest:132px}.light figure{padding:28px 120px 20px}.light-prev,.light-next{bottom:auto;top:calc(50% - 28px)}.light-prev{left:28px}.light-next{right:28px}.light-close{top:24px;right:28px}}
 
 
 /* ---------- 11 choose a tree: one screen. The photo of the chosen tree fills it, one card of glass holds everything ---------- */
-.plant{position:relative;isolation:isolate;box-sizing:border-box;min-height:calc(100*var(--l));padding:calc(var(--top) + 1.25rem) var(--gutter) calc(100*var(--l) - 100*var(--s) + clamp(1.5rem,3.4vw,3.25rem));display:grid;grid-template-columns:minmax(0,1fr) 27.5rem;align-items:end;gap:2rem;background:#23382a;color:#fff;overflow:hidden;overflow:clip}
+.plant{position:relative;isolation:isolate;box-sizing:border-box;min-height:var(--tall);padding:calc(var(--top) + 1.25rem) var(--gutter) calc(var(--under) + clamp(1.5rem,3.4vw,3.25rem));display:grid;grid-template-columns:minmax(0,1fr) 27.5rem;align-items:end;gap:2rem;background:#23382a;color:#fff;overflow:hidden;overflow:clip}
 #plant{scroll-margin-top:calc(-1*var(--top) - 1rem)}
 .plant-photo{position:absolute;z-index:-1;inset:0;--v:.34}
 .plant-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -217,13 +223,13 @@
 .pick input:focus-visible+span{outline:3px solid var(--deep);outline-offset:3px}
 .plant-card .record-rows{padding:0 .5rem}
 .plant-card .record-rows>div{padding:.55rem 0;font-size:1.0625rem}
-.plant-card .record-rows>div:first-child{border-top:0}
+.plant-card .record-rows>div:first-child{border-top:1px solid var(--line)}
 .plant-pair{display:grid;grid-template-columns:auto 1fr;gap:.7rem}
 .plant-step{display:flex;align-items:center;padding:5px;border-radius:99px;background:rgba(11,61,53,.1)}
 .plant-step button{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--deep);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .plant-step button:disabled{opacity:.5;cursor:default}
 .plant-step svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.plant-step input{width:2.9rem;height:46px;border:0;padding:0;background:none;font-size:1.3125rem;font-weight:650;text-align:center;border-radius:12px;font-variant-numeric:tabular-nums}
+.plant-step input{width:3.5rem;height:46px;border:0;padding:0;background:none;font-size:1.3125rem;font-weight:650;text-align:center;border-radius:12px;font-variant-numeric:tabular-nums}
 .plant-gift{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .plant-field{position:relative;display:block}
 .plant-field:last-child{grid-column:1/-1}
@@ -237,7 +243,7 @@
 .plant-add:hover{background:#0b6256}
 .plant-add:active{scale:.985}
 .plant-small{display:grid;min-height:1.4rem;font-size:.875rem;font-weight:550;line-height:1.4rem;text-align:center;color:var(--night)}
-.plant-small>*{grid-area:1/1}
+.plant-small>*{grid-area:1/1;min-width:0;overflow-wrap:anywhere}
 .plant-small b{font-size:.9375rem;font-weight:700;color:var(--deep)}
 .plant-small b:not(:empty)~*,.plant-small:has(b:not(:empty)) span{visibility:hidden}
 
@@ -287,13 +293,14 @@
   .start-country{font-size:min(20.6vw,22*var(--s))}
   .snap-photo{--v:.48}
   .snap-photo img{object-position:0 50%}
-  /* the title goes up with the cards, the photo stands still. Small cards change sides */
+  .eats-photo{--v:.6}
+  /* the photo and its title stand still. The title fades while the first card comes over it (region.js). Small cards change sides */
   .snap-title{min-height:calc(74*var(--s));padding-top:calc(var(--top) + 2rem);box-sizing:border-box}
   .snap-facts{gap:1.1rem;padding:0 0 8rem}
   .fact{width:max-content;min-width:58%;max-width:80%}
   :is(.is-threats,.is-people){align-self:flex-end}
   :is(.is-map,.is-where).fact{width:100%;max-width:26rem}
-  .plant{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;padding:calc(var(--top) + 1.1rem) .75rem calc(100*var(--l) - 100*var(--s) + .75rem);gap:1rem}
+  .plant{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;padding:calc(var(--top) + 1.1rem) .75rem calc(var(--under) + .75rem);gap:1rem}
   .plant-words{align-self:start;padding:0 calc(var(--gutter) - .75rem)}
   .page-region .plant h2{max-width:none;font-size:min(13.4vw,8.6*var(--s))}
   .page-region .plant h2>br{display:none}
@@ -306,9 +313,10 @@
 }
 /* low phones: the whole purchase still fits */
 @media (max-aspect-ratio:1/1) and (max-height:44rem){
-  .page-region .is-gift h2{font-size:8.4vw}
+  .page-region .is-gift h2{max-width:6.4em;font-size:min(13.4vw,6.2*var(--s))}
   .is-gift.plant{gap:.75rem}
 }
+@media (max-aspect-ratio:1/1) and (max-height:40rem){.page-region .is-gift h2{max-width:none;font-size:8.4vw}}
 @media (max-aspect-ratio:1/1) and (max-height:37rem){
   .plant{padding-top:calc(var(--top) + .5rem)}
   .page-region .plant:not(.is-gift) h2{font-size:7.2vh}
@@ -323,7 +331,7 @@
   .fact h3{gap:.45rem;padding-bottom:.55rem}
   .fact-map,.fact-photo{height:13rem;margin-inline:-.5rem}
   .plant-add{height:56px;padding:0 1.4rem;font-size:1.0625rem}
-  .pick span,.plant-step button,.plant-step input{height:42px}.plant-step button{width:42px}.plant-step input{width:2.5rem}
+  .pick span,.plant-step button,.plant-step input{height:42px}.plant-step button{width:42px}.plant-step input{width:3.1rem;font-size:1.1875rem}.plant-pair{gap:.5rem}.plant-pair .pick span{padding:0 .2rem}
   .plant-pair .pick span{font-size:.9375rem}
   .plant-card .record-rows>div{padding:.42rem 0}
   .plant-field input{height:50px}
@@ -385,15 +393,17 @@
   .js .where-map{align-self:start;height:min(100%,90vw)}
   .where-at{bottom:auto;top:.75rem;left:.75rem}
   .js .where-dots{top:auto;right:auto;left:50%;bottom:.6rem;translate:-50% 0;display:flex;padding:0 .25rem}
-  .js .how-stage{grid-template-columns:1fr;grid-template-rows:.52fr 1fr;padding:calc(var(--top) + .75rem) var(--gutter) calc(var(--under) + .75rem);gap:.75rem}
+  .js .how-stage{grid-template-columns:1fr;grid-template-rows:.4fr 1fr;padding:calc(var(--top) + .75rem) var(--gutter) calc(var(--under) + .75rem);gap:.75rem}
   .js .how-card{align-items:center}
   .js .how-card .label{top:1rem}
   .js .how-names{margin-top:1.5rem}
   .js .how-names button{font-size:min(6.6vw,3.3*var(--s));padding:.2em .5em}
-  .js .how-text{right:.75rem;bottom:.75rem;width:calc(100% - 1.5rem)}
-  .js .how .hold{right:calc(var(--gutter) + .75rem);top:calc(var(--top) + 1.25rem);background:var(--pale)}
+  .js .how-text{right:.75rem;bottom:.75rem;width:calc(100% - 1.5rem);display:grid;align-content:center;padding:.8rem 1.1rem}
+  .js .how-text p{font-size:1rem;line-height:1.4}
+  .js .how .hold.hold{right:calc(var(--gutter) + .6rem);top:calc(var(--top) + 1.35rem);background:var(--stone);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--deep)}
+  .js .how .hold::after{display:none}
 }
-@media (max-height:480px) and (orientation:landscape){.start{height:max(22rem,calc(100*var(--l)))}.start .hold.hold{grid-area:2/1}.start-lead span{display:none}.start-map{width:12rem;gap:.6rem;padding-bottom:.8rem}.js .where-text{font-size:1rem;margin-top:.6rem}.js .how-text{width:18rem;padding:.9rem 1.1rem}.js .how-names{margin-top:1rem}}
+@media (max-height:480px) and (orientation:landscape){.start{height:max(22rem,var(--tall))}.start .hold.hold{grid-area:2/1}.start-lead span{display:none}.start-map{width:12rem;gap:.6rem;padding-bottom:.8rem}.js .where-text{font-size:1rem;margin-top:.6rem}.js .how-text{width:18rem;padding:.9rem 1.1rem}.js .how-names{margin-top:1rem}}
 
 /* the hadith fills with white while it is read */
 .eats .fill{--lit:#fff;--dim:rgba(255,255,255,.5)}
@@ -442,7 +452,12 @@
   .snap-title{align-content:end;box-sizing:border-box;height:calc(100*var(--s));padding:0 0 clamp(2.5rem,7*var(--s),5rem)}
   .js .snap-title{position:sticky;top:0}
   .fact{max-width:100%;margin-left:max(0px,min(var(--in,0%),100% - var(--wide,21rem)))}.is-threats{align-self:auto}
-  .is-where{--in:12%;--wide:25rem}.is-threats{--in:46%}.is-people{--in:30%}.is-map{--in:18%;--wide:25rem}
+  .is-where{--in:18%;--wide:25rem}.is-trees{--in:18%}.is-threats{--in:46%}.is-people{--in:30%}.is-map{--in:18%;--wide:25rem}
 }
 @media (min-aspect-ratio:1001/1000) and (prefers-reduced-motion:no-preference){.js .snap-facts{padding-bottom:calc(16*var(--s) + 100*var(--l))}}
-@media (max-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference){.js .snap-facts{padding-bottom:calc(6rem + 100*var(--l))}}
+@media (max-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference){.js .snap-title{position:sticky;top:0}.snap-facts{position:relative;z-index:1}.js .snap-facts{padding-bottom:calc(6rem + 100*var(--l))}}
+/* a gift in a low window: the two names need a line of their own, so everything else moves closer */
+@media (min-aspect-ratio:1001/1000) and (max-height:43rem){.is-gift.plant{padding-top:calc(var(--top) + .5rem);padding-bottom:calc(var(--under) + 1rem)}.is-gift .plant-card{gap:.65rem;padding-top:.8rem}.is-gift .plant-card .record-rows>div{padding:.3rem 0}.is-gift .plant-field input{height:48px}.is-gift .plant-add{height:56px}}
+@media (max-aspect-ratio:1/1) and (max-height:37rem){.is-gift .plant-card{gap:.5rem;padding:.6rem .7rem .4rem}.is-gift .plant-field input{height:46px}.is-gift .plant-gift{gap:.45rem}.is-gift .plant-card .record-rows>div{padding:.2rem 0}.is-gift .plant-add{height:50px}}
+/* on a tablet the leaves begin below the title */
+@media (min-width:40rem) and (max-width:63.99rem){.count{--hand:min(82vw,40rem)}}

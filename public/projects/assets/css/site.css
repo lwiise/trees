@@ -17,6 +17,8 @@
   --s:1vh;--l:1vh;--more:0px}
 @supports (height:1svh){:root{--s:1svh;--l:1lvh}}
 @media (pointer:coarse){:root{--more:64px}}
+/* --tall: a picture that fills the screen. --under: how much of it may lie under the toolbar, so words and buttons keep this distance from its lower edge */
+:root{--tall:calc(100*var(--l) + var(--more));--under:calc(100*var(--l) - 100*var(--s) + var(--more))}
 
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
@@ -103,7 +105,10 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--ink);text-wrap:balanc
 .fill{--lit:var(--ink);--dim:rgba(27,42,39,.36);color:transparent;background:linear-gradient(90deg,var(--lit) calc(var(--p,1)*106% - 6%),var(--dim) calc(var(--p,1)*106%));-webkit-background-clip:text;background-clip:text}
 @media (forced-colors:active){.fill{color:CanvasText;background:none}}
 @media (max-width:39.99rem){.leave-links{display:grid;grid-template-columns:repeat(2,max-content);column-gap:2.5rem}}
-@media (max-width:39.99rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}.has-cart .cart{max-width:none;white-space:nowrap}}
+/* with trees in the cart the number stands in place of the button: both together are too wide for a phone, and both lead to the same place */
+@media (max-width:39.99rem){.has-cart .menu-plant{display:none}.has-cart .cart{max-width:none;white-space:nowrap;margin-inline-end:.75rem}}
+@media (max-width:24rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}}
+@media (max-width:63.99rem) and (max-height:26rem){.menu-panel ul{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}.menu-panel a{min-height:50px}}
 
 /* ---------- glass: one material in two tones. Over photos and films it is clear and its words are white (.clear), over white and stone it is pale and its words are green (.glass).
    The filter first draws the tones behind it together, so the words stay readable although one sees a lot through it ---------- */
@@ -116,9 +121,10 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--ink);text-wrap:balanc
 .clear{--line:rgba(255,255,255,.26);--ink:#fff;position:relative;color:#fff}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
   /* the numbers stand here in full, not as variables: some versions of Safari show no glass at all otherwise */
-  .glass,.menu::before{background:rgba(252,255,251,.5);-webkit-backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2);backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2)}
+  .glass{background:rgba(252,255,251,.5);-webkit-backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2);backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2)}
+  .menu::before{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.1) contrast(.55) brightness(1.35);backdrop-filter:blur(18px) saturate(1.1) contrast(.55) brightness(1.35)}
   .clear,.on-photo:not(.has-menu) .menu::before{background:rgba(24,96,82,.2);-webkit-backdrop-filter:blur(14px) saturate(1.7) contrast(.72) brightness(.74);backdrop-filter:blur(14px) saturate(1.7) contrast(.72) brightness(.74)}
-  .plant-card.glass{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px) saturate(1.1) contrast(.6) brightness(1.32);backdrop-filter:blur(16px) saturate(1.1) contrast(.6) brightness(1.32)}
+  .plant-card.glass{background:rgba(250,251,248,.74);-webkit-backdrop-filter:blur(26px) saturate(.7) contrast(.5) brightness(1.2);backdrop-filter:blur(26px) saturate(.7) contrast(.5) brightness(1.2)}
   .card-soon.clear{background:rgba(16,66,56,.36)}
   .has-menu .menu::before{background:rgba(255,255,255,.8)}
 }

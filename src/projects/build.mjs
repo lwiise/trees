@@ -79,7 +79,7 @@ const page = ({ path, title, description, sky = '#0d43a6', body, bodyClass, head
 <link rel="icon" type="image/svg+xml" href="${assets}icon.svg">
 ${first}
 <link rel="preload" as="font" type="font/woff2" href="${assets}fonts/manrope-wght.woff2" crossorigin>
-<script>document.documentElement.classList.add('js');
+<script>document.documentElement.classList.add('js'${/page-(projects|region)/.test(bodyClass) ? ", 'on-photo'" : ''}); // both openings are photos: so the words of the menu are white from the first moment
 ${read('again.js').replace(/^\/\*[\s\S]*?\*\/\s*/, '')}</script>
 ${styles('site', ...css)}${head}
 </head>
@@ -138,7 +138,7 @@ const { record } = site, recordRows = () => `<dl class="record-rows">${record.ro
 const { founding } = site, million = projects.million;
 const vow = () => `<section class="vow" data-read aria-label="${esc(founding.source)}"><p class="vow-says">${esc(founding.says[0])}${honorific(founding.says[1])}${esc(founding.says[2])}</p>
 <blockquote><p><span class="fill">${esc(founding.text)}</span></p></blockquote><p class="vow-source">${esc(founding.source)}</p></section>`;
-const goal = () => `<div class="stay million-ground" data-stay><section class="million stage" data-dark data-frame aria-labelledby="million-title"><div class="million-photo veil"><picture class="soft" style="${softly(`cards/${million.photo}`).slice(1)}">${source(`cards/${million.photo}-tall`, '(max-aspect-ratio:1/1)')}${source(`cards/${million.photo}`)}<img src="${assets}cards/${million.photo}.webp" alt="${esc(million.alt)}" loading="lazy" decoding="async"></picture></div>
+const goal = () => `<div class="million-ground"><section class="million" data-dark data-frame aria-labelledby="million-title"><div class="million-photo veil"><picture class="soft" style="${softly(`cards/${million.photo}`).slice(1)}">${source(`cards/${million.photo}-tall`, '(max-aspect-ratio:1/1)')}${source(`cards/${million.photo}`)}<img src="${assets}cards/${million.photo}.webp" alt="${esc(million.alt)}" loading="lazy" decoding="async"></picture></div>
 <div class="million-in"><h2 id="million-title" class="rises">${esc(million.heading[0])} ${digits(million.heading[1])} ${esc(million.heading[2])}</h2>
 <div class="million-cards"><dl class="million-so clear pop"><dt>${esc(million.so.label)}</dt><dd>${digits(million.so.value)}</dd><dd class="unit">${esc(million.so.unit)}</dd></dl>
 <div class="million-record clear pop"><div class="million-shot">${cardPhoto({ file: record.photo.file, alt: record.photo.alt, w: 1200, h: 1014 }, '(min-width:64rem) 20rem, 92vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(Object.values(pages)[0].map.areas[0].at)}</span></div><div><h3>${esc(record.title)}${recordTag}</h3><p>${esc(record.text)}</p>${recordRows()}<a class="button" href="${home}${Object.keys(pages)[0]}/#plant">${ui.plantTree}</a></div></div></div></div>

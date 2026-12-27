@@ -67,6 +67,14 @@
   const running = new IntersectionObserver((all) => { for (const e of all) { if (e.isIntersecting) inside.add(e.target); else inside.delete(e.target); run(e.target); } }, { threshold: 0.2 });
   for (const el of $$('[data-near], .start-film')) { if (!el.matches('.start-film')) coming.observe(el); running.observe(el); el.closest('[data-stay]')?.addEventListener('under', () => run(el)); }
 
+  /* ---------- the snapshot on a phone: its title stands still, and fades while the first card comes over it ---------- */
+  const snap = $('.snap');
+  if (snap && !still) {
+    const title = $('.snap-title', snap), a = $('h2', title), b = $('p', title), first = $('.fact', snap); let was = 1, asked = false;
+    const fade = () => { asked = false; const r = snap.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const y = a.getBoundingClientRect().top, o = tall.matches ? part(0, 1, (first.getBoundingClientRect().top - y) / (b.getBoundingClientRect().bottom - y)) : 1; if (o !== was) { was = o; title.style.opacity = o; } };
+    const ask = () => { if (!asked) { asked = true; requestAnimationFrame(fade); } }; addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); ask();
+  }
+
   /* ---------- the map up close: country, region, planting area ---------- */
   const where = $('[data-where]');
   if (where) {
@@ -142,7 +150,7 @@
     const best = (b) => (b.dataset.fine && /\.avif/.test($('img', b).currentSrc) ? b.dataset.fine : b.dataset.full);
     const near = () => Boolean(window.visualViewport && visualViewport.scale > 1.05);
     const show = (i) => { at = (i + shots.length) % shots.length; const b = shots[at], small = $('img', b), full = new Image(); img.style.setProperty('--r', small.naturalWidth / small.naturalHeight || 1.5); img.src = small.naturalWidth ? small.currentSrc : best(b); full.src = best(b); full.decode().then(() => { if (shots[at] === b) img.src = full.src; }, () => {}); img.alt = small.alt; caption.textContent = b.dataset.caption; author.textContent = b.dataset.by ?? ''; number.textContent = say('photo', { n: at + 1, total: shots.length }); for (const d of [1, -1]) new Image().src = best(shots.at((at + d) % shots.length)); };
-    shots.forEach((b, i) => b.addEventListener('click', () => { from = b; show(i); light.showModal(); try { history.pushState({ photo: true }, ''); } catch { /* the Back button then simply leaves the page */ } root.style.overflow = 'hidden'; window.tpi.glide?.stop(); }));
+    shots.forEach((b, i) => b.addEventListener('click', () => { from = b; show(i); light.showModal(); try { history.scrollRestoration = 'manual'; /* the page stands still behind the photo: a phone turned meanwhile must not be sent to the old place */ history.pushState({ photo: true }, ''); } catch { /* the Back button then simply leaves the page */ } root.style.overflow = 'hidden'; window.tpi.glide?.stop(); }));
     $('[data-prev]', light).addEventListener('click', () => show(at - 1)); $('[data-next]', light).addEventListener('click', () => show(at + 1)); $('[data-close]', light).addEventListener('click', () => light.close());
     light.addEventListener('click', (e) => { if (e.target === figure || e.target === light) light.close(); });
     light.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
@@ -151,7 +159,7 @@
     window.visualViewport?.addEventListener('resize', () => { figure.style.touchAction = near() ? 'auto' : ''; });
     light.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) show(at + (dx < 0 ? 1 : -1)); });
     light.addEventListener('pointercancel', () => { x0 = null; });
-    addEventListener('popstate', () => { if (light.open) light.close(); });
+    addEventListener('popstate', () => { if (light.open) light.close(); setTimeout(() => { history.scrollRestoration = 'auto'; }); });
     light.addEventListener('close', () => { root.style.overflow = ''; window.tpi.glide?.start(); if (history.state?.photo) history.back(); from?.focus({ preventScroll: true }); });
   }
 
@@ -159,7 +167,7 @@
   const form = $('[data-plant]');
   if (form) {
     const qty = $('#qty', form), less = $('[data-less]', form), more = $('[data-more]', form), label = $('[data-add]', form), total = $('[data-total]', form), done = $('[data-done]', form), gift = $('[data-gift]', form), views = $$('.plant-view'), picks = $$('[name=species]', form), MAX = 9999;
-    const amount = () => Math.min(MAX, Math.max(1, parseInt(qty.value.replace(/[^\d]/g, ''), 10) || 1)), trees = (n) => say(n === 1 ? 'tree' : 'trees', { n: n.toLocaleString('en-US') });
+    const amount = () => Math.min(MAX, Math.max(1, parseInt(qty.value.replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''), 10) || 1)), trees = (n) => say(n === 1 ? 'tree' : 'trees', { n: n.toLocaleString('en-US') });
     const kind = () => $('[name=species]:checked', form), isGift = () => $('[name=for]:checked', form).value === 'gift', money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: form.dataset.currency, ...(Number.isInteger(n) ? { maximumFractionDigits: 0 } : {}) }).format(n).replace(/^\$/, 'US$\u00a0');
     const flag = (text) => { const p = $('#to-error', form); p.textContent = text; p.hidden = !text; if (text) form.to.setAttribute('aria-invalid', 'true'); else form.to.removeAttribute('aria-invalid'); };
     const update = () => {
@@ -183,6 +191,7 @@
       cart.add({ species: kind().value, quantity: n, gift: isGift() }); done.textContent = say(isGift() ? 'addedGift' : 'added', { trees: trees(n), name: to });
     });
     show(); update();
+    addEventListener('pageshow', () => { show(); update(); }); // after Back the browser puts the old choices in again, and does so later than this script
   }
 })();
 
