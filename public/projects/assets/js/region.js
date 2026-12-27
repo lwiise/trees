@@ -44,7 +44,7 @@
   /* ---------- one loop: a scene follows the page softly, and rests when it has caught up ---------- */
   let raf = 0, last = 0;
   const place = (s) => -s.el.getBoundingClientRect().top / s.S;
-  const size = (s) => { const W = s.stage.clientWidth, H = s.stage.clientHeight; if (W === s.W && H === s.H) return; s.W = W; s.H = H; s.S = (s.el.offsetHeight - H) / s.screens; s.fit(s); s.at = null; };
+  const size = (s) => { const W = s.stage.clientWidth, H = s.stage.clientHeight; if (W === s.W && H === s.H) return; s.W = W; s.H = H; /* the last screen of a scene belongs to the next part, which comes over it */ s.S = (s.el.offsetHeight - H + (parseFloat(getComputedStyle(s.el).marginBottom) || 0)) / s.screens; s.fit(s); s.at = null; };
   const tick = (now) => {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; let more = false;
     for (const s of scenes) if (s.near) { const to = place(s), d = s.at === null ? 0 : (s.at - to) * Math.exp(-(window.tpi.glide ? 28 : 11) * dt), rest = Math.abs(d) < 0.0006, at = rest ? to : to + d; if (at !== s.at) { s.at = at; s.paint(s, at); } if (!rest) more = true; }
@@ -63,22 +63,25 @@
   /* the reader has passed a film before it was there: it gives the line back to the photos, and is asked for again when the reader returns */
   const drop = (v) => { const at = line.indexOf(v); if (at >= 0) line.splice(at, 1); if (v.hasAttribute('src') && v.readyState < 4 && !seen.has(v)) { v.removeAttribute('src'); v.dataset.src = ''; v.classList.remove('is-here'); v.load(); } };
   const coming = new IntersectionObserver((all) => { for (const e of all) { const v = $('video', e.target); if (e.isIntersecting) fetchFilm(v); else if (v) drop(v); } }, { rootMargin: '80% 0px' });
-  const running = new IntersectionObserver((all) => { for (const e of all) film($('video', e.target), e.isIntersecting); }, { threshold: 0.2 });
-  for (const el of $$('[data-near], .start-film')) { if (!el.matches('.start-film')) coming.observe(el); running.observe(el); }
+  const inside = new Set(), run = (el) => film($('video', el), inside.has(el) && !el.closest('[data-stay]')?.classList.contains('is-half')); /* only while more than half of it is free: two films at once make the page jerky */
+  const running = new IntersectionObserver((all) => { for (const e of all) { if (e.isIntersecting) inside.add(e.target); else inside.delete(e.target); run(e.target); } }, { threshold: 0.2 });
+  for (const el of $$('[data-near], .start-film')) { if (!el.matches('.start-film')) coming.observe(el); running.observe(el); el.closest('[data-stay]')?.addEventListener('under', () => run(el)); }
 
   /* ---------- the map up close: country, region, planting area ---------- */
   const where = $('[data-where]');
   if (where) {
     const svg = $('.where-map .map', where), views = JSON.parse($('.where-map', where).dataset.views), close = $('.where-map', where).dataset.tall, areas = $$('.map-area', svg), names = $$('.map-area:not(.is-name) text', svg), spots = $$('.map-area:not(.is-name)', svg), called = $$('.is-name', svg), words = $$('.where-step', where), dots = $$('.where-dots button', where);
     if (tall.matches && close) views[0] = JSON.parse(close); /* on a phone the whole country would be a thin strip: the islands around the region are enough */
+    /* the place the map is looking at, written out: it counts along while the map comes closer */
+    const at = $('.where-at span', where), places = JSON.parse(at.dataset.at), tell = ([lon, lat]) => { at.textContent = `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(2)}° ${lon < 0 ? 'W' : 'E'}`; }; let spot = places.at(-1);
     let box = views.at(-1), now = -1, loop = 0;
     const show = (v) => { box = v; svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' ')); const unit = Math.max(v[2] / svg.clientWidth, v[3] / svg.clientHeight); for (const a of areas) a.setAttribute('transform', a.getAttribute('transform').replace(/scale\([^)]*\)/, `scale(${unit.toFixed(4)})`)); };
     if (!still) {
       const go = (i) => {
         if (i === now) return; const jump = now < 0; now = i; words.forEach((w, k) => w.classList.toggle('is-on', k === i)); dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
         svg.classList.toggle('is-near', i > 0); for (const a of spots) a.style.opacity = i ? 1 : 0; for (const a of called) a.style.opacity = i ? 0 : 1; for (const n of names) n.style.opacity = i === 2 ? 1 : 0;
-        cancelAnimationFrame(loop); const from = box, to = views[i], begin = performance.now(); if (jump) { show(to); return; }
-        const step = (t) => { const p = part(0, 1100, t - begin), k = p * p * p * (p * (p * 6 - 15) + 10), w = from[2] * (to[2] / from[2]) ** k, q = Math.abs(to[2] - from[2]) < 0.01 ? k : (w - from[2]) / (to[2] - from[2]); show(from.map((a, n) => mix(a, to[n], q))); if (p < 1) loop = requestAnimationFrame(step); };
+        cancelAnimationFrame(loop); const from = box, to = views[i], left = spot, begin = performance.now(); if (jump) { show(to); spot = places[i]; tell(spot); return; }
+        const step = (t) => { const p = part(0, 1100, t - begin), k = p * p * p * (p * (p * 6 - 15) + 10), w = from[2] * (to[2] / from[2]) ** k, q = Math.abs(to[2] - from[2]) < 0.01 ? k : (w - from[2]) / (to[2] - from[2]); show(from.map((a, n) => mix(a, to[n], q))); spot = left.map((a, n) => mix(a, places[i][n], q)); tell(spot); if (p < 1) loop = requestAnimationFrame(step); };
         loop = requestAnimationFrame(step);
       };
       for (const a of areas) a.style.transition = 'opacity .5s'; for (const n of names) n.style.transition = 'opacity .4s';
@@ -101,8 +104,8 @@
       on = t > -0.8 && t < s.screens + 0.9; const up = films.map((_f, i) => (i ? part(start(i), start(i) + RISE, t) : 1));
       cuts.forEach((c, i) => { if (!i) return; const down = 1 - up[i]; c.style.transform = down ? `translate3d(0,${(down * 100).toFixed(3)}%,0)` : 'none'; for (const x of views[i]) x.style.translate = down ? `0 ${(down * -90).toFixed(3)}%` : ''; });
       let i = last; while (i && up[i] < 0.24) i -= 1; /* now the next film stands behind all of the words */ go(i);
-      /* a film runs while any of it can be seen */
-      films.forEach((f, k) => film($('video', f), on && (k ? up[k] > 0 : true) && !(up[k + 1] >= 1)));
+      /* of two films that are both in view only the larger one runs */
+      films.forEach((f, k) => film($('video', f), on && t > -0.45 && (!k || up[k] >= 0.5) && !(up[k + 1] >= 0.5)));
     }, { open: () => { for (const f of films) fetchFilm($('video', f)); for (const i of $$('img', how)) i.loading = 'eager'; }, close: () => { on = false; for (const f of films) { film($('video', f), false); drop($('video', f)); } } });
     names.forEach((b, i) => b.addEventListener('click', () => goTo(s, i ? start(i) + RISE + 0.02 : 0.1)));
   }
@@ -110,7 +113,7 @@
   /* ---------- the gallery: one film fills the window with a sentence on it. The camera goes back, and shows what is around it ---------- */
   const wall = $('[data-wall]');
   if (wall && !still) {
-    const main = $('.wall-main', wall), plate = $('.wall-film', main), clip = $('video', main), sides = $$('.wall-left video,.wall-right video', wall), titles = $$('.wall-title', wall), tiles = $$('.wall-tile:not(.wall-main)', wall); let g = {};
+    const main = $('.wall-main', wall), plate = $('.wall-film', main), clip = $('video', main), sides = $$('.wall-left video,.wall-right video', wall), titles = $$('.wall-title', wall).map((e) => ({ e, list: $$('.letters i', e).map((i) => ({ i, at: null })) })), tiles = $$('.wall-tile:not(.wall-main)', wall); let g = {};
     const fit = (s) => {
       const box = main.parentNode, l = box.offsetLeft, o = box.offsetTop, w = main.offsetWidth, h = main.offsetHeight, c = (e) => [l + e.offsetLeft + e.offsetWidth / 2, o + e.offsetTop + e.offsetHeight / 2], [cx, cy] = c(main), k = Math.max(s.W / w, s.H / h) * 1.02;
       g = { k, w, h, x: s.W / 2 - cx, y: s.H / 2 - cy, ways: tiles.map((e) => { const [x, y] = c(e); return [x - cx, y - cy]; }) };
@@ -122,12 +125,14 @@
       const u = part(0.05, 1.45, t), z = 1 + (g.k - 1) * (1 - u), v = 1 - u, x = g.x * v, y = g.y * v;
       plate.style.transform = `translate3d(${px(x + (g.w - g.w * z) / 2)},${px(y + (g.h - g.h * z) / 2)},0) scale(${(z / g.k).toFixed(4)})`;
       tiles.forEach((e, i) => { const [dx, dy] = g.ways[i]; e.style.transform = u === 1 ? '' : `translate3d(${px(dx * (z - 1) + x)},${px(dy * (z - 1) + y)},0) scale(${z.toFixed(4)})`; });
-      titles.forEach((e, i) => { const [a, b, c, d] = says[i]; e.style.setProperty('--in', part(a, b, t).toFixed(3)); e.style.setProperty('--out', part(c, d, t).toFixed(3)); e.style.visibility = t <= a || t >= d ? 'hidden' : ''; });
+      titles.forEach(({ e, list }, k) => { const [a, b, c, d] = says[k], n = list.length + 5, come = part(a, b, t) * n, go = part(c, d, t) * n; e.style.visibility = t <= a || t >= d ? 'hidden' : ''; list.forEach((l, i) => { const o = Math.min(part(0, 5, come - i), 1 - part(0, 5, go - i)).toFixed(2); if (o !== l.at) { l.at = o; l.i.style.opacity = o; } }); });
       wall.style.setProperty('--d', (1 - part(1.28, 1.55, t)).toFixed(2));
-      film(clip, t > -1 && t < 2.6); for (const f of sides) film(f, !tall.matches && u > 0 && t < 2.6);
+      film(clip, t > -1 && t < 2.6); /* the two small films come alive when the camera has arrived: three films at once would make the way there jerky */ for (const f of sides) film(f, !tall.matches && u > 0.97 && t < 1.9);
     }, { open: () => { fetchFilm(clip); if (!tall.matches) for (const f of sides) fetchFilm(f); for (const i of $$('img', wall)) i.loading = 'eager'; }, close: () => { for (const f of [clip, ...sides]) { film(f, false); drop(f); } } });
     /* a photo reached with the keyboard brings the finished gallery into view */
-    wall.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && s.S && place(s) < 1.45) scrollTo({ top: scrollY + wall.getBoundingClientRect().top + 1.5 * s.S, behavior: 'instant' }); });
+    const reach = () => { if (s.S && place(s) < 1.45) scrollTo({ top: scrollY + wall.getBoundingClientRect().top + 1.5 * s.S, behavior: 'instant' }); };
+    /* and again when the browser has done its own scrolling to what is focused */
+    wall.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { reach(); setTimeout(() => { if (wall.contains(document.activeElement)) reach(); }, 700); } });
   }
 
   /* ---------- photos, enlarged ---------- */
@@ -153,13 +158,15 @@
   /* ---------- choosing a tree ---------- */
   const form = $('[data-plant]');
   if (form) {
-    const qty = $('#qty', form), less = $('[data-less]', form), more = $('[data-more]', form), label = $('[data-add]', form), total = $('[data-total]', form), done = $('[data-done]', form), gift = $('[data-gift]', form), MAX = 9999;
+    const qty = $('#qty', form), less = $('[data-less]', form), more = $('[data-more]', form), label = $('[data-add]', form), total = $('[data-total]', form), done = $('[data-done]', form), gift = $('[data-gift]', form), views = $$('.plant-view'), picks = $$('[name=species]', form), MAX = 9999;
     const amount = () => Math.min(MAX, Math.max(1, parseInt(qty.value.replace(/[^\d]/g, ''), 10) || 1)), trees = (n) => say(n === 1 ? 'tree' : 'trees', { n: n.toLocaleString('en-US') });
-    const kind = () => $('[name=species]:checked', form), isGift = () => $('[name=for]:checked', form).value === 'gift', money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: form.dataset.currency, ...(Number.isInteger(n) ? { maximumFractionDigits: 0 } : {}) }).format(n);
+    const kind = () => $('[name=species]:checked', form), isGift = () => $('[name=for]:checked', form).value === 'gift', money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: form.dataset.currency, ...(Number.isInteger(n) ? { maximumFractionDigits: 0 } : {}) }).format(n).replace(/^\$/, 'US$\u00a0');
     const flag = (text) => { const p = $('#to-error', form); p.textContent = text; p.hidden = !text; if (text) form.to.setAttribute('aria-invalid', 'true'); else form.to.removeAttribute('aria-invalid'); };
     const update = () => {
-      const n = amount(), price = kind()?.dataset.price; label.textContent = say('add', { trees: trees(n) }); total.textContent = price ? money(price * n) : ''; less.disabled = n <= 1; more.disabled = n >= MAX;
+      const n = amount(), { price, cost, season } = kind().dataset; $('[data-cost]:not(input)', form).textContent = cost; $('[data-season]:not(input)', form).textContent = season; views.forEach((v, i) => v.classList.toggle('is-on', picks[i].checked)); /* the photo of the chosen tree */
+      label.textContent = say('add', { trees: trees(n) }); total.textContent = price ? money(price * n) : ''; less.disabled = n <= 1; more.disabled = n >= MAX;
     };
+    const show = () => { gift.hidden = !isGift(); form.parentNode.classList.toggle('is-gift', isGift()); if (!isGift()) flag(''); };
     const change = (n) => { qty.value = Math.min(MAX, Math.max(1, n)); done.textContent = ''; update(); };
     /* one more with every press. Held down, it goes on, faster and faster */
     for (const [b, way] of [[less, -1], [more, 1]]) {
@@ -169,13 +176,13 @@
       b.addEventListener('click', (e) => { if (held && e.detail) { held = 0; return; } held = 0; change(amount() + way); }); b.addEventListener('contextmenu', (e) => e.preventDefault());
     }
     qty.addEventListener('input', () => { done.textContent = ''; update(); }); /* Safari lets go of the selection when the press ends: so it is made again after it */ let fresh = false; qty.addEventListener('focus', () => { fresh = true; qty.select(); }); qty.addEventListener('click', () => { if (fresh) { fresh = false; setTimeout(() => qty.setSelectionRange(0, qty.value.length)); } }); qty.addEventListener('blur', () => { fresh = false; change(amount()); }); qty.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); qty.blur(); } });
-    form.addEventListener('change', (e) => { if (e.target.name === 'for') gift.hidden = !isGift(); if (e.target !== qty) done.textContent = ''; update(); });
+    form.addEventListener('change', (e) => { if (e.target.name === 'for') show(); if (e.target !== qty) done.textContent = ''; update(); });
     form.to.addEventListener('input', () => { if (form.to.value.trim()) flag(''); });
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const to = form.to.value.trim(), n = amount(); flag(isGift() && !to ? say('needName') : ''); if (isGift() && !to) { form.to.focus(); return; }
       cart.add({ species: kind().value, quantity: n, gift: isGift() }); done.textContent = say(isGift() ? 'addedGift' : 'added', { trees: trees(n), name: to });
     });
-    gift.hidden = !isGift(); update();
+    show(); update();
   }
 })();
 

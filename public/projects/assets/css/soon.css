@@ -3,7 +3,7 @@ html,.page-soon{background:#4fa38c}
 .page-soon main{--ridge:calc(57*var(--s));position:relative;height:calc(100*var(--l) + var(--more));min-height:30rem;overflow:hidden;overflow:clip;color:#fff;text-align:center;
   background:radial-gradient(38% 13% at 45% var(--ridge),rgba(255,186,84,.95),rgba(250,140,84,.35) 55%,rgba(240,130,100,0)),linear-gradient(#054f78,#07658c 22%,#0c7895 42%,#1c7fa1 56%,#457ba6 68%,#7f6f9e 78%,#c26a80 87%,#ee8a5c 94%,#f8c066) 0 0/100% calc(var(--ridge) + 2vh) no-repeat #f8c066}
 .page-soon .top{position:absolute;inset:0 0 auto}
-.page-soon .menu{width:max-content;padding:6px 24px;background:rgba(255,255,255,.8)}
+.page-soon .top{padding:0}.page-soon .menu{width:max-content;padding:6px 24px;background:rgba(255,255,255,.8)}.page-soon .menu::before{display:none}
 .page-soon .menu-logo{margin:0}
 .soon-land{--shape:1.5;--peak:.47;position:absolute;left:44.5%;top:var(--ridge);width:max(110vw,calc((100*var(--l) + var(--more) - var(--ridge) + 24px)*var(--shape)/(1 - var(--peak))));aspect-ratio:var(--shape);transform:translate(-49%,calc(var(--peak)*-100%))}
 .soon-land img{width:100%;height:100%;max-width:none}

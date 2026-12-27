@@ -13,36 +13,44 @@
   // with a mouse the page glides (Lenis). Phones and tablets already do so by themselves
   if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) {
     const s = document.createElement('script'); s.src = `/projects/assets/js/lenis.js?v=${document.documentElement.dataset.v}`;
-    s.onload = () => { const glide = window.tpi.glide = new window.Lenis({ autoRaf: true, lerp: 0.11 });
+    s.onload = () => { const glide = window.tpi.glide = new window.Lenis({ autoRaf: true, lerp: 0.085 });
       addEventListener('click', (e) => { const a = e.target.closest?.('a[href*="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.origin + a.pathname !== location.origin + location.pathname) return; const to = document.getElementById(decodeURIComponent(a.hash.slice(1))); if (!to) return;
         e.preventDefault(); history.pushState(null, '', a.hash); glide.scrollTo(to, { duration: 1.3, onComplete: () => { to.tabIndex = -1; to.focus({ preventScroll: true }); to.style.outline = 'none'; } }); }); };
     document.head.append(s);
   }
   if (!still) {
-    // pictures in a frame open to the edges, and the words of a hadith or a quote light up while they are read
-    const frames = all('[data-frame]'), reads = all('[data-read]').map((el) => [el, el.querySelector('.fill'), el.querySelector('blockquote')]), near = new Set(); let asked = false;
+    // Pictures in a frame open to the edges. A picture that stands still darkens a little while the next part comes over it. The words of a hadith or a quote light up while they are read
+    const stays = all('[data-stay]').map((el) => { const dusk = document.createElement('i'); dusk.className = 'dusk'; dusk.setAttribute('aria-hidden', 'true'); el.firstElementChild.append(dusk); return { el, stage: el.firstElementChild, dusk, deep: el.matches('[data-dark]') || el.querySelector(':scope>[data-dark]') ? 0.5 : 0.14, more: 0 }; });
+    // "more": how far the still part goes on under the next one. A part that is taller than the window stands still by its lower edge
+    const fit = () => { for (const s of stays) { s.more = -parseFloat(getComputedStyle(s.el).marginBottom) || 0; if (s.el.matches('.stay')) s.el.style.setProperty('--up', `${Math.min(0, s.more - s.stage.offsetHeight)}px`); } };
+    const frames = all('[data-frame]'), reads = all('[data-read]').map((el) => [el, el.querySelector('.fill'), el.querySelector('blockquote'), el.closest('.stay')]), near = new Set(); let asked = false;
     const paint = () => { asked = false; const vh = innerHeight;
-      for (const el of frames) if (near.has(el)) { const from = Number(el.dataset.frame) || 0.75; el.style.setProperty('--o', part(from * vh, (from - 0.42) * vh, el.getBoundingClientRect().top).toFixed(4)); }
-      for (const [el, fill, quote] of reads) if (near.has(el)) { const r = quote.getBoundingClientRect(); fill.style.setProperty('--p', part(0.82 * vh, Math.max(0.42 * vh - r.height * 0.75, Math.min(0.3 * vh, 0.88 * vh - r.height)), r.top).toFixed(4)); } };
+      for (const el of frames) if (near.has(el)) { const o = part(0.96 * vh, 0.22 * vh, el.getBoundingClientRect().top), v = o * o * (3 - 2 * o); el.style.setProperty('--o', v.toFixed(4)); el.classList.toggle('is-whole', v === 1); }
+      for (const s of stays) if (near.has(s.el)) { const next = s.el.getBoundingClientRect().bottom - s.more, gone = next < -80, half = next < vh / 2; s.dusk.style.opacity = (part(vh, 0, next) * s.deep).toFixed(3); if (gone !== s.gone || half !== s.half) { s.gone = gone; s.half = half; s.el.classList.toggle('is-under', gone); s.el.classList.toggle('is-half', half); s.el.dispatchEvent(new Event('under')); } }
+      for (const [el, fill, quote, host] of reads) if (near.has(el)) { const r = quote.getBoundingClientRect(), from = r.top - el.getBoundingClientRect().top; /* words on a picture that stands still: they go on while the page does */ fill.style.setProperty('--p', (host ? part(0.86 * vh, from - 0.32 * vh, from + host.getBoundingClientRect().top) : part(0.82 * vh, Math.max(0.42 * vh - r.height * 0.75, Math.min(0.3 * vh, 0.88 * vh - r.height)), r.top)).toFixed(4)); } };
     const ask = () => { if (!asked && near.size) { asked = true; requestAnimationFrame(paint); } };
     const watch = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) near.add(e.target); else near.delete(e.target); ask(); }, { rootMargin: '30% 0px' });
-    for (const el of [...frames, ...reads.map((r) => r[0])]) watch.observe(el);
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
-    // things that rise into their place once, when they are reached. Nobody who walks by keyboard lands on something hidden
+    for (const el of new Set([...frames, ...reads.map((r) => r[0]), ...stays.map((s) => s.el)])) watch.observe(el);
+    fit(); const grown = new ResizeObserver(() => { fit(); ask(); }); for (const s of stays) grown.observe(s.stage);
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { fit(); ask(); });
+    // things that come into their place once, when they are reached. Nobody who walks by keyboard lands on something hidden
     const once = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-in'); once.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
-    for (const el of all('.rises,.card')) once.observe(el);
-    addEventListener('focusin', (e) => e.target.closest?.('.rises,.card')?.classList.add('is-in'));
+    for (const el of all('.rises,.card,.pop')) once.observe(el);
+    addEventListener('focusin', (e) => e.target.closest?.('.rises,.card,.pop')?.classList.add('is-in'));
+    // a button on a picture that stands still may lie under the next part already: then the page goes back until it is free
+    addEventListener('focusin', (e) => { const s = stays.find((x) => x.el.contains(e.target)); if (s && e.target.matches(':focus-visible')) setTimeout(() => { const next = s.el.getBoundingClientRect().bottom - s.more; if (document.activeElement === e.target && next < e.target.getBoundingClientRect().bottom + 8) scrollBy({ top: next - innerHeight, behavior: 'instant' }); }, 700); });
   } else for (const el of all('[data-frame]')) el.style.setProperty('--o', 1);
 
-  // over the photo of an opening the header is clear. It becomes white as soon as the first words reach it
-  const words1 = document.querySelector('[data-words]'), head = document.querySelector('.top'), sky = document.querySelector('meta[name=theme-color]'), clear = sky.content; let line = 8, under;
-  const below = () => { const now = scrollY > line; if (now === under) return; under = now; document.documentElement.classList.toggle('is-below', now); if (words1) sky.content = now ? '#ffffff' : clear; };
-  const lineUp = () => { if (words1) line = Math.max(8, words1.getBoundingClientRect().top + scrollY - head.offsetHeight - 12); below(); };
-  addEventListener('scroll', below, { passive: true }); addEventListener('resize', lineUp); document.fonts.ready.then(lineUp); lineUp();
+  // the menu hovers over the page. Over a photo its words are white, over a light part they are green. A later part of the page always lies over the one before
+  const root = document.documentElement, bar = document.querySelector('.top .menu'), sky = document.querySelector('meta[name=theme-color]');
+  const parts = document.querySelector('[data-dark]') ? all('main>*,.lands>*,.leave').filter((el) => !el.matches('svg,dialog,script,.lands,.rail')).map((el) => { const dark = el.matches('[data-dark]') ? el : el.querySelector(':scope>[data-dark]'); return { el, dark: Boolean(dark), colour: getComputedStyle(dark || el).backgroundColor }; }) : [];
+  let over, asks = false;
+  const look = () => { asks = false; const b = bar.getBoundingClientRect(), y = (b.top + b.bottom) / 2; let now = parts[0]; for (const p of parts) { const r = p.el.getBoundingClientRect(); if (r.top <= y && r.bottom > y) now = p; } if (now === over) return; over = now; root.classList.toggle('on-photo', now.dark); sky.content = now.colour; };
+  if (parts.length) { const soon = () => { if (!asks) { asks = true; requestAnimationFrame(look); } }; addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon); document.fonts.ready.then(soon); look(); }
   // the menu on phones
   const more = document.querySelector('.menu-more'); if (!more) return;
   const panel = document.getElementById('menu-panel');
-  const open = (yes) => { more.setAttribute('aria-expanded', yes); panel.classList.toggle('is-open', yes); document.documentElement.classList.toggle('has-menu', yes); };
+  const open = (yes) => { if (yes) root.style.setProperty('--panel', `${panel.offsetHeight}px`); more.setAttribute('aria-expanded', yes); panel.classList.toggle('is-open', yes); root.classList.toggle('has-menu', yes); };
   more.addEventListener('click', () => open(more.getAttribute('aria-expanded') !== 'true'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { open(false); more.focus(); } });
   addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu')) open(false); });

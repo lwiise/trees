@@ -101,15 +101,15 @@ export const ui = {
   skip: 'Skip to content', home: 'Then Plant It, home', mainNav: 'Main', menu: 'Menu', plantTree: 'Plant a tree',
   regions: 'regions', otherProjects: 'Browse other projects', allProjects: 'All projects', soon: 'Coming soon', othersSoon: 'The pages of the other regions follow soon.', youAreHere: 'You are here', openMaps: 'Open in Google Maps', howWeWork: 'How we work here',
   pause: 'Pause the film', where: 'Where it is', plantingArea: 'Planting area', mapOf: 'Map of {country}. The region of {region} is filled in, and the planting areas are marked',
-  priceRow: 'Price', seasonRow: 'Planting window', toCome: todo('To come'), choose: 'Choose', chosen: 'Chosen', yourName: 'From',
+  priceRow: 'Price per tree', seasonRow: 'Planting time', toCome: todo('To come'), yourName: 'Your name',
   species: 'Which tree', howMany: 'How many', fewer: 'One tree fewer', more: 'One tree more',
-  who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', optional: '(optional)', sampleOnly: 'Sample only: nothing is sent and nothing is charged. Later, the cart leads on to the web app, where people pay.', later: 'Names, prices and planting windows will follow.',
+  who: 'Who are they for?', forMe: 'For me', asGift: 'As a gift', theirName: 'Their name', message: 'A short message', sampleOnly: 'Sample prices and months. Nothing is charged.', later: 'Prices and planting times will follow.',
   gallery: 'Photos', enlarge: 'Enlarge:', previous: 'Previous photo', next: 'Next photo', close: 'Close',
   noteWithoutMarks: 'Sample page.', sources: 'Sources and photo credits', edited: 'The wildlife photos were cropped and made a little brighter.', photoBy: 'Photo: {name}', photosBy: 'Photos:',
   // Used by the page script. {words} in braces are filled in.
   script: {
     one: 'tree', many: 'trees', tree: '{n} tree', trees: '{n} trees', inCart: '{trees} in your cart', add: 'Add {trees} to cart',
-    needName: 'Who is it for? Please enter a name.', added: '{trees} added to your cart.', addedGift: '{trees} added to your cart, as a gift for {name}.',
+    needName: 'Please enter a name', added: '{trees} added to your cart.', addedGift: '{trees} added to your cart, as a gift for {name}.',
     pause: 'Pause the film', play: 'Play the film', photo: '{n} of {total}',
   },
 };

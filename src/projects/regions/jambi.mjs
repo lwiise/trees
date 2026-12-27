@@ -106,13 +106,15 @@ export default {
   },
 
   plant: {
-    heading: 'Plant trees here',
-    currency: null, // for example 'USD'. Needed as soon as a species has a price
-    // price: a number for one tree. season: for example 'November to January'
+    heading: 'Plant a tree in Jambi', line: 'You get its photo and its exact location.',
+    currency: 'USD',
+    // true: the prices and months below are made up. The card says so. Take it out as soon as the real ones are in
+    sample: true,
+    // price: a number for one tree. photo: fills the section while this tree is chosen (<name>.webp and <name>-tall.webp)
     species: [
-      { name: todo('Tree 1'), photo: 'young-leaf', focus: '62% 50%', price: null, season: null },
-      { name: todo('Tree 2'), photo: 'kind-hand', focus: '55% 50%', price: null, season: null },
-      { name: todo('Tree 3'), photo: 'kind-leaves', focus: '50% 50%', price: null, season: null },
+      { name: todo('Tree 1'), photo: 'choose-1', alt: 'Two hands care for the first leaves of a young tree in the nursery', price: 10, season: 'November to January' },
+      { name: todo('Tree 2'), photo: 'choose-2', alt: 'A hand holds the stem of a young tree with large leaves', price: 12, season: 'November to January' },
+      { name: todo('Tree 3'), photo: 'choose-3', alt: 'A twig with small green fruit', price: 15, season: 'October to December' },
     ],
   },
 

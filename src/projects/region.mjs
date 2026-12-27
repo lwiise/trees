@@ -28,78 +28,78 @@ export const regionPage = (r, at, kit) => {
     return `<picture class="soft" style="${softly(p.file)}">${has(`${p.file}.avif`) && (!small || has(`${p.file}-small.avif`)) ? `<source type="image/avif" ${sizes('avif')}>` : ''}<img${cls ? ` class="${cls}"` : ''} src="${own}${p.file}.webp" ${sizes('webp')} alt="${esc(p.alt ?? '')}" loading="lazy" decoding="async"${p.focus ? ` style="object-position:${p.focus};background-position:${p.focus}"` : ''}></picture>`; };
   /* a photo that fills the screen, with its own cut for phones */
   const full = (p) => `<picture class="soft" style="${softly(p.file, `${p.file}-tall`)}">${source(`${r.slug}/${p.file}-tall`, isTall)}${source(`${r.slug}/${p.file}`)}<img src="${own}${p.file}.webp" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>`;
-  const hold = `<button type="button" class="hold glass" data-hold hidden aria-label="${ui.pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hold-on" d="M9 6v12M15 6v12"/><path class="hold-off" d="M8.5 5.5v13l10-6.5z"/></svg></button>`;
+  const hold = `<button type="button" class="hold clear" data-hold hidden aria-label="${ui.pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hold-on" d="M9 6v12M15 6v12"/><path class="hold-off" d="M8.5 5.5v13l10-6.5z"/></svg></button>`;
 
   /* one drawing of the land for all maps of the page. "size": how large a dot is, in units of the map */
   const land = `<svg class="sr" aria-hidden="true"><defs><path id="land" d="${shape(provinces.filter((f) => f !== lit && !also.includes(f)))}"/><path id="isle" d="${shape(provinces.filter((f) => r.map.island.includes(f.properties.name)))}"/><path id="also" d="${shape(also)}"/><path id="region" d="${shape([lit])}"/></defs></svg>`;
-  const view = r.map.views;
+  const view = r.map.views, middleOf = ([x, y, w, h]) => [+(from[0] + (x + w / 2) / 10).toFixed(2), +(from[1] - (y + h / 2) / 10).toFixed(2)];
   const middle = (f) => { const ends = shape([f]).match(/-?[\d.]+ -?[\d.]+/g).map((v) => v.split(' ').map(Number)); return [0, 1].map((k) => ((Math.min(...ends.map((v) => v[k])) + Math.max(...ends.map((v) => v[k]))) / 2).toFixed(1)).join(' '); };
   const called = (f, y) => `<g class="map-area is-name" transform="translate(${middle(f)}) scale(1)"><text y="${y}">${esc(f === lit ? r.name : f.properties.name)}</text></g>`;
   const map = (box, size, { label = '', isle = false, fill = false } = {}) => `<svg class="map" viewBox="${box.join(' ')}"${fill ? ' preserveAspectRatio="xMidYMid slice"' : ''} role="img" aria-label="${esc(put(ui.mapOf, { region: r.name, country: r.country }))}"><use class="map-land" href="#${isle ? 'isle' : 'land'}"/><use class="map-also" href="#also"/><use class="map-region" href="#region"/>${r.map.areas.map((a) => `<g class="map-area" transform="translate(${X(a.at[0]).toFixed(1)} ${Y(a.at[1]).toFixed(1)}) scale(${size})"><circle class="map-ring" r="14"/><circle class="map-dot" r="6"/>${label === 'area' ? `<text y="-20">${esc(a.name)}</text>` : ''}</g>`).join('')}${label === 'area' ? called(lit, -22) + also.map((f) => called(f, 36)).join('') : ''}</svg>`;
 
   /* ---------- 1. Opening: country, region, and the map beside them ---------- */
   const [x, y, w] = view.island;
-  const start = `<section class="start" aria-labelledby="start-title">
+  const start = `<div class="stay" data-stay><section class="start stage" data-dark aria-labelledby="start-title">
 <div class="start-film veil">${film('flight', r.opening.alt, { eager: true, once: true })}</div>
 <div class="start-in"><h1 id="start-title" aria-label="${esc(r.country)}, ${esc(r.name)}"><span class="start-country" aria-hidden="true"><span>${esc(r.country)}</span></span><span class="start-region" aria-hidden="true">${esc(r.name)}</span></h1>
-<a class="start-map glass" href="#where" data-words><span class="start-sea">${map(view.island, w / 330, { isle: true })}</span><span class="start-lead"><b>${esc(r.opening.title)}</b><span>${esc(r.opening.text)}</span></span></a>
+<a class="start-map clear" href="#where"><span class="start-sea">${map(view.island, w / 330, { isle: true })}</span><span class="start-lead"><b>${esc(r.opening.title)}</b><span>${esc(r.opening.text)}</span></span></a>
 ${hold}</div>
-</section>`;
+</section></div>`;
 
   /* ---------- 2. The map up close: it moves from the country to the region to the planting area ---------- */
-  const where = `<section class="where" id="where" data-where aria-label="${ui.where}">
+  const where = `<section class="where sheet" id="where" data-stay data-where aria-label="${ui.where}">
 <div class="where-stage">
 <div class="where-words">${r.map.steps.map((s, i) => `<div class="where-step${i ? '' : ' is-on'}"><h2>${esc(s.title)}</h2>${s.tag ? `<p class="where-tag">${esc(s.tag)}</p>` : ''}${para(s.text, 'where-text')}${s.more ? para(s.more, 'where-more') : ''}</div>`).join('')}</div>
-<div class="where-map" data-views="${esc(JSON.stringify([view.country, view.island, view.region]))}" data-tall="${esc(JSON.stringify(view.near))}">${map(view.region, .05, { label: 'area' })}<ul class="where-dots">${r.map.steps.map((s, i) => `<li><button type="button" data-step="${i}" aria-label="${esc(s.title)}"${i ? '' : ' aria-current="true"'}></button></li>`).join('')}</ul></div>
+<div class="where-map" data-views="${esc(JSON.stringify([view.country, view.island, view.region]))}" data-tall="${esc(JSON.stringify(view.near))}">${map(view.region, .05, { label: 'area' })}<p class="where-at" aria-hidden="true">${pin}<span data-at="${esc(JSON.stringify([middleOf(view.country), middleOf(view.island), r.map.areas[0].at]))}">${degrees(r.map.areas[0].at)}</span></p><ul class="where-dots">${r.map.steps.map((s, i) => `<li><button type="button" data-step="${i}" aria-label="${esc(s.title)}"${i ? '' : ' aria-current="true"'}></button></li>`).join('')}</ul></div>
 </div>
 </section>`;
 
-  /* ---------- 3. Snapshot: glass cards rise over the photo, the map in the middle ---------- */
+  /* ---------- 3. Snapshot: the photo and its title stand still, the glass cards come up over them, one by one ---------- */
   const icons = { where: '<path d="M12 21s7-6.4 7-11.5a7 7 0 1 0-14 0C5 14.600 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>', threats: '<path d="M12 4 21 19.500H3Z"/><path d="M12 10v4.500M12 17h0"/>', trees: '<path d="M12 21v-9M12 14c-5 0-7-2.500-7-7 5 0 7 2.500 7 7ZM12 11c0-4 2-6.500 7-6.500 0 4.500-2.500 6.500-7 6.500Z"/>', people: '<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 5.200a3 3 0 0 1 0 5.600M17.500 14.400c2.300.7 3.500 2.600 3.500 5.600"/>', map: '<path d="M4 6.500 9 4.500l6 2 5-2v13l-5 2-6-2-5 2ZM9 4.500v13M15 6.500v13"/>' };
-  const fact = (f) => `<li class="fact is-${f.icon} glass rises"><h3><svg viewBox="0 0 24 24" aria-hidden="true">${icons[f.icon]}</svg>${esc(f.label)}${f.record ? recordTag : ''}</h3>${f.map ? `<div class="fact-map">${map(view.region, .11, { fill: true })}</div>` : ''}${f.photo ? `<div class="fact-photo">${cardPhoto(f.photo, '(min-width:64rem) 24vw, 90vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(r.map.areas[0].at)}</span></div>` : ''}${[f.text].flat().map((t) => para(t)).join('')}${f.record ? recordRows() : ''}${f.photo ? `<a class="fact-link" href="https://www.google.com/maps?q=${r.map.areas[0].at[1]},${r.map.areas[0].at[0]}" target="_blank" rel="noopener">${ui.openMaps}</a>` : ''}</li>`;
-  const snap = `<section class="snap" aria-labelledby="snap-title">
+  const fact = (f) => `<li class="fact is-${f.icon} clear pop"><h3><svg viewBox="0 0 24 24" aria-hidden="true">${icons[f.icon]}</svg>${esc(f.label)}${f.record ? recordTag : ''}</h3>${f.map ? `<div class="fact-map">${map(view.region, .11, { fill: true })}</div>` : ''}${f.photo ? `<div class="fact-photo">${cardPhoto(f.photo, '(min-width:64rem) 24vw, 90vw', 'loading="lazy" decoding="async"')}<span class="spot">${pin}${degrees(r.map.areas[0].at)}</span></div>` : ''}${[f.text].flat().map((t) => para(t)).join('')}${f.record ? recordRows() : ''}${f.photo ? `<a class="fact-link" href="https://www.google.com/maps?q=${r.map.areas[0].at[1]},${r.map.areas[0].at[0]}" target="_blank" rel="noopener">${ui.openMaps}</a>` : ''}</li>`;
+  const snap = `<section class="snap" data-stay data-dark data-frame aria-labelledby="snap-title">
 <div class="snap-photo veil">${full(r.snapshot.photo)}</div>
 <div class="snap-in"><div class="snap-title"><h2 id="snap-title">${esc(r.snapshot.title)}</h2>${para(r.snapshot.text)}</div>
 <ul class="snap-facts">${r.snapshot.facts.map(fact).join('\n')}</ul></div>
 </section>`;
 
   /* ---------- 4. The story of the place ---------- */
-  const story = `<section class="story" aria-labelledby="story-title">
+  const story = `<section class="story sheet" aria-labelledby="story-title">
 <div class="story-in"><div class="story-photo">${photo(r.story.photo, { vw: '(max-width:63.99rem) 92vw, 46vw' })}</div>
 <div class="story-words"><p class="label">${esc(r.story.label)}</p><h2 id="story-title">${esc(r.story.title)}</h2>${r.story.text.map((t, i) => para(t, i ? '' : 'lead')).join('')}</div></div>
 </section>`;
 
   /* ---------- 5. The film of the people ---------- */
-  const people = `<section class="people" data-frame=".8" aria-labelledby="people-title"><div class="people-film veil" data-near>${film(r.films.main.file, r.films.main.alt, { one: true })}<h2 id="people-title">${esc(r.films.title)}</h2>${hold}</div></section>`;
+  const people = `<div class="stay" data-stay><section class="people stage" data-dark data-frame aria-labelledby="people-title"><div class="people-film veil" data-near>${film(r.films.main.file, r.films.main.alt, { one: true })}<h2 id="people-title">${esc(r.films.title)}</h2>${hold}</div></section></div>`;
 
   /* ---------- 6. How we work: the names on the left, film and words on the right ---------- */
-  const how = `<section class="how" data-how aria-labelledby="how-title">
+  const how = `<section class="how sheet" data-stay data-how aria-labelledby="how-title">
 <div class="how-stage">
 <div class="how-card"><h2 class="label" id="how-title">${ui.howWeWork}</h2><ol class="how-names">${r.chapters.map((c, i) => `<li><button type="button"${i ? '' : ' aria-current="true"'}>${esc(c.title)}</button></li>`).join('')}</ol></div>
-<div class="how-films">${r.chapters.map((c, i) => `<article class="how-film${i ? '' : ' is-on'}"><div class="how-cut veil">${film(c.film, c.alt)}</div><div class="how-text glass"><h3>${esc(c.title)}</h3>${para(c.text)}</div></article>`).join('')}</div>
+<div class="how-films">${r.chapters.map((c, i) => `<article class="how-film${i ? '' : ' is-on'}"><div class="how-cut veil">${film(c.film, c.alt)}</div><div class="how-text clear"><h3>${esc(c.title)}</h3>${para(c.text)}</div></article>`).join('')}</div>
 ${hold}
 </div>
 </section>`;
 
   /* ---------- 7. The partner ---------- */
-  const voice = `<section class="voice"><div class="story-trace">${traced}</div><figure class="voice-in" data-read><blockquote><p><span class="fill">${r.quote.standIn ? esc(r.quote.text) : `“${esc(r.quote.text)}”`}</span></p></blockquote>
+  const voice = `<section class="voice sheet"><div class="story-trace">${traced}</div><figure class="voice-in" data-read><blockquote><p><span class="fill">${r.quote.standIn ? esc(r.quote.text) : `“${esc(r.quote.text)}”`}</span></p></blockquote>
 <figcaption>${para(r.quote.by)}</figcaption></figure></section>`;
 
   /* ---------- 8. The numbers ---------- */
-  const count = `<section class="count" aria-labelledby="count-title"><h2 id="count-title">${esc(r.numbers.title)}</h2>
-<div class="count-hold rises"><picture style="${softly(r.numbers.photo.file)}"><source type="image/avif" srcset="${own}${r.numbers.photo.file}.avif"><img src="${own}${r.numbers.photo.file}.webp" width="1100" height="1762" alt="${esc(r.numbers.photo.alt)}" loading="lazy" decoding="async" onload="const here = () => this.parentNode.classList.add('is-here'); this.decode().then(here, here)"></picture></div>
-<dl class="count-cards">${r.numbers.cards.map((c) => `<div class="glass rises${/^\d/.test(plain(c.value)) ? '' : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${typeof c.value === 'string' && /^\d/.test(c.value) ? digits(c.value) : text(c.value)}</dd></div>`).join('')}</dl></section>`;
+  const count = `<section class="count sheet" aria-labelledby="count-title"><h2 id="count-title">${esc(r.numbers.title)}</h2>
+<div class="count-hold"><picture style="${softly(r.numbers.photo.file)}"><source type="image/avif" srcset="${own}${r.numbers.photo.file}.avif"><img src="${own}${r.numbers.photo.file}.webp" width="1100" height="1762" alt="${esc(r.numbers.photo.alt)}" loading="lazy" decoding="async" onload="const here = () => this.parentNode.classList.add('is-here'); this.decode().then(here, here)"></picture></div>
+<dl class="count-cards">${r.numbers.cards.map((c) => `<div class="glass pop${/^\d/.test(plain(c.value)) ? '' : ' is-word'}"><dt>${esc(c.label)}</dt><dd>${typeof c.value === 'string' && /^\d/.test(c.value) ? digits(c.value) : text(c.value)}</dd></div>`).join('')}</dl></section>`;
 
   /* ---------- 9. The hadith, over one wildlife photo ---------- */
-  const eats = `<section class="eats" data-read data-frame=".8" aria-label="${esc(hadith.source)}"><div class="eats-photo veil">${full(r.wildlife)}</div>
-<div class="eats-words"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div></section>`;
+  const eats = `<div class="stay" data-stay style="--longer:calc(45*var(--s))"><section class="eats stage" data-dark data-read data-frame aria-label="${esc(hadith.source)}"><div class="eats-photo veil">${full(r.wildlife)}</div>
+<div class="eats-words"><blockquote><p><span class="fill">${esc(hadith.before)}${honorific(hadith.honorific)}${esc(hadith.after)}</span></p></blockquote><p class="eats-source">${hadith.source}</p></div></section></div>`;
 
   /* ---------- 10. The gallery: one film fills the window, then the camera goes back and shows what is around it ---------- */
   const shots = r.gallery.photos; if (shots.length !== 4) fail('the gallery holds four photos, one for each corner.');
   const by = (file) => { const c = r.credits.find((k) => k.file === file); return c ? ` data-by="${esc(put(ui.photoBy, { name: `${c.by}, ${c.licence}` }))}"` : ''; };
   const shot = (p, i) => `<li class="wall-tile wall-${'abcd'[i]}"><button type="button" class="veil" data-shot="${i}" data-full="${own}${p.file}.webp"${has(`${p.file}.avif`) ? ` data-fine="${own}${p.file}.avif"` : ''} data-caption="${esc(p.caption)}"${by(p.file)} aria-label="${ui.enlarge} ${esc(p.caption)}">${photo(p, { vw: '(max-aspect-ratio:1/1) 60vw, 50vw' })}</button></li>`;
   const side = (s, k) => `<li class="wall-tile wall-${k} veil">${film(s.file, s.alt, { one: true })}</li>`;
-  const wall = `<section class="wall" data-wall aria-labelledby="wall-title">
+  const wall = `<section class="wall" data-stay data-wall data-dark data-frame aria-labelledby="wall-title">
 <div class="wall-stage">
 <div class="wall-words"><h2 class="wall-title" id="wall-title">${letters(r.gallery.title)}</h2><p class="wall-title">${letters(r.gallery.then)}</p></div>
 <ul class="wall-tiles">${shot(shots[0], 0)}${shot(shots[1], 1)}
@@ -114,28 +114,31 @@ ${hold}
 
   /* ---------- 11. Choose a tree ---------- */
   for (const s of r.plant.species) if (s.price != null && (typeof s.price !== 'number' || !r.plant.currency)) fail('a price is a plain number, and prices need a currency, for example currency: \'USD\'.');
-  const blank = `<i class="blank"><span class="sr">${esc(plain(ui.toCome))}</span></i>`;
-  const species = (s, i) => `<label class="kind"><input type="radio" name="species" value="${esc(plain(s.name))}"${i ? '' : ' checked'}${s.price == null ? '' : ` data-price="${s.price}"`}><span class="kind-box"><span class="kind-photo">${photo({ file: s.photo, focus: s.focus }, { vw: '(max-width:39.99rem) 40vw, 30vw' })}</span><span class="kind-words"><b>${text(s.name)}</b><span class="kind-row"><small>${ui.priceRow}</small> ${s.price == null ? blank : esc(money(s.price, r.plant.currency))}</span><span class="kind-row"><small>${ui.seasonRow}</small> ${s.season == null ? blank : esc(s.season)}</span></span><span class="kind-pick" aria-hidden="true"><i>${ui.choose}</i><i>${ui.chosen}</i></span></span></label>`;
-  const plant = `<section class="plant" id="plant" aria-labelledby="plant-title">
-<form class="plant-form" data-plant method="dialog"${r.plant.currency ? ` data-currency="${r.plant.currency}"` : ''} novalidate>
-<h2 id="plant-title">${esc(r.plant.heading)}</h2>
-${r.plant.species.some((s) => isTodo(s.name) || s.price == null || s.season == null) ? `<p class="plant-later">${ui.later}</p>\n` : ''}<fieldset class="plant-kinds"><legend class="sr">${ui.species}</legend>${r.plant.species.map(species).join('\n')}</fieldset>
-<div class="plant-bar"><div class="plant-many"><label class="label" for="qty">${ui.howMany}</label><div class="plant-step"><button type="button" data-less aria-label="${ui.fewer}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><input id="qty" name="quantity" type="text" inputmode="numeric" autocomplete="off" value="1" maxlength="5"><button type="button" data-more aria-label="${ui.more}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
-<fieldset class="plant-whom"><legend class="label">${ui.who}</legend><div class="plant-who"><label><input type="radio" name="for" value="me" checked><span>${ui.forMe}</span></label><label><input type="radio" name="for" value="gift"><span>${ui.asGift}</span></label></div></fieldset>
-<div class="plant-gift" data-gift hidden><label>${ui.theirName}<input type="text" name="to" autocomplete="off" aria-describedby="to-error"><span class="plant-error" id="to-error" role="alert" hidden></span></label><label>${ui.yourName}<input type="text" name="from" autocomplete="off"></label><label>${ui.message} ${ui.optional}<input type="text" name="message" maxlength="200" autocomplete="off"></label></div>
-<button class="plant-add" type="submit"><span data-add>${put(ui.script.add, { trees: put(ui.script.tree, { n: 1 }) })}</span> <span data-total></span></button></div>
-<p class="plant-done" data-done role="status"></p><p class="plant-small">${ui.sampleOnly}</p>
-</form></section>`;
+  const START = 3, coming = esc(plain(ui.toCome)), cost = (s) => (s.price == null ? coming : esc(money(s.price, r.plant.currency))), first = r.plant.species[0], open = r.plant.species.some((s) => s.price == null || s.season == null);
+  const species = (s, i) => `<label><input type="radio" name="species" value="${esc(plain(s.name))}"${i ? '' : ' checked'}${s.price == null ? '' : ` data-price="${s.price}"`} data-cost="${cost(s)}" data-season="${s.season == null ? coming : esc(s.season)}"><span>${esc(plain(s.name))}</span></label>`;
+  const field = (name, label, more = '') => `<label class="plant-field"><input type="text" name="${name}" placeholder=" " autocomplete="off"${more}><span>${label}</span>${name === 'to' ? '<b class="plant-error" id="to-error" role="alert" hidden></b>' : ''}</label>`;
+  const plant = `<div class="stay" data-stay id="plant"><section class="plant stage" data-dark data-frame aria-labelledby="plant-title">
+<div class="plant-photo veil">${r.plant.species.map((s, i) => full({ file: s.photo, alt: s.alt ?? '' }).replace('class="soft"', `class="soft plant-view${i ? '' : ' is-on'}"`)).join('')}</div>
+<div class="plant-words"><h2 id="plant-title">${esc(r.plant.heading)}</h2>${para(r.plant.line)}</div>
+<form class="plant-card glass pop" data-plant method="dialog"${r.plant.currency ? ` data-currency="${r.plant.currency}"` : ''} novalidate>
+<fieldset><legend class="sr">${ui.species}</legend><div class="pick">${r.plant.species.map(species).join('')}</div></fieldset>
+<dl class="record-rows" aria-live="polite"><div><dt>${ui.priceRow}</dt><dd data-cost>${cost(first)}</dd></div><div><dt>${ui.seasonRow}</dt><dd data-season>${first.season == null ? coming : esc(first.season)}</dd></div></dl>
+<div class="plant-pair"><div class="plant-step"><button type="button" data-less aria-label="${ui.fewer}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><label class="sr" for="qty">${ui.howMany}</label><input id="qty" name="quantity" type="text" inputmode="numeric" autocomplete="off" value="${START}" maxlength="4"><button type="button" data-more aria-label="${ui.more}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></div>
+<fieldset><legend class="sr">${ui.who}</legend><div class="pick"><label><input type="radio" name="for" value="me" checked><span>${ui.forMe}</span></label><label><input type="radio" name="for" value="gift"><span>${ui.asGift}</span></label></div></fieldset></div>
+<div class="plant-gift" data-gift hidden>${field('to', ui.theirName, ' aria-describedby="to-error"')}${field('from', ui.yourName)}${field('message', ui.message, ' maxlength="200"')}</div>
+<button class="plant-add" type="submit"><span data-add>${put(ui.script.add, { trees: put(ui.script.trees, { n: START }) })}</span> <span data-total>${first.price == null ? '' : esc(money(first.price * START, r.plant.currency))}</span></button>
+<p class="plant-small"><span data-small>${open ? ui.later : r.plant.sample ? ui.sampleOnly : ''}</span><b data-done role="status"></b></p>
+</form></section></div>`;
 
   /* ---------- 12. Other projects ---------- */
-  const other = (o) => `<li class="other rises"><a class="other-land" href="${o.href}"><div class="other-photo">${cardPhoto({ file: o.photo, alt: '' }, '(min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div><h3>${esc(o.country)}</h3></a>
+  const other = (o) => `<li class="other pop"><a class="other-land" href="${o.href}"><div class="other-photo">${cardPhoto({ file: o.photo, alt: '' }, '(min-width:40rem) 46vw, 92vw', 'loading="lazy" decoding="async"')}</div><h3>${esc(o.country)}</h3></a>
 <ul class="other-list">${o.regions.map((x) => `<li>${x.here ? `<span aria-current="page">${esc(x.name)} <small>${ui.youAreHere}</small></span>` : `<a href="${x.href}"${x.open ? ' class="is-open"' : ''}>${esc(x.name)}${x.open ? dots : ''}</a>`}</li>`).join('')}</ul></li>`;
-  const more = `<section class="others" aria-labelledby="others-title"><div class="others-head"><div><h2 id="others-title">${ui.otherProjects}</h2>${nearby.some((o) => o.regions.some((x) => !x.here && !x.open)) ? `<p>${ui.othersSoon}</p>` : ''}</div><a href="${home}">${ui.allProjects}${dots}</a></div>
+  const more = `<section class="others sheet" aria-labelledby="others-title"><div class="others-head"><div><h2 id="others-title">${ui.otherProjects}</h2>${nearby.some((o) => o.regions.some((x) => !x.here && !x.open)) ? `<p>${ui.othersSoon}</p>` : ''}</div><a href="${home}">${ui.allProjects}${dots}</a></div>
 <ul class="others-row">${nearby.map(other).join('\n')}</ul></section>`;
 
   const DEEDS = { Pexels: 'https://www.pexels.com/license/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/' };
   const credit = (c) => `<li><a href="${c.href}">${esc(c.what)}</a>, ${c.by ? `${esc(c.by)}, ` : ''}<a href="${DEEDS[c.licence] ?? fail(`the licence "${c.licence}" is not in the list.`)}">${c.licence}</a></li>`;
-  const footer = `<footer class="leave"><div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
+  const footer = `<footer class="leave" data-dark><div class="leave-in"><a class="leave-logo" href="/" aria-label="${ui.home}">${logo()}</a>
 <ul class="leave-links">${menu.map((m) => `<li><a href="${m.href}">${m.label}</a></li>`).join('')}<li><a href="#plant">${ui.plantTree}</a></li></ul>
 <div class="leave-note"><p>${showMarks ? esc(r.note) : ui.noteWithoutMarks}</p>
 <details class="leave-more"><summary>${ui.sources}</summary><ul>${r.sources.map((s) => `<li><a href="${s.href}">${esc(s.text)}</a></li>`).join('')}${r.credits.map(credit).join('')}</ul><p>${ui.edited}</p></details></div></div></footer>`;
