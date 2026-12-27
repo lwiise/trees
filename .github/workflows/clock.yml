@@ -1,0 +1,32 @@
+# Which colour does the iPhone show behind its clock? A small page in some variants, in the Safari of a simulated iPhone.
+name: Clock check
+on:
+  push:
+    branches: [clock-check]
+permissions:
+  contents: read
+jobs:
+  clock:
+    runs-on: macos-26
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        set: ['a b c', 'd e', 'f g']
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (cd clock && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re; d=json.load(sys.stdin)['devices']; s=sorted((k for k in d if '.iOS-' in k), key=lambda k:[int(x) for x in re.findall(r'\d+',k)]); print(next(x['udid'] for x in d[s[-1]] if x['name']=='iPhone 17'))")
+          xcrun simctl bootstatus $P -b; xcrun simctl status_bar $P override --time 9:41 || true
+          xcrun simctl spawn $P defaults write com.apple.mobilesafari com.apple.TipKit.HideAllTips -bool YES || true
+          mkdir -p out; xcrun simctl launch $P com.apple.mobilesafari || true; sleep 15
+          xcrun simctl openurl $P "http://localhost:8080/index.html?v=a" || true; sleep 25
+          for v in ${{ matrix.set }}; do
+            xcrun simctl openurl $P "http://localhost:8080/index.html?v=$v&to=4000" || sleep 5
+            for i in $(seq 10 29); do xcrun simctl io $P screenshot --type=jpeg --mask=ignored out/$v-$i.jpg >/dev/null 2>&1 || true; sleep 2; done
+          done
+          for f in out/*.jpg; do sips -Z 700 $f >/dev/null; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "clock ${{ matrix.set }}", path: out, retention-days: 2 }
