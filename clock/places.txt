@@ -1,0 +1,16 @@
+stay 0
+.snap 0.5
+.snap -0.3
+.where -0.6
+.story 0
+.people 0.4
+.how -0.2
+.count 0
+.eats 0.3
+.eats 0
+.wall -0.3
+.plant 0.35
+.plant 0
+.others 0.4
+.leave 0.6
+body 0
