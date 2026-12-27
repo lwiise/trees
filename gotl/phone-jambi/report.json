@@ -1,0 +1,29 @@
+{
+ "what": "phone-jambi",
+ "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+ "times": {
+  "load": 1482,
+  "paint": [
+   "first-contentful-paint 1206"
+  ]
+ },
+ "screens": 20.9,
+ "missing": [],
+ "kinds": [
+  "avif",
+  "webp",
+  null
+ ],
+ "wide": 0,
+ "films": [
+  "flight:4::4.4",
+  "hands:4::3.3",
+  "basket:4::1.5",
+  "leaves:4::2.6",
+  "seedlings:4::4.1"
+ ],
+ "js": "js is-below",
+ "blur": true,
+ "said": [],
+ "lost": []
+}

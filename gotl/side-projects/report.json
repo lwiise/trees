@@ -1,0 +1,21 @@
+{
+ "what": "side-projects",
+ "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+ "times": {
+  "load": 1781,
+  "paint": [
+   "first-contentful-paint 476"
+  ]
+ },
+ "screens": 14.6,
+ "missing": [],
+ "kinds": [
+  "avif"
+ ],
+ "wide": 0,
+ "films": [],
+ "js": "js is-below",
+ "blur": true,
+ "said": [],
+ "lost": []
+}

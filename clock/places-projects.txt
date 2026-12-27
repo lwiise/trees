@@ -1,0 +1,10 @@
+stay 0
+.open -0.06
+.morocco 0.5
+.morocco 0
+.morocco -1
+.indonesia 0.4
+.million 0.4
+.million 0
+.leave 0.4
+body 0

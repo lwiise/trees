@@ -1,0 +1,29 @@
+{
+ "what": "pad-jambi",
+ "agent": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+ "times": {
+  "load": 852,
+  "paint": [
+   "first-contentful-paint 276"
+  ]
+ },
+ "screens": 19.6,
+ "missing": [],
+ "kinds": [
+  "avif",
+  "webp",
+  null
+ ],
+ "wide": 0,
+ "films": [
+  "flight:4::6.3",
+  "hands:4::3",
+  "basket:4::1.5",
+  "leaves:4::2.7",
+  "seedlings:4::4.1"
+ ],
+ "js": "js is-below",
+ "blur": true,
+ "said": [],
+ "lost": []
+}

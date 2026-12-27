@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        set: [base, top, strip, both]
+        set: [free, tone, open]
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -21,12 +21,12 @@ jobs:
           xcrun simctl bootstatus $P -b; xcrun simctl status_bar $P override --time 9:41 || true
           xcrun simctl spawn $P defaults write com.apple.mobilesafari com.apple.TipKit.HideAllTips -bool YES || true
           mkdir -p out; xcrun simctl launch $P com.apple.mobilesafari || true; sleep 15
-          v=${{ matrix.set }}; U="http://localhost:8081/projects/indonesia/jambi/?variant=$v"
+          v=${{ matrix.set }}; L=clock/places.txt; A=projects/indonesia/jambi/; [ $v = open ] && { L=clock/places-projects.txt; A=projects/; }; U="http://localhost:8081/$A?variant=$v"
           xcrun simctl openurl $P "$U" || true; sleep 40
           n=10; while read s k; do
             [ "$s" = stay ] || curl -s "http://localhost:8081/go?s=$s&k=$k"; sleep 6
             xcrun simctl io $P screenshot --type=jpeg --mask=ignored "out/$v-$n.jpg" >/dev/null 2>&1 || true; n=$((n+1))
-          done < clock/places.txt
+          done < $L
           for f in out/*.jpg; do sips -Z 700 $f >/dev/null; done
       - uses: actions/upload-artifact@v4
         if: always()

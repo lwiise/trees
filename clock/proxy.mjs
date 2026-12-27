@@ -1,13 +1,17 @@
 // The preview, with one small change per variant. The test moves the page: it asks for /go?s=<place>&k=<screens>, the page asks /where every half second
 import http from 'node:http';
 const from = 'https://deploy-preview-5--plant-it1.netlify.app';
-const colour = (what) => `const tone=(y)=>{let c='';for(const e of document.querySelectorAll('main>*,.lands>*,.leave')){if(e.matches('svg,dialog,script,.lands,.rail'))continue;const r=e.getBoundingClientRect();if(r.top<=y&&r.bottom>y){const d=e.matches('[data-dark]')?e:e.querySelector(':scope>[data-dark]');c=getComputedStyle(d||e).backgroundColor}}return c};const paint=()=>{${what}};addEventListener('scroll',paint,{passive:true});setInterval(paint,400);paint();`;
-const strip = (id, side) => `const ${id}=document.createElement('i');${id}.style.cssText='position:fixed;left:0;right:0;${side}:0;height:8px;z-index:60;-webkit-background-clip:text;background-clip:text';document.body.append(${id});`;
+// nothing that stands still may touch the edges in one screen's height: then Safari lets the page run on under its bars
+const calm = `[data-netlify-deploy-id]{display:none!important}@media (max-aspect-ratio:1/1){.js .snap-title{width:82%}.rail-in{width:max-content!important;margin-inline:auto!important}}`;
+const tones = { start: '#859ea4', open: '#4a5c31', people: '#595e5a', eats: '#41472b', plant: '#040c08' };
+const grounds = Object.entries(tones).map(([k, c]) => `.stay:has(>.${k}){background:${c}}`).join('') + '.snap{background:#899190!important}.wall{background:#273f36!important}';
+const free = calm + grounds + `.top{top:var(--edge)!important;height:calc(var(--top) - var(--edge))!important;padding-top:0!important}main{background:#fff}`;
+const at = `const T=${JSON.stringify(tones)};const tone=(y)=>{let c='';for(const e of document.querySelectorAll('main>*,.lands>*,.leave')){if(e.matches('svg,dialog,script,.lands,.rail'))continue;const r=e.getBoundingClientRect();if(r.top<=y&&r.bottom>y){const k=Object.keys(T).find((n)=>e.querySelector(':scope>.'+n));c=k?T[k]:getComputedStyle(e.querySelector(':scope>[data-dark]')||e).backgroundColor}}return c};`;
 const V = {
   base: ['', ''],
-  top: ['.top{pointer-events:auto!important;-webkit-background-clip:text;background-clip:text}', colour(`document.querySelector('.top').style.backgroundColor=tone(40)`)],
-  strip: ['', strip('a', 'top') + colour('a.style.backgroundColor=tone(40)')],
-  both: ['', strip('a', 'top') + strip('b', 'bottom') + colour('a.style.backgroundColor=tone(40);b.style.backgroundColor=tone(innerHeight-4)')],
+  free: [free + 'html{background:#859ea4!important}', ''],
+  open: [free + 'html{background:#4a5c31!important}', ''],
+  tone: [calm + grounds + '.top{-webkit-background-clip:text;background-clip:text}main{background:#fff}html{background:#859ea4!important}', at + `const paint=()=>{document.querySelector('.top').style.backgroundColor=tone(4)};addEventListener('scroll',paint,{passive:true});setInterval(paint,400);paint();`],
 };
 let to = { n: 0, s: '', k: 0 };
 http.createServer(async (q, a) => {
