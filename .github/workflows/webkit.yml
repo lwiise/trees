@@ -21,3 +21,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.what }}", path: out, retention-days: 3 }
+  # the same on a Mac: only there glass (backdrop-filter) is really drawn
+  glass:
+    name: WebKit on a Mac
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [phone-jambi, mac-jambi, phone-projects]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install webkit
+      - run: node look.mjs ${{ matrix.what }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "glass-${{ matrix.what }}", path: out, retention-days: 3 }
