@@ -1,18 +1,24 @@
 /* Then Plant It, the project pages: what all of them share. Colours, type, sizes, the menu and the way home.
-   opening.css and ending.css belong to the projects page, region.css to the page of one region. */
+   projects.css belongs to the projects page, region.css to the page of one region. */
 
 @font-face{font-family:"Manrope Wght";font-weight:200 800;font-display:block;src:url(../fonts/manrope-wght.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(../fonts/manrope-digits.woff2) format("woff2");unicode-range:U+20,U+2C,U+2E,U+30-39}
 @font-face{font-family:Honorific;font-weight:500;src:url(../fonts/noto-naskh-honorific.woff2) format("woff2");unicode-range:U+FDFA}
 
-:root{--deep:#074D43;--cream:#F2EFE8;--night:#072f2a;--leaf:#0b3d35;
+/* One family of colours, taken from the photo of the opening. White and one pale stone are the grounds, the photos bring the strong colours.
+   One dark green for all headings, one for all text, one quieter for small words. The green of the logo is the only accent: for what one can press, and for the region on the map.
+   Every large photo wears the same even veil (--veil), so white words stand on it without a gradient. */
+:root{--deep:#074D43;--leaf:#0b3d35;--night:#1b2a27;--quiet:#52635e;--green:#6b976d;
+  --stone:#ebeae6;--pale:#f4f3f0;--line:rgba(11,61,53,.16);--veil:8,26,22;
+  --ink:var(--leaf);
   --gutter:max(clamp(1.25rem,.5rem + 3.4vw,4.5rem),env(safe-area-inset-left),env(safe-area-inset-right));
-  --top:4.75rem;--rise:cubic-bezier(.16,1,.3,1);--sink:cubic-bezier(.55,0,.85,.35);
+  --edge:clamp(.625rem,1.1vw,1rem);--bar:3.75rem;--top:calc(var(--edge) + var(--bar) + .5rem);--round:clamp(1.5rem,2.6vw,2.5rem);--rise:cubic-bezier(.16,1,.3,1);--sink:cubic-bezier(.55,0,.85,.35);
   /* what matters is placed by the smallest window (toolbar out, --s), the picture fills the largest (toolbar folded away, --l). On phones it goes on a little further: an iPhone shows what lies under its address bar */
   --s:1vh;--l:1vh;--more:0px}
 @supports (height:1svh){:root{--s:1svh;--l:1lvh}}
-@media (min-width:64rem){:root{--top:5rem}}
 @media (pointer:coarse){:root{--more:64px}}
+/* --tall: a picture that fills the screen. --under: how much of it may lie under the toolbar, so words and buttons keep this distance from its lower edge */
+:root{--tall:calc(100*var(--l) + var(--more));--under:calc(100*var(--l) - 100*var(--s) + var(--more))}
 
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
@@ -33,18 +39,25 @@ button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 fieldset{border:0;padding:0;min-width:0}
 legend{padding:0}
-h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balance}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 :focus-visible{outline:3px solid var(--deep);outline-offset:3px;border-radius:.5rem}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;z-index:50;inset-inline-start:1rem;top:-5rem;padding:.8rem 1.2rem;background:var(--deep);color:#fff;border-radius:1rem}
 .skip:focus{top:1rem}
-.honorific{font-family:Honorific,serif;letter-spacing:0}
+.honorific{font:500 1.5em/1 Honorific,serif;font-synthesis:none;letter-spacing:0;vertical-align:-.16em}
 
-/* ---------- the header: logo at the left edge, menu at the right edge ---------- */
-.top{position:sticky;top:0;z-index:20;height:var(--top);background:#fff;transition:box-shadow .3s}
-.is-below .top{box-shadow:0 1px 0 rgba(7,77,67,.12)}
-.menu{display:flex;align-items:center;gap:.5rem;height:100%;padding-inline:var(--gutter);color:var(--leaf)}
+/* ---------- the header: one bar of clear glass that hovers over the page, from edge to edge. The logo stands at its left end, the menu at its right end.
+   Over a photo its words are white, over a light part of the page they are green: the script says which (on-photo) ---------- */
+.top{position:fixed;inset:0 0 auto;z-index:20;height:var(--top);padding:var(--edge) max(var(--edge),env(safe-area-inset-right)) 0 max(var(--edge),env(safe-area-inset-left));pointer-events:none}
+:is(.page-projects,.page-region) main{display:flow-root;overflow:clip}
+.menu{position:relative;isolation:isolate;pointer-events:auto;display:flex;align-items:center;gap:.5rem;height:var(--bar);padding-inline:1.35rem .45rem;color:var(--leaf)}
+.menu::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:calc(var(--bar)/2)}
+.menu,.menu .logo-art path,.menu-plant,.menu::before{transition:background-color .35s,color .35s,fill .35s,box-shadow .35s,backdrop-filter .35s,bottom .45s var(--rise)}
+.on-photo:not(.has-menu) .menu{color:#fff}
+.on-photo:not(.has-menu) .menu .logo-art path{fill:#fff}
+.on-photo:not(.has-menu) .menu-plant{background:#fff;color:var(--deep)}
+.on-photo:not(.has-menu) .menu :focus-visible{outline-color:#fff}
 .menu-logo{flex:none;margin-inline-end:auto;padding-block:.6rem}
 .logo-art{width:100%;height:auto}
 .menu .logo-art{width:auto;max-width:none;height:30px}
@@ -54,34 +67,127 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--deep);text-wrap:balan
 .menu-plant{flex:none;display:inline-flex;align-items:center;height:46px;padding:0 1.4rem;border-radius:99px;background:var(--deep);color:#fff;font-size:1rem;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background-color .25s}
 .menu-plant:hover{background:#0b6256}
 .menu-back,.menu-more,.menu-panel,.menu-lands,.plant-near{display:none}
+.cart:not([hidden]){display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.25em}
 .cart{font-size:.9375rem;line-height:1.2;font-weight:650;margin-inline-end:.5rem}
 @media (max-width:63.99rem){
   .menu-links{display:none}
   html:not(.js) .menu-more{display:none}
-  .menu-more{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-inline-end:-10px;color:var(--leaf)}
+  .menu-more{display:grid;place-items:center;flex:none;width:44px;height:44px;color:inherit}
   .menu-more svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
   .menu-more path{transition:transform .3s;transform-origin:12px 12px}
   .menu-more[aria-expanded=true] path:first-child{transform:translateY(3px) rotate(45deg)}
   .menu-more[aria-expanded=true] path:last-child{transform:translateY(-3px) rotate(-45deg)}
-  .menu-panel{display:block;position:absolute;left:0;right:0;top:100%;padding:.5rem var(--gutter) 1.5rem;background:#fff;box-shadow:0 1px 0 rgba(7,77,67,.12),0 30px 40px -30px rgba(7,47,42,.35);visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
-  .menu-panel.is-open{visibility:visible;opacity:1;transition-delay:0s}
-  .menu-panel a{display:flex;align-items:center;min-height:56px;border-bottom:1px solid rgba(7,77,67,.12);font-size:1.25rem;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+  /* the bar itself grows, and the links stand on the same glass */
+  .menu-panel{display:block;position:absolute;left:0;right:0;top:100%;padding:.25rem 1.35rem 1rem;visibility:hidden;opacity:0;transition:opacity .15s,visibility 0s .15s}
+  .menu-panel.is-open{visibility:visible;opacity:1;transition:opacity .35s .12s}
+  .has-menu .menu::before{bottom:calc(-1*var(--panel,20rem))}
+  .menu-panel a{display:flex;align-items:center;min-height:56px;border-top:1px solid var(--line);font-size:1.25rem;font-weight:600;letter-spacing:-.02em;text-decoration:none}
   .has-cart .cart{max-width:6.5rem;font-size:.8125rem;text-align:end}
 }
 @media (max-width:23rem){.menu .logo-art{height:25px}.menu-plant{padding:0 1rem;height:42px;font-size:.9375rem}}
 
 /* ---------- the way home: the last photo and the footer ---------- */
-.leave{position:relative;z-index:6;background:#fff;border-top:1px solid rgba(7,77,67,.12);color:var(--night)}
-.leave-in{padding:3.5rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom));display:grid;gap:1.75rem 2.5rem;align-items:center}
+.leave{position:relative;z-index:6;margin-top:calc(-1*var(--round));border-radius:var(--round) var(--round) 0 0;background:var(--deep);color:#fff}
+.leave .logo-art path{fill:#fff}
+.leave-in{padding:clamp(3.5rem,5vw,5.5rem) var(--gutter) calc(3rem + env(safe-area-inset-bottom));display:grid;gap:1.75rem 2.5rem;align-items:center}
 .leave-logo{width:11rem}
 .leave-links{display:flex;flex-wrap:wrap;gap:4px 26px}
-.leave-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;letter-spacing:-.01em;text-decoration:none}
+.leave-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
 .leave-links a:hover{text-decoration:underline;text-underline-offset:.3em}
-.leave-note{font-size:.875rem;color:#4b5f5a}
+.leave-note{font-size:.875rem;color:rgba(255,255,255,.8)}
+.leave :focus-visible{outline-color:#fff}
 @media (min-width:64rem){.leave-in{grid-template-columns:auto 1fr}.leave-links{justify-content:flex-end}.leave-note{grid-column:1/-1}}
 
 /* words that light up while they are read. --p goes from 0 to 1 */
-.fill{color:transparent;background:linear-gradient(var(--deep),var(--deep)) no-repeat 0 0/calc(var(--p,1)*100%) 100%,linear-gradient(rgba(7,77,67,.36),rgba(7,77,67,.36));-webkit-background-clip:text;background-clip:text}
+/* the two values that change while the page moves belong to one element each: so its contents need not be worked out again */
+@property --o{syntax:"<number>";inherits:false;initial-value:1}
+@property --p{syntax:"<number>";inherits:false;initial-value:1}
+.fill{--lit:var(--ink);--dim:rgba(27,42,39,.36);color:transparent;background:linear-gradient(90deg,var(--lit) calc(var(--p,1)*106% - 6%),var(--dim) calc(var(--p,1)*106%));-webkit-background-clip:text;background-clip:text}
 @media (forced-colors:active){.fill{color:CanvasText;background:none}}
 @media (max-width:39.99rem){.leave-links{display:grid;grid-template-columns:repeat(2,max-content);column-gap:2.5rem}}
-@media (max-width:39.99rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}.has-cart .cart{max-width:none;white-space:nowrap}}
+/* with trees in the cart the number stands in place of the button: both together are too wide for a phone, and both lead to the same place */
+@media (max-width:39.99rem){.has-cart .menu-plant{display:none}.has-cart .cart{max-width:none;white-space:nowrap;margin-inline-end:.75rem}}
+@media (max-width:24rem){.has-cart .menu-logo{width:22px;overflow:hidden;overflow:clip visible}}
+@media (max-width:63.99rem) and (max-height:26rem){.menu-panel ul{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}.menu-panel a{min-height:50px}}
+
+/* ---------- glass: one material in two tones. Over photos and films it is clear and its words are white (.clear), over white and stone it is pale and its words are green (.glass).
+   The filter first draws the tones behind it together, so the words stay readable although one sees a lot through it ---------- */
+.glass,.clear,.menu::before{
+  background:#f6f6f2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 1px 0 #fff,inset 0 0 14px rgba(255,255,255,.4),0 0 0 .5px rgba(11,43,38,.16),0 1px 2px rgba(11,43,38,.07),0 18px 44px -18px rgba(11,43,38,.34)}
+.clear,.on-photo:not(.has-menu) .menu::before{
+  background:#1d4a41;box-shadow:inset 0 0 16px rgba(255,255,255,.14),0 0 0 .5px rgba(11,43,38,.2),0 1px 2px rgba(11,43,38,.1),0 18px 44px -18px rgba(11,43,38,.5)}
+.glass,.clear{border-radius:26px}
+.glass{color:var(--leaf)}
+.clear{--line:rgba(255,255,255,.26);--ink:#fff;position:relative;color:#fff}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  /* the numbers stand here in full, not as variables: some versions of Safari show no glass at all otherwise */
+  .glass{background:rgba(252,255,251,.5);-webkit-backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2);backdrop-filter:blur(14px) saturate(.95) contrast(.62) brightness(1.2)}
+  .menu::before{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.1) contrast(.55) brightness(1.35);backdrop-filter:blur(18px) saturate(1.1) contrast(.55) brightness(1.35)}
+  .clear,.on-photo:not(.has-menu) .menu::before{background:rgba(24,96,82,.2);-webkit-backdrop-filter:blur(14px) saturate(1.7) contrast(.72) brightness(.74);backdrop-filter:blur(14px) saturate(1.7) contrast(.72) brightness(.74)}
+  .plant-card.glass{background:rgba(250,251,248,.74);-webkit-backdrop-filter:blur(26px) saturate(.7) contrast(.5) brightness(1.2);backdrop-filter:blur(26px) saturate(.7) contrast(.5) brightness(1.2)}
+  .card-soon.clear{background:rgba(16,66,56,.36)}
+  .has-menu .menu::before{background:rgba(255,255,255,.8)}
+}
+/* the light on the edge of the clear glass: bright where it comes from, faint at the sides */
+.clear::after,.menu::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,255,255,.32) 30%,rgba(255,255,255,.2) 60%,rgba(255,255,255,.72));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.menu::after{z-index:-1;border-radius:calc(var(--bar)/2);opacity:0;transition:opacity .35s}
+.on-photo:not(.has-menu) .menu::after{opacity:1}
+.clear :focus-visible{outline-color:#fff}
+.clear .record-rows dt{color:inherit}
+.clear .record-tag{background:#fff;color:var(--deep)}
+.clear .button{background:#fff;color:var(--deep)}.clear .button:hover{background:var(--stone)}
+@media print{.top{position:absolute}}
+@media (prefers-reduced-transparency:reduce){.glass.glass.glass,.clear.clear,html .menu.menu.menu::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:#f6f6f2}.clear.clear,.on-photo:not(.has-menu) .menu.menu.menu::before{background:#1d4a41}}
+/* a corner cut out for the round button. --c: the size of the cut, --q: how round it is */
+.notch{--c:4rem;--q:1.375rem;--all:linear-gradient(#000 0 0);--out:radial-gradient(circle at 0 0,#000 calc(var(--q) - .5px),#0000 var(--q));
+  --cut:var(--all) left 0 top 0/100% calc(100% - var(--c) - var(--q) + 2px),var(--all) left 0 top 0/calc(100% - var(--q) + 2px) calc(100% - var(--c)),var(--out) right 0 bottom var(--c)/var(--q) var(--q),
+  var(--all) left 0 bottom 0/calc(100% - var(--c) - var(--q) + 2px) calc(var(--c) + 2px),var(--all) left 0 bottom calc(var(--q) - 2px)/calc(100% - var(--c)) calc(var(--c) + 2px),var(--out) right var(--c) bottom 0/var(--q) var(--q),
+  radial-gradient(circle at 100% 100%,#0000 calc(var(--q) - .5px),#000 var(--q)) right calc(var(--c) - var(--q)) bottom calc(var(--c) - var(--q))/calc(var(--q) + 2px) calc(var(--q) + 2px);
+  -webkit-mask:var(--cut);-webkit-mask-repeat:no-repeat;mask:var(--cut);mask-repeat:no-repeat}
+.go{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:3.375rem;height:3.375rem;border-radius:50%;background:var(--deep);color:#fff;transition:background-color .25s}
+.go svg{width:1.5rem;fill:none;stroke:currentColor;stroke-width:2.9;stroke-linecap:round;overflow:visible}
+a:hover .go,.is-open:hover .go{background:#0b6256}
+/* where a tree stands: a small tag on its photo */
+.spot{position:absolute;left:.6rem;bottom:.6rem;display:flex;align-items:center;gap:.4rem;padding:.4rem .8rem .4rem .6rem;border-radius:99px;background:rgba(255,255,255,.92);color:var(--leaf);font-size:.875rem;font-weight:650;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.spot svg{flex:none;width:.75rem;fill:currentColor}
+/* the sapling of the logo, one shade darker than its ground */
+.traced{fill:var(--ink);fill-opacity:.045;pointer-events:none;overflow:visible}
+/* large photos wear one even veil */
+.veil::after{content:"";position:absolute;inset:0;background:rgba(var(--veil),var(--v,.3));pointer-events:none}
+/* the record of one tree: what a person can see of it later */
+.record-tag{flex:none;margin-left:auto;padding:.15rem .7rem;border-radius:99px;background:var(--deep);color:#fff;font-size:.8125rem;font-weight:650;letter-spacing:0}
+.record-rows{display:grid;margin:0}
+.record-rows>div{display:flex;justify-content:space-between;gap:1rem;padding:.42rem 0;border-top:1px solid var(--line);font-size:1rem;font-weight:500}
+.record-rows dt{color:var(--night);font-weight:500}
+.record-rows dd{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.record-rows .is-live::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;border-radius:50%;background:var(--green)}
+
+/* ---------- motion that all pages share ---------- */
+/* From one part of the page to the next. Two ways, everywhere the same:
+   1 a picture stands still (.stay), and the next part comes over it like a sheet with round corners (.sheet). It darkens a little on the way (.dusk)
+   2 a picture arrives in a frame (data-frame), and has opened to the edges of the window when it is there. --o goes from 0 to 1 */
+.sheet{position:relative;border-radius:var(--round) var(--round) 0 0}
+[data-frame]{clip-path:inset(0 calc((1 - var(--o,1))*max(var(--gutter),5vw)) round calc((1 - var(--o,1))*var(--round)*1.2))}
+.is-whole[data-frame]{clip-path:none}
+.dusk{position:absolute;z-index:9;inset:0;background:rgb(var(--veil));opacity:0;pointer-events:none;will-change:opacity}
+@media (prefers-reduced-motion:no-preference){
+  .js .stay{position:relative;margin-bottom:calc(-100*var(--l))}
+  .js .stay::after{content:"";display:block;height:calc(100*var(--l) + var(--longer,0px))}
+  .js .stay>.stage{position:sticky;top:var(--up,0px)}
+  .js .is-under>:first-child{visibility:hidden}
+}
+/* cards come to the screen one by one: small and clear first, then in their full size. Once, when they are reached */
+@media (prefers-reduced-motion:no-preference){
+  .js .pop{transition:opacity .7s,scale .8s var(--rise)}
+  .js .pop:not(.is-in){opacity:0;scale:.82}
+}
+@media print{.js .pop{opacity:1!important;scale:1!important}}
+/* figures light up one after the other */
+.digits i{font-style:normal}
+@media (prefers-reduced-motion:no-preference){
+  .js .digits i{opacity:.12;transition:opacity .7s calc(var(--i)*.09s + .25s)}
+  .js .is-in .digits i{opacity:1}
+}
+@media print{.js .digits i{opacity:1!important}}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}

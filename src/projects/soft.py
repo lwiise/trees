@@ -44,7 +44,9 @@ def plain(name, width, melt=0):
 
 
 def tiny(file, width):
-    photo = Image.open(file).convert('RGB')
+    # a photo with its ground cut away stands on the stone of its section (--stone in site.css)
+    photo = Image.open(file).convert('RGBA')
+    photo = Image.alpha_composite(Image.new('RGBA', photo.size, '#ebeae6'), photo).convert('RGB')
     small = photo.resize((width, max(1, round(width * photo.height / photo.width))), Image.BOX).filter(ImageFilter.GaussianBlur(.6))
     data = io.BytesIO()
     small.save(data, 'WEBP', quality=60, method=6)

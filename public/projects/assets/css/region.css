@@ -1,158 +1,198 @@
 /* Then Plant It, the page of one region. Loaded on those pages only, after site.css.
-   Flat grounds in the brand's colours: white, cream (soil) and a pale mist (water). First how everything stands still, then "with motion". */
-.page-region{--full:calc(max(100*var(--l),340px) + var(--more));--under:calc(100*var(--l) - 100*var(--s) + var(--more));--side:max(var(--gutter),calc(50vw - 52rem));--mist:#e9efed;--gap:clamp(6rem,10.5vw,11rem);-webkit-tap-highlight-color:transparent}
+   White and one pale stone are the grounds (see site.css). First how everything stands still, then "with motion". */
+.page-region{--full:calc(max(100*var(--l),340px) + var(--more));--side:max(var(--gutter),calc(50vw - 52rem));--gap:clamp(6rem,10.5vw,11rem);-webkit-tap-highlight-color:transparent}
 .page-region main{background:#fff}
+/* every part keeps its layers to itself, so the next one always comes over all of it */
+:is(.start,.snap,.where,.people,.how,.count,.eats,.wall,.others){isolation:isolate}
+.stay:has(>.eats){background:var(--stone)}.stay:has(>.people){background:#fff}
+.voice+.sheet{margin-top:calc(-1*var(--round))}
 .page-region video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .page-region video.is-here{opacity:1}
-.page-region h2{font-size:clamp(2.4rem,4.6vw,5rem);font-weight:550;line-height:1.05;letter-spacing:-.05em}
-.page-region .label{font-size:1rem;font-weight:650;color:#4d6f54}
+.page-region h2{font-size:clamp(2.5rem,5vw,5.5rem);font-weight:430;line-height:1.04;letter-spacing:-.048em;word-spacing:.06em}
+.page-region .label{font-size:1rem;font-weight:650;color:var(--quiet)}
 .view-arrow{width:28px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;overflow:visible}
-.todo{color:#55706a}
+.todo{color:var(--quiet)}
 .start .todo,.snap-title .todo{color:inherit}
-.hold{position:absolute;z-index:12;right:1.25rem;bottom:1.25rem;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--leaf)}
+.hold.hold{position:absolute;z-index:12;right:1.25rem;top:1.25rem;display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
 .hold svg{width:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hold-off,.is-held .hold-on{display:none}
 .is-held .hold-off{display:inline}
 
 /* the maps: land in grey with fine lines, the region in green, the planting area as a dot */
 .map{width:100%;height:100%;overflow:visible}
-.map-land{fill:#cfd5d1;stroke:#f7f8f6;stroke-width:1.1px}
+.map-land{fill:#d5d8d3;stroke:#fff;stroke-width:1.1px}
 .map-land,.map-region{stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #land,#region{vector-effect:non-scaling-stroke}
-.map-region{fill:#3f8a4d;stroke:#fff;stroke-width:1.1px}
+#also{vector-effect:non-scaling-stroke}
+.map-also{fill:#b9cdb6;stroke:#fff;stroke-width:1.1px;stroke-linejoin:round}
+.map-region{fill:var(--green);stroke:#fff;stroke-width:1.1px}
+.is-near .map-also{fill:#d5d8d3}
+/* on clear glass the land itself is glass, with white lines */
+.clear :is(.map-land,.map-also){fill:rgba(255,255,255,.26);stroke:rgba(255,255,255,.8);stroke-width:.8px}
+.clear .map-region{fill:#8fc08c;stroke-width:1.2px}
+.map-also{transition:fill .5s}
 .map-dot{fill:var(--deep);stroke:#fff;stroke-width:2.5}
 .map-ring{fill:rgba(255,255,255,.55)}
 .map-area text{font-size:17px;font-weight:700;letter-spacing:-.02em;text-anchor:middle;fill:var(--deep);stroke:#fff;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+.map-area:not(.is-name) text{fill:#fff;stroke:none;font-size:19px}
 
-/* ---------- 1 opening ---------- */
-.start{position:relative;height:max(33rem,calc(100*var(--s) - var(--top)));overflow:clip;color:#fff;background:#4a6a3c}
-.start-film{position:absolute;inset:0}
+/* ---------- 1 opening: the film from edge to edge, the name on it, the map on one card of glass ---------- */
+.start{position:relative;height:max(33rem,var(--tall));overflow:hidden;overflow:clip;color:#fff;background:#4a6a3c}
+.start-film{position:absolute;inset:0;--v:.38}
 .start-film img{width:100%;height:100%;object-fit:cover}
-.start-film::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,40,32,0) 45%,rgba(7,40,32,.72)),linear-gradient(90deg,rgba(7,40,32,.62),rgba(7,40,32,.34) 38%,rgba(7,40,32,0) 66%)}
-.start-in{position:relative;height:100%;padding:clamp(2rem,calc(8*var(--s)),6rem) var(--gutter) clamp(2rem,4vw,3.75rem);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:1.5rem 2rem}
-.start-lead{max-width:34rem}
-.start-title{font-size:clamp(1.6rem,2.5vw,2.75rem);font-weight:600;line-height:1.15;letter-spacing:-.04em;text-wrap:balance}
-.start-lead p+p{max-width:27em;margin-top:.9rem;font-size:clamp(1rem,1.2vw,1.25rem);line-height:1.5;font-weight:500}
-.start h1{grid-area:2/1/3/3;align-self:end}
-.start h1{color:#fff;font-weight:550}
+.start-in{position:relative;height:100%;padding:calc(var(--top) + 1rem) var(--gutter) calc(var(--under) + clamp(1.75rem,3.6vw,3.5rem));display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:1rem 2rem}
+.start h1{grid-area:2/1;align-self:end;color:#fff;font-weight:450}
 .start-country,.start-region{display:block}
-.start-country{font-size:min(12.6vw,27*var(--s));line-height:1;letter-spacing:-.06em;margin-left:-.05em}
-.start-region{margin-top:.35em;font-size:clamp(1.75rem,3.2vw,3.5rem);letter-spacing:-.04em}
-.start-map{grid-area:1/2/3/3;align-self:start;z-index:1;width:min(27vw,25rem);padding:1.1rem 1.1rem 1rem;border-radius:20px;background:#fff;color:var(--deep);text-decoration:none}
+.start-country{font-size:min(15.4vw,32*var(--s));line-height:.96;letter-spacing:-.058em;margin-left:-.05em}
+.start-region{margin-top:.25em;font-size:clamp(1.75rem,3vw,3.25rem);letter-spacing:-.05em}
+.start-map{grid-area:1/2/3/3;align-self:start;z-index:1;display:grid;gap:1rem;width:min(25vw,22rem);padding:.7rem .7rem 1.2rem;text-decoration:none}
+.start-sea{display:block;padding:.9rem .9rem .2rem}
 .start-map .map{height:auto;overflow:hidden}
-.start-key{display:flex;flex-wrap:wrap;gap:.25rem 1.4rem;margin-top:.8rem;font-size:.9375rem}
-.start-key b{display:flex;align-items:center;gap:.5rem;font-weight:650}
-.start-key i{width:.8rem;height:.8rem;border-radius:3px;background:#3f8a4d}
-.start-key .key-area{width:.65rem;height:.65rem;border-radius:50%;background:var(--deep)}
-.start .hold{top:auto;bottom:clamp(1.25rem,3vw,3.25rem)}
+.start-lead{display:grid;gap:.4rem;padding:0 .6rem}
+.start-lead b{font-size:clamp(1.125rem,1.35vw,1.4rem);font-weight:600;line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
+.start-lead span{line-height:1.45;text-wrap:pretty}
+.start .hold.hold{position:relative;grid-area:2/2;place-self:end;margin-bottom:.4rem}
 
 /* ---------- 2 the map up close ---------- */
-.where{background:var(--cream);scroll-margin-top:0}
+.where{background:var(--stone);scroll-margin-top:calc(-1*var(--top) - 1rem)}
 .where-stage{display:grid;gap:2.5rem;padding:var(--gap) var(--side)}
 .where-step+.where-step{margin-top:2.5rem}
-.where-tag{display:inline-block;margin-top:1.1rem;padding:.35rem .95rem;border-radius:99px;background:#dfe3da;font-size:1rem;font-weight:650;color:var(--deep)}
+.where-tag{display:inline-block;margin-top:1.1rem;padding:.35rem .95rem;border-radius:99px;background:#fff;font-size:1rem;font-weight:650}
+.where-text,.story-words p,.eats blockquote{text-wrap:pretty}
 .where-text{margin-top:1.3rem;max-width:25em;font-size:clamp(1.0625rem,1.25vw,1.3125rem);line-height:1.55}
 .where-more{margin-top:1rem;font-weight:600}
-.where-map{position:relative;height:min(80vw,34rem);overflow:clip}
+.where-map{position:relative;height:min(80vw,34rem);overflow:hidden;overflow:clip}
 .where-map{background:#fff;border-radius:24px}
+/* the place on the globe the map is looking at. It counts along while the map comes closer */
+.where-at{position:absolute;left:1rem;bottom:1rem;display:flex;align-items:center;gap:.45rem;padding:.5rem .95rem .5rem .8rem;border-radius:99px;background:var(--stone);color:var(--leaf);font-size:.9375rem;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.where-at svg{width:.75rem;fill:currentColor}
 .where-dots{display:none}
+.js .where-dots li{display:block}
 
-/* ---------- 3 the snapshot ---------- */
+/* ---------- 3 the snapshot: the photo and its title stand still, and the glass cards come up over them, one by one, each at its own place ---------- */
 .snap{position:relative;color:#fff;background:#3d5238}
-.snap-photo{position:sticky;top:0;height:var(--full);overflow:clip}
+.snap-photo{position:sticky;top:0;height:var(--full);margin-bottom:calc(-1*var(--full));overflow:hidden;overflow:clip;--v:.42}
 .snap-photo img{width:100%;height:100%;object-fit:cover}
-.snap-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,40,32,.78),rgba(7,40,32,.42) 42%,rgba(7,40,32,.12))}
-.snap-in{position:relative;margin-top:calc(-1*var(--full));display:grid;grid-template-columns:1fr minmax(0,33rem);gap:3rem;padding:calc(var(--top) + 9*var(--s)) var(--side) calc(14*var(--s) + var(--under))}
-.snap-title{position:sticky;top:calc(var(--top) + 9*var(--s));align-self:start;max-width:34rem}
-.snap-title h2{color:#fff}
-.snap-title p{margin-top:1.2rem;font-size:clamp(1.0625rem,1.3vw,1.3125rem);line-height:1.5;max-width:22em}
-.snap-facts{display:grid;gap:1.1rem;padding-top:22vh}
-.fact{width:78%;padding:1.3rem 1.5rem 1.4rem;border-radius:20px;background:#fff;color:var(--night)}
-.fact:nth-child(even){justify-self:end}
-.fact:last-child{width:100%}
-.fact h3{display:flex;align-items:center;gap:.6rem;font-size:1rem;font-weight:650;letter-spacing:-.01em;color:#4d6f54}
-.fact svg:not(.map){width:1.35rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.fact p{margin-top:.5rem;font-size:1.1875rem;font-weight:600;line-height:1.35;letter-spacing:-.02em}
-.fact-map{height:15rem;margin:1rem 0 .3rem;padding:.5rem;overflow:clip;border-radius:12px;background-color:var(--cream)}
+.snap-photo img,.plant-view:not(:first-child) img{filter:saturate(1.22) contrast(1.05)}
+@media (min-aspect-ratio:1001/1000){.snap-photo img{transform:scale(1.17);transform-origin:50% 100%}}
+.snap-in{position:relative;padding:0 var(--side)}
+.snap-title{display:grid;align-content:start;gap:1.5rem;padding-top:calc(var(--top) + clamp(2.5rem,14*var(--s),9rem))}
+.snap-title h2{color:#fff;font-size:clamp(2.75rem,5.6vw,6.25rem);line-height:1;max-width:6.2em}
+.snap-title p{font-size:clamp(1.0625rem,1.4vw,1.5rem);line-height:1.45;max-width:20em;text-wrap:balance}
+.snap-facts{display:flex;flex-direction:column;gap:clamp(1.25rem,5*var(--s),2.75rem);padding:3rem 0 6rem}
+.fact{box-sizing:border-box;width:min(21rem,100%);padding:1.2rem 1.35rem 1.3rem}
+.is-threats{align-self:flex-end}
+.is-threats p+p{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--line)}
+.fact .fact-photo .spot svg{width:.75rem;fill:currentColor;stroke:none}
+.is-map .fact-photo img{object-position:9% 40%}
+.fact h3{display:flex;align-items:center;gap:.6rem;padding-bottom:.8rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:inherit}
+.fact svg:not(.map){width:1.35rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fact p{font-size:clamp(1.1875rem,1.45vw,1.5rem);font-weight:550;line-height:1.25;letter-spacing:-.03em;text-wrap:balance}
+.fact .todo{color:inherit}
+.fact-link{display:inline-flex;align-items:center;min-height:44px;margin:.35rem 0 -.6rem;font-size:1.0625rem;font-weight:650;text-underline-offset:.3em}
+.fact-map,.fact-photo{position:relative;height:15rem;margin:0 -.65rem 1rem;border-radius:16px;overflow:hidden;overflow:clip}
+.fact-map{background:rgba(6,38,32,.3)}
+.fact-map .map{position:absolute;inset:0;height:100%!important}
+.fact .record-rows{margin-top:.8rem}
+.fact-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:is(.is-map,.is-where).fact{width:min(25rem,100%)}
 
 /* ---------- 4 the story ---------- */
-.story{background:#fff}
+.story,.voice{position:relative;isolation:isolate;background:#fff}
+.story-trace{position:absolute;z-index:-1;inset:0;overflow:hidden;overflow:clip;pointer-events:none}
+.story-trace .traced{position:absolute;height:min(calc(100% - 4rem),24rem);bottom:2rem;right:var(--side)}
 .story-in{display:grid;gap:2.75rem;padding:var(--gap) var(--side)}
-.story-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px}
+.story-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px}
 .story h2{margin-top:1.1rem}
 .story-words p:not(.label){margin-top:1.2rem;max-width:34em;font-size:1.0625rem;line-height:1.6}
-.story-words .lead{margin-top:1.8rem!important;font-size:clamp(1.25rem,1.6vw,1.625rem)!important;font-weight:600;line-height:1.4!important;letter-spacing:-.02em;color:var(--deep)}
-.story-wide img{width:100%;height:min(100*var(--s),62vw);min-height:26rem;object-fit:cover}
+.story-words .lead{margin-top:1.8rem!important;font-size:clamp(1.25rem,1.6vw,1.625rem)!important;font-weight:500;line-height:1.4!important;letter-spacing:-.03em;color:var(--ink)}
 
-/* ---------- 5 the films ---------- */
-.people{padding:var(--gap) var(--side);background:#fff}
-.page-region .people h2{font-size:clamp(2.75rem,7.6vw,8.25rem);line-height:1}
-.people-film{position:relative;margin-top:clamp(2rem,4.5vw,4.5rem);aspect-ratio:16/9;border-radius:20px;overflow:clip}
-.people :is(.people-film,.people-shorts) img{width:100%;height:100%;object-fit:cover}
-.people-shorts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2.4vw,2.5rem);margin-top:clamp(1rem,2.4vw,2.5rem)}
-.people-shorts div{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:clip}
-.people-shorts p{margin-top:.9rem;font-size:1.0625rem;font-weight:600}
+/* ---------- 5 the film of the people. It opens to the edges, with its title on it ---------- */
+.people{position:relative;background:#33443a}
+.people-film{position:relative;height:max(32rem,var(--tall));overflow:hidden;overflow:clip;--v:.28}
+.people-film :is(img,video){width:100%;height:100%;object-fit:cover}
+.people-film>picture{position:absolute;inset:0}
+/* closer: the woman alone */
+@media (min-aspect-ratio:1001/1000){.people-film :is(img,video){scale:1.2;transform-origin:95% 45%}}
+.page-region .people h2{position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);bottom:calc(var(--under) + clamp(1.75rem,3.6vw,3.5rem));max-width:7em;color:#fff;font-size:min(11vw,21*var(--s));font-weight:450;line-height:.98;letter-spacing:-.054em;word-spacing:.08em}
+.people-film .hold{right:var(--gutter);top:auto;bottom:calc(var(--under) + clamp(2.25rem,4vw,4rem))}
 
 /* ---------- 6 how we work ---------- */
-.how{background:var(--mist)}
+.how{background:var(--stone);color:var(--ink)}
 .how-stage{position:relative;padding:var(--gap) var(--side)}
 .how-names{display:none}
 .how-films{display:grid;gap:2.5rem;margin-top:2rem}
-.how-cut{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:clip}
+.how-cut{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;overflow:clip}
 .how-cut img{width:100%;height:100%;object-fit:cover}
-.how-text{margin-top:1.2rem;max-width:32em}
+.how-cut.veil{--v:.12}
+.how-text{margin-top:.75rem;max-width:32em;padding:1.2rem 1.4rem 1.3rem}
 .how-text h3{font-size:1.5rem;font-weight:600}
+/* without motion the words stand below the photo, not on it */
+@media (prefers-reduced-motion:reduce){.how-text.clear{background:var(--deep)}}html:not(.js) .how-text.clear{background:var(--deep)}
 .how-text p{margin-top:.5rem;font-size:1.0625rem;line-height:1.5}
 
 /* ---------- 7 the partner's words. They fill in while they are read ---------- */
-.voice{display:grid;align-content:center;min-height:calc(88*var(--s));padding:var(--gap) var(--side);background:#fff}
-.voice-in{max-width:62rem;margin-inline:auto}
-.voice blockquote{font-size:clamp(1.9rem,3.9vw,4rem);font-weight:550;line-height:1.2;letter-spacing:-.045em;text-wrap:pretty}
+.voice{display:grid;align-content:center;min-height:calc(76*var(--s));padding:var(--gap) var(--side)}
+.voice-in{max-width:62rem}
+.voice blockquote{font-size:clamp(1.8rem,3.4vw,3.75rem);font-weight:450;line-height:1.2;letter-spacing:-.045em;word-spacing:.05em;text-wrap:pretty}
 .voice figcaption{margin-top:2.25rem;font-size:1.125rem;font-weight:600}
 
-/* ---------- 8 the numbers ---------- */
-.count{position:relative;display:grid;align-content:center;min-height:max(38rem,calc(92*var(--s)));margin:0 var(--side) var(--gap);padding:4rem clamp(1rem,4vw,4rem);overflow:clip;border-radius:20px;background:#2c4a2a}
-.count-photo{position:absolute;inset:0}
-.count-photo img{width:100%;height:100%;object-fit:cover}
-.count-cards{position:relative;width:100%;max-width:60rem;margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.75rem,1.4vw,1.25rem)}
-.count-cards>div{display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;min-height:clamp(10rem,15vw,14rem);padding:1.4rem 1.6rem;border-radius:20px;background:#fff}
-.count-cards>div:last-child{grid-column:1/-1;min-height:0;gap:1.25rem}
+/* ---------- 8 the numbers: a young tree in two hands, large, and cards of glass in front of it: its leaves shine through them ---------- */
+.count{--hand:min(52vw,72*var(--s));position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto);align-content:space-between;gap:1.1rem;min-height:max(42rem,calc(100*var(--s)));padding:calc(var(--top) + 5*var(--s)) var(--side) calc(5*var(--s));background:var(--stone);color:var(--ink);overflow:hidden;overflow:clip}
+.count h2{grid-area:1/1/3/2;max-width:6em;font-size:clamp(2.75rem,5.6vw,6.25rem);line-height:1}
+/* the hands come up from the lower edge of the section */
+.count-hold{position:absolute;z-index:-1;left:61%;bottom:calc(-.3*var(--hand));width:var(--hand);translate:-50% 0}
+.count-hold picture{display:block}
+.js .count-hold picture:not(.is-here){background:var(--soft) 0 0/100% 100% no-repeat}
+.count-hold img{display:block;width:100%;height:auto;filter:saturate(.9)}
+/* four cards of one size: one at the left, three in steps at the right */
+.count-cards{display:contents}
+.count-cards>div{display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;width:21rem;height:clamp(10.5rem,calc((85*var(--s) - var(--top))/3 - .7rem),13.5rem);padding:1.3rem 1.5rem 1.4rem;grid-column:2;justify-self:end}
+.count-cards>div:nth-child(1){grid-area:3/1;justify-self:end;margin-right:-4%}
+.count-cards>div:nth-child(2){grid-row:1;margin-right:3%;transition-delay:.12s}
+.count-cards>div:nth-child(3){grid-row:2;margin-right:26%;transition-delay:.24s}
+.count-cards>div:nth-child(4){grid-row:3;margin-right:0;transition-delay:.36s}
 .count dt{font-size:1.0625rem;font-weight:600}
-.count dd{font-size:clamp(3rem,5.4vw,5.5rem);font-weight:550;line-height:1;letter-spacing:-.055em;color:var(--deep);font-variant-numeric:tabular-nums}
-.count .is-word dd{font-size:clamp(1.6rem,2.8vw,2.75rem);line-height:1.15;letter-spacing:-.04em}
+.count dd{font-size:clamp(3.5rem,6.4vw,7rem);font-weight:430;line-height:.95;letter-spacing:-.06em}
+.count .todo{color:inherit;font-size:1.375rem;font-weight:500;letter-spacing:-.03em}
+.count .is-word dd{font-size:clamp(1.6rem,2.7vw,2.75rem);line-height:1.1;letter-spacing:-.05em}
+.count .is-long dd{font-size:min(3.6rem,6.4vw);white-space:nowrap}
 
-/* ---------- 9 the hadith, large, over one photo of those who eat from the tree ---------- */
-.eats{position:relative;display:grid;align-items:end;min-height:max(40rem,calc(100*var(--l)));overflow:clip;background:#22371f;color:#fff}
+/* ---------- 9 the hadith, large, over one photo of those who eat from the tree. It stands still a little longer, so that it can be read ---------- */
+.eats{position:relative;display:grid;align-items:end;min-height:max(38rem,var(--tall));overflow:hidden;overflow:clip;background:#22371f;color:#fff}
 .eats-photo{position:absolute;inset:0}
 .eats-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.eats-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,34,27,.08),rgba(6,34,27,.5) 45%,rgba(6,34,27,.86))}
-.eats-words{position:relative;padding:calc(34*var(--s)) var(--side) clamp(3rem,6vw,6rem)}
-.eats blockquote{max-width:27em;font-size:clamp(1.45rem,2.75vw,3rem);font-weight:550;line-height:1.3;letter-spacing:-.035em}
-.eats-source{margin-top:1.5rem;font-size:1.0625rem;font-weight:600}
+.eats-photo{--v:.42}
+.eats-words{position:relative;padding:calc(30*var(--s)) var(--side) calc(var(--under) + clamp(2.5rem,5vw,5rem))}
+.eats blockquote{max-width:27em;font-size:clamp(1.45rem,2.75vw,3rem);font-weight:500;line-height:1.28;letter-spacing:-.04em}
+.eats .honorific{font-size:1.2em;vertical-align:-.1em}
+.eats-source{width:fit-content;margin-top:1.5rem;font-size:1.0625rem;font-weight:600}
 
-/* ---------- 5. The wall of photos ---------- */
-.wall{background:#fff}
+/* ---------- 10 the gallery: a film in the middle, two short films beside it, a photo in each corner. All wear the same veil ---------- */
+.wall{position:relative;background:#fff}
 .wall-stage{padding:var(--gap) var(--side)}
-.wall-tiles{display:grid;gap:12px;margin-top:clamp(2rem,4vw,4rem);height:clamp(34rem,62vw,58rem);grid-template-columns:1.05fr .95fr 2.4fr .95fr 1.05fr;grid-template-rows:repeat(12,minmax(0,1fr))}
-.wall-tile{position:relative;overflow:hidden;overflow:clip;border-radius:16px;background:#dfe3da}
-.wall-tile img{width:100%;height:100%;object-fit:cover}
-.wall-film{position:absolute;inset:0}
-.wall-tile button{display:block;width:100%;height:100%;border-radius:16px}
-.wall-main{grid-area:1/3/6/4}.wall-a{grid-area:1/1/7/2}.wall-b{grid-area:7/1/13/2}.wall-c{grid-area:1/2/5/3}.wall-d{grid-area:5/2/13/3}.wall-e{grid-area:6/3/13/4}
-.wall-f{grid-area:1/4/8/5}.wall-g{grid-area:8/4/13/5}.wall-h{grid-area:1/5/5/6}.wall-i{grid-area:5/5/13/6}.wall-j{display:none}
-@media (max-width:47.99rem){
-  .wall-tiles{gap:8px;height:150vw;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
-  .wall-main{grid-area:2/1/4/3}.wall-a{grid-area:1/1}.wall-b{grid-area:1/2}.wall-c{grid-area:1/3}.wall-d{grid-area:2/3}.wall-e{grid-area:3/3}.wall-f{grid-area:4/1}.wall-g{grid-area:4/2}.wall-h{grid-area:4/3}:is(.wall-i,.wall-j){display:none}
-}
+.wall-words .wall-title{color:var(--ink);font-size:clamp(2rem,4vw,4.5rem);font-weight:450;line-height:1.08;letter-spacing:-.05em;text-align:center;text-wrap:balance}
+.wall-tiles{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(6,1fr);gap:1rem;margin-top:clamp(2rem,4vw,4rem)}
+.wall{--d:0}
+/* --d: 1 while a sentence stands on the film, 0 when the pictures speak for themselves */
+.wall .veil{--v:calc(.1 + .3*var(--d))}
+.wall .wall-film{--v:calc(.1 + .42*var(--d))}
+.wall-tile{position:relative;grid-column:span 3;aspect-ratio:3/2;border-radius:16px;overflow:hidden;overflow:clip;background:var(--stone)}
+.wall-main{grid-column:1/-1;aspect-ratio:16/9}
+.wall-film{position:absolute;inset:0;overflow:hidden;overflow:clip}
+.wall-tile :is(img,video){width:100%;height:100%;object-fit:cover}
+.wall-tile button{position:relative;display:block;width:100%;height:100%;border-radius:16px}
 .wall-tile button:focus-visible{outline-offset:-5px;outline-color:#fff;box-shadow:inset 0 0 0 7px var(--deep)}
+.letters b{display:inline-block;font-weight:inherit;white-space:nowrap}
+.letters i{font-style:normal}
 .light{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#fff;color:var(--night)}
 .light[open]{display:block}
 .light::backdrop{background:#fff}
 .light figure{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:calc(76px + env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom));touch-action:pan-y pinch-zoom}
 .light img{max-width:100%;max-height:100%;min-height:0;width:min(100%,1920px,calc((100dvh - var(--rest,176px))*var(--r,1.5)));height:auto;object-fit:contain;border-radius:16px;align-self:center}
 .light figcaption{min-height:56px;padding:16px 76px 0;font-weight:600;text-align:center}
-.light small{display:block;font-weight:500;font-size:14.5px;color:#33544d}
-.light-n{display:block;font-weight:500;font-variant-numeric:tabular-nums;color:#33544d}
+.light small{display:block;font-weight:500;font-size:14.5px;color:var(--quiet)}
+.light-n{display:block;font-weight:500;font-variant-numeric:tabular-nums;color:var(--quiet)}
 .light-btn{position:absolute;z-index:1;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--leaf);color:#fff}
 .light-btn:hover{background:#12604f}
 .light-btn svg{width:24px}
@@ -160,62 +200,74 @@
 .light-prev{left:12px;bottom:calc(20px + env(safe-area-inset-bottom))}.light-next{right:12px;bottom:calc(20px + env(safe-area-inset-bottom))}
 .light-close{right:12px;top:calc(12px + env(safe-area-inset-top))}
 .light-close svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+@media (max-height:480px) and (orientation:landscape){.light{--rest:64px}.light figure{padding:10px 84px 6px}.light figcaption{min-height:0;padding:8px 0 0;font-size:14px;line-height:1.3}.light figcaption>*{display:inline;margin-inline:.35rem}}
 @media (min-width:64rem){.light{--rest:132px}.light figure{padding:28px 120px 20px}.light-prev,.light-next{bottom:auto;top:calc(50% - 28px)}.light-prev{left:28px}.light-next{right:28px}.light-close{top:24px;right:28px}}
 
 
-/* ---------- 11 choose a tree ---------- */
-.plant{position:relative;z-index:6;padding:var(--gap) var(--side);background:#fff;scroll-margin-top:0}
-.plant-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.2vw,2.25rem);margin-top:clamp(2rem,4vw,4rem)}
-.kind{position:relative;display:grid;cursor:pointer}
-:is(.kind,.plant-who) input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.kind-box{display:flex;flex-direction:column;border-radius:20px;overflow:clip;background:var(--cream);transition:box-shadow .2s}
-.kind-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.kind-words{display:grid;gap:.35rem;padding:1.4rem 1.5rem 0}
-.kind b{margin-bottom:.5rem;font-size:1.4rem;font-weight:600;letter-spacing:-.03em;color:var(--deep)}
-.kind-row{display:flex;justify-content:space-between;gap:1rem;padding-top:.45rem;border-top:1px solid rgba(7,77,67,.16);font-weight:600}
-.kind-row small{font-size:1rem;font-weight:500}
-.kind-pick{display:grid;align-self:flex-start;margin:1.3rem 1.5rem 1.5rem;padding:.6rem 1.4rem;border:1.5px solid var(--deep);border-radius:99px;font-weight:650;color:var(--deep);text-align:center}
-.kind-pick i{grid-area:1/1;font-style:normal}
-.kind-pick i:last-child,.kind input:checked+.kind-box .kind-pick i:first-child{visibility:hidden}
-.kind input:checked+.kind-box .kind-pick i:last-child{visibility:visible}
-.kind input:checked+.kind-box{box-shadow:inset 0 0 0 2.5px var(--deep)}
-.kind input:checked+.kind-box .kind-pick{background:var(--deep);color:#fff}
-:is(.kind,.plant-who) input:focus-visible+span{outline:3px solid var(--deep);outline-offset:3px}
-.plant-bar{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:1.5rem clamp(1.5rem,4vw,4rem);margin-top:clamp(2rem,3.4vw,3.25rem)}
-.plant-step,.plant-who{display:flex;margin-top:.7rem;padding:5px;border-radius:99px;background:var(--cream)}
-.plant-step button{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#fff;color:var(--deep);touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.plant-step button:disabled{opacity:.45;cursor:default}
+/* ---------- 11 choose a tree: one screen. The photo of the chosen tree fills it, one card of glass holds everything ---------- */
+.plant{position:relative;isolation:isolate;box-sizing:border-box;min-height:var(--tall);padding:calc(var(--top) + 1.25rem) var(--gutter) calc(var(--under) + clamp(1.5rem,3.4vw,3.25rem));display:grid;grid-template-columns:minmax(0,1fr) 27.5rem;align-items:end;gap:2rem;background:#23382a;color:#fff;overflow:hidden;overflow:clip}
+#plant{scroll-margin-top:calc(-1*var(--top) - 1rem)}
+.plant-photo{position:absolute;z-index:-1;inset:0;--v:.34}
+.plant-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the photo of another tree comes in over the one before */
+.plant-view{position:absolute;inset:0;opacity:0;transition:opacity 0s .7s}
+.plant-view.is-on{z-index:1;opacity:1;transition:opacity .7s}
+.plant-photo.veil::after{z-index:2}
+.page-region .plant h2{color:#fff;font-size:min(8.2vw,15.5*var(--s));font-weight:450;line-height:.98;letter-spacing:-.054em;max-width:6.4em}
+.plant-words p{margin-top:1.4rem;font-size:clamp(1.125rem,1.45vw,1.5rem);font-weight:550;line-height:1.4}
+.plant-card{display:grid;gap:1.05rem;padding:1.15rem 1.15rem .9rem;border-radius:28px}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:5px;border-radius:99px;background:rgba(11,61,53,.1)}
+.pick label{position:relative;display:grid;cursor:pointer}
+.pick input{position:absolute;z-index:1;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pick span{display:grid;place-items:center;height:46px;padding:0 .4rem;border-radius:99px;font-weight:650;white-space:nowrap;transition:background-color .25s,color .25s}
+.pick input:checked+span{background:var(--deep);color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--deep);outline-offset:3px}
+.plant-card .record-rows{padding:0 .5rem}
+.plant-card .record-rows>div{padding:.55rem 0;font-size:1.0625rem}
+.plant-card .record-rows>div:first-child{border-top:1px solid var(--line)}
+.plant-pair{display:grid;grid-template-columns:auto 1fr;gap:.7rem}
+.plant-step{display:flex;align-items:center;padding:5px;border-radius:99px;background:rgba(11,61,53,.1)}
+.plant-step button{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--deep);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.plant-step button:disabled{opacity:.5;cursor:default}
 .plant-step svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.plant-step input{width:4.5rem;border:0;background:none;font-size:1.375rem;font-weight:650;text-align:center;border-radius:12px}
-.plant-who label{position:relative;flex:1}
-.plant-who span{display:grid;place-items:center;height:50px;padding:0 1.5rem;border-radius:99px;font-weight:650;white-space:nowrap}
-.plant-who input:checked+span{background:var(--deep);color:#fff}
-.plant-add{justify-self:end;display:flex;align-items:center;justify-content:center;gap:.6em;min-height:60px;padding:0 2.25rem;border-radius:99px;background:var(--deep);color:#fff;font-size:1.125rem;font-weight:650;letter-spacing:-.01em;transition:background-color .25s}
+.plant-step input{width:3.5rem;height:46px;border:0;padding:0;background:none;font-size:1.3125rem;font-weight:650;text-align:center;border-radius:12px;font-variant-numeric:tabular-nums}
+.plant-gift{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.plant-field{position:relative;display:block}
+.plant-field:last-child{grid-column:1/-1}
+.plant-field input{width:100%;height:54px;padding:1.05rem 1rem 0;border:1.5px solid transparent;border-radius:16px;background:#fff;color:var(--night);font-size:1.0625rem;font-weight:550}
+.plant-field :is(span,b){position:absolute;left:1.05rem;top:50%;translate:0 -50%;color:var(--quiet);font-weight:550;line-height:1;pointer-events:none;transform-origin:0 50%;transition:top .2s,scale .2s}
+.plant-field input:focus~span,.plant-field input:not(:placeholder-shown)~span,.plant-field b{top:1rem;scale:.8}
+.plant-field input[aria-invalid]{border-color:#a8341a}
+.plant-field .plant-error{color:#a8341a;font-weight:650;white-space:nowrap}
+.plant-error:not([hidden]){display:block}.plant-field input[aria-invalid]~span{opacity:0}
+.plant-add{display:flex;justify-content:space-between;align-items:center;gap:1rem;height:62px;padding:0 1.7rem;border-radius:99px;background:var(--deep);color:#fff;font-size:1.125rem;font-weight:650;letter-spacing:-.01em;transition:background-color .25s,scale .25s}
 .plant-add:hover{background:#0b6256}
-.plant-gift{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:1rem;align-items:start}
-.plant-gift label{display:grid;gap:.5rem;font-weight:600}
-.plant-gift input{min-height:54px;width:100%;padding:0 1.1rem;border:1.5px solid #7b948e;border-radius:14px;background:#fff;font-size:1.0625rem;font-weight:500}
-.plant-gift input[aria-invalid]{border-color:#a8341a}
-.plant-error{color:#a8341a}
-.plant-done:not(:empty){margin-top:1.5rem;font-size:1.125rem;font-weight:650;color:var(--deep)}
-.plant-small{margin-top:1.25rem;font-size:.9375rem;color:#4b5f5a}
+.plant-add:active{scale:.985}
+.plant-small{display:grid;min-height:1.4rem;font-size:.875rem;font-weight:550;line-height:1.4rem;text-align:center;color:var(--night)}
+.plant-small>*{grid-area:1/1;min-width:0;overflow-wrap:anywhere}
+.plant-small b{font-size:.9375rem;font-weight:700;color:var(--deep)}
+.plant-small b:not(:empty)~*,.plant-small:has(b:not(:empty)) span{visibility:hidden}
 
 /* ---------- 12 other projects ---------- */
-.others{position:relative;z-index:6;padding:var(--gap) var(--side);background:var(--cream)}
-.others-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.75rem 2rem}
-.others-head a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:.3em}
+.others{position:relative;padding:var(--gap) var(--side);background:var(--stone);color:var(--ink)}
+.others-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.75rem 2rem}
+.others-head p{margin-top:1rem;font-size:clamp(1.0625rem,1.25vw,1.3125rem)}
+.others-head a{display:inline-flex;align-items:center;gap:.8rem;min-height:3.125rem;padding:0 1.5rem;border:1.5px solid var(--ink);border-radius:99px;font-weight:650;text-decoration:none;transition:background-color .25s,color .25s}
+.others-head a:hover{background:var(--ink);color:#fff}
+.others .view-arrow{width:1.35rem}
 .others-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,3.25rem);margin-top:clamp(2rem,4vw,4rem)}
 .other-land{display:block;text-decoration:none;color:inherit}
-.other-photo{aspect-ratio:16/9;border-radius:20px;overflow:clip}
+.other-photo{aspect-ratio:16/9;border-radius:22px;overflow:hidden;overflow:clip}
 .other-photo img{width:100%;height:100%;object-fit:cover}
-.other h3{margin-top:1.5rem;font-size:clamp(1.9rem,2.8vw,3rem);font-weight:550;letter-spacing:-.045em}
-.other-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:0 1.5rem;margin-top:.6rem}
+.other h3{margin-top:1.5rem;font-size:clamp(1.9rem,2.8vw,3rem);font-weight:450;letter-spacing:-.055em}
+.other-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;margin-top:.6rem}
 .other-list :is(a,span){display:flex;align-items:center;gap:.65rem;min-height:44px;font-size:1.0625rem;font-weight:600;text-decoration:none}
-.other-list :is(a,span)::before{content:"";flex:none;width:.42rem;height:.42rem;border:solid #6b996d;border-width:2px 2px 0 0;rotate:45deg}
+.other-list a:not(.is-open){color:var(--quiet)}
 .other-list a:hover{text-decoration:underline;text-underline-offset:.3em}
-.other-list span{color:#6d7f78}
+.other-list span{flex-wrap:wrap;gap:0 .6rem}
+.other-list small{font-size:.9375rem;font-weight:500}
 .leave-more{margin-top:.25rem;line-height:1.6}
-.leave-more summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;color:var(--deep);text-decoration:underline;text-underline-offset:.25em;list-style:none}
+.leave-more summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:.25em;list-style:none}
 .leave-more summary::-webkit-details-marker{display:none}
 .leave-more a{text-underline-offset:.2em}
 .leave-more ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.3rem 2rem;margin:.3rem 0 .6rem}
@@ -225,72 +277,102 @@
   .where-stage{grid-template-columns:.8fr 1.2fr}
 }
 @media (max-width:63.99rem){
-  .plant-bar{grid-template-columns:auto 1fr}
-  .plant-add{grid-column:1/-1;justify-self:stretch}
-  .snap-in{grid-template-columns:1fr;gap:0}
-  .snap-title{position:static}
-  .snap-facts{padding-top:34vh;max-width:36rem;width:100%;margin-inline:auto}
+  .story-trace .traced{height:9rem;bottom:1.5rem}
+  /* the tree stands behind the cards, its hands under them */
+  .count{--hand:min(112vw,46rem);grid-template-rows:auto;align-content:start;gap:1rem;min-height:0;padding-top:var(--gap);padding-bottom:calc(.62*var(--hand))}
+  .count h2{grid-area:auto/1/auto/3;max-width:none;margin-bottom:1.25rem}
+  .count-hold{left:50%;bottom:calc(-.22*var(--hand))}
+  .count-cards>div:nth-child(n){grid-area:auto;width:auto;justify-self:stretch;margin:0}
 }
 @media (max-aspect-ratio:1/1){
   .soft img{background-image:var(--soft-tall,var(--soft))}
-  .start-in{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:1.25rem;padding-block:1.5rem 2rem}
-  .start h1{grid-area:3/1}
-  .start-map{grid-area:2/1;justify-self:end;width:min(52vw,calc(28*var(--s)),24rem)}
+  .start-in{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:1.1rem;padding-inline:var(--gutter)}
+  .start h1{grid-area:1/1;align-self:end}
+  .start .hold.hold{grid-area:1/2;place-self:start end;margin:.25rem -.25rem 0 0}
+  .start-map{grid-area:2/1/3/3;justify-self:stretch;width:auto;grid-template-columns:8.5rem minmax(0,1fr);align-items:center;gap:.9rem;padding:.8rem 1rem .8rem .8rem;margin-inline:calc(.75rem - var(--gutter))}
+  .start-sea{padding:0}
   .start-country{font-size:min(20.6vw,22*var(--s))}
-  .snap-photo::after{background:linear-gradient(rgba(7,40,32,.8),rgba(7,40,32,.35) 45%,rgba(7,40,32,.1))}
+  .snap-photo{--v:.48}
+  .snap-photo img{object-position:0 50%}
+  .eats-photo{--v:.6}
+  /* the photo and its title stand still. The title fades while the first card comes over it (region.js). Small cards change sides */
+  .snap-title{min-height:calc(74*var(--s));padding-top:calc(var(--top) + 2rem);box-sizing:border-box}
+  .snap-facts{gap:1.1rem;padding:0 0 8rem}
+  .fact{width:max-content;min-width:58%;max-width:80%}
+  :is(.is-threats,.is-people){align-self:flex-end}
+  :is(.is-map,.is-where).fact{width:100%;max-width:26rem}
+  .plant{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;padding:calc(var(--top) + 1.1rem) .75rem calc(var(--under) + .75rem);gap:1rem}
+  .plant-words{align-self:start;padding:0 calc(var(--gutter) - .75rem)}
+  .page-region .plant h2{max-width:none;font-size:min(13.4vw,8.6*var(--s))}
+  .page-region .plant h2>br{display:none}
+  .plant-words p{margin-top:.6rem;font-size:1.0625rem}
+  .is-gift .plant-words p{display:none}
+  .plant-card{justify-self:center;width:min(100%,27.5rem);gap:.7rem;padding:.8rem .8rem .55rem;border-radius:26px}
+  .people-film :is(img,video){object-position:65% 50%}
+  .people-film .hold{right:1rem;bottom:auto;top:calc(var(--top) + 1rem)}
+  .page-region .people h2{max-width:none;font-size:min(17vw,12*var(--s))}
+}
+/* low phones: the whole purchase still fits */
+@media (max-aspect-ratio:1/1) and (max-height:44rem){
+  .page-region .is-gift h2{max-width:6.4em;font-size:min(13.4vw,6.2*var(--s))}
+  .is-gift.plant{gap:.75rem}
+}
+@media (max-aspect-ratio:1/1) and (max-height:40rem){.page-region .is-gift h2{max-width:none;font-size:8.4vw}}
+@media (max-aspect-ratio:1/1) and (max-height:37rem){
+  .plant{padding-top:calc(var(--top) + .5rem)}
+  .page-region .plant:not(.is-gift) h2{font-size:7.2vh}
+  .plant-words p{margin-top:.35rem}
+  .plant-card .record-rows>div{padding:.3rem 0}
 }
 @media (max-width:39.99rem){
   .page-region{--gap:5.5rem}
-  .start-map{padding:.8rem .8rem .7rem;border-radius:16px}
-  .start-key{gap:.1rem .9rem;margin-top:.5rem;font-size:.8125rem}
-  .fact{width:86%}
-  .count-cards{grid-template-columns:1fr 1fr}
-  .count-cards>div:nth-child(3){grid-column:1/-1}
-  .count-cards>div{min-height:9rem;gap:1.5rem;padding:1.1rem 1.2rem}
-  .people-shorts{display:flex;gap:.9rem;margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
-  .people-shorts::-webkit-scrollbar{display:none}
-  .people-shorts li{flex:0 0 66vw;scroll-snap-align:start}
-  .people-film{aspect-ratio:4/3}
-  .plant-kinds{grid-template-columns:1fr;gap:.9rem}
-  .kind-box{display:grid;grid-template-columns:38% 1fr;border-radius:18px}
-  .kind-photo{grid-row:1/3}.kind-photo img{height:100%;aspect-ratio:auto;min-height:12rem}
-  .kind-words{padding:1.1rem 1.1rem 0}.kind b{font-size:1.2rem;margin-bottom:.2rem}
-  .kind-row,.kind-row small{font-size:.9375rem}.kind-row{flex-wrap:wrap;gap:0 .6rem}
-  .kind-pick{margin:.9rem 1.1rem 1.1rem;padding:.45rem 1.1rem}
-  .plant-bar{grid-template-columns:1fr}
-  .plant-step{justify-content:space-between}
-  .plant-gift{grid-template-columns:1fr}
+  .start-lead{padding:.3rem .35rem .3rem 0}
+  .start-lead span{font-size:.9375rem;line-height:1.35}
+  .fact{padding:1rem 1.1rem 1.05rem}
+  .fact h3{gap:.45rem;padding-bottom:.55rem}
+  .fact-map,.fact-photo{height:13rem;margin-inline:-.5rem}
+  .plant-add{height:56px;padding:0 1.4rem;font-size:1.0625rem}
+  .pick span,.plant-step button,.plant-step input{height:42px}.plant-step button{width:42px}.plant-step input{width:3.1rem;font-size:1.1875rem}.plant-pair{gap:.5rem}.plant-pair .pick span{padding:0 .2rem}
+  .plant-pair .pick span{font-size:.9375rem}
+  .plant-card .record-rows>div{padding:.42rem 0}
+  .plant-field input{height:50px}
+  .count{gap:.6rem}
+  .count-cards>div{height:9.5rem;padding:1.05rem 1.1rem 1.15rem}
+  .count dd{font-size:4rem}
+  .count .is-word dd{font-size:1.4375rem}
+  .voice{min-height:0;padding-bottom:13rem}
   .others-row{grid-template-columns:1fr;gap:3rem}
+  .other-list{gap:0 1rem}
 }
 
 /* ==================== with motion ==================== */
 @media (prefers-reduced-motion:no-preference){
-  .js .rises{transition:opacity .7s,transform .9s var(--rise)}
-  .js .rises:not(.is-in){opacity:0;transform:translateY(2rem)}
-  .js .start-lead,.js .start h1>*,.js .start-map{animation:start-in 1s var(--rise) .1s backwards}
+  /* room for the next part of the page to come over a scene while it still stands there */
+  .js :is(.where,.how,.wall,.snap){margin-bottom:calc(-100*var(--l))}
+  .js .start h1>*,.js .start-map{animation:start-in 1s var(--rise) .1s backwards}
   @keyframes start-in{from{opacity:0;transform:translateY(1.25rem)}}
 
-  .js .where{height:calc(var(--full) + 150*var(--s))}
-  .js .where-stage{position:sticky;top:0;height:var(--full);padding:var(--top) var(--side) var(--under);grid-template-columns:.75fr 1.25fr;align-items:center;overflow:clip}
+  .js .where{height:calc(var(--full) + 110*var(--s) + 100*var(--l))}
+  .js .where-stage{position:sticky;top:0;height:var(--full);padding:var(--top) var(--side) var(--under);grid-template-columns:.62fr 1.38fr;align-items:center;overflow:hidden;overflow:clip}
   .js .where-words{display:grid;align-items:center}
   .js .where-step{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
   .js .where-step.is-on{opacity:1;visibility:visible;transition:opacity .5s .3s}
-  .js .where-map{height:min(84*var(--s) - var(--top),60vw)}
-  .js .where-dots{position:absolute;right:max(1rem,calc(var(--gutter) - 2.5rem));top:50%;translate:0 -50%;display:grid;padding:.25rem 0;border-radius:99px;background:#fff}
+  .js .where-map{height:min(76*var(--s) - .5*var(--top),50vw)}
+  .js .where-dots{position:absolute;right:.6rem;top:50%;translate:0 -50%;display:grid;padding:.25rem 0;border-radius:99px;background:rgba(255,255,255,.86)}
   .js .where-dots button{display:grid;place-items:center;width:36px;height:36px}
-  .js .where-dots button::before{content:"";width:12px;height:12px;border-radius:50%;background:#cfd5d1;transition:background-color .3s}
-  .js .where-dots [aria-current]::before{background:var(--deep)}
+  .js .where-dots button::before{content:"";width:12px;height:12px;border-radius:50%;background:#c3c9c3;transition:background-color .3s}
+  .js .where-dots [aria-current]::before{background:var(--ink)}
 
-  .js .how{height:calc(var(--full) + 240*var(--s))}
+  .js .how{height:calc(var(--full) + 240*var(--s) + 100*var(--l))}
   .js .how-stage{position:sticky;top:0;height:var(--full);padding:calc(var(--top) + 1.5rem) var(--side) calc(1.5rem + var(--under));display:grid;grid-template-columns:.72fr 1fr;gap:1rem}
-  .js .how-card{position:relative;display:grid;place-items:center;overflow:clip;border-radius:20px;background:#fff}
+  .js .how-card{position:relative;display:grid;place-items:center;overflow:hidden;overflow:clip;border-radius:22px;background:#fff}
   .js .how-card .label{position:absolute;top:1.75rem}
   .js .how-names{display:grid;justify-items:center;transform:translateY(calc((1 - var(--now,0))*100%/3));transition:transform .6s cubic-bezier(.22,.8,.25,1)}
   .js .how-names li{transition:opacity .4s}
   .js .how-names .is-far:not(:focus-within){opacity:0}
-  .js .how-names button{padding:.28em .6em;font-size:clamp(1.5rem,2.5vw,2.75rem);font-weight:550;line-height:1.2;letter-spacing:-.04em;color:#71807a;transition:color .4s}
-  .js .how-names [aria-current]{color:var(--deep)}
-  .js .how-films{position:relative;margin:0;display:block;border-radius:20px;overflow:clip;isolation:isolate}
+  .js .how-names button{padding:.28em .6em;font-size:clamp(1.6rem,2.9vw,3.25rem);font-weight:450;line-height:1.15;letter-spacing:-.055em;color:rgba(11,61,53,.42);transition:color .4s}
+  .js .how-names [aria-current]{color:var(--ink)}
+  .js .how-films{position:relative;margin:0;display:block;border-radius:22px;overflow:hidden;overflow:clip;isolation:isolate}
   /* the next film rises from the lower edge with the scroll and covers the one before; the words stay in their place */
   .js .how-cut{position:absolute;inset:0;aspect-ratio:auto;z-index:1;will-change:transform}
   .js .how-film:not(:first-child) .how-cut{transform:translateY(100%)}
@@ -298,7 +380,7 @@
   .js .is-on .how-text{visibility:visible}
   .js .is-on .how-text p{animation:words .45s both}
   @keyframes words{from{opacity:0}}
-  .js .how-text{position:absolute;right:1.25rem;bottom:1.25rem;margin:0;width:min(23rem,calc(100% - 2.5rem));padding:1.3rem 1.5rem 1.4rem;border-radius:16px;background:#fff}
+  .js .how-text{position:absolute;right:1.25rem;bottom:1.25rem;margin:0;width:min(23rem,calc(100% - 2.5rem));padding:1.3rem 1.5rem 1.4rem;border-radius:18px}
   .js .how-text h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .js .how-text p{margin:0;font-weight:550}
   .js .how .hold{right:calc(var(--side) + 1.25rem);bottom:auto;top:calc(var(--top) + 2.75rem)}
@@ -309,55 +391,74 @@
   .js .where-text{margin-top:.8rem;line-height:1.45}
   .js .where-tag{margin-top:.7rem}
   .js .where-more{margin-top:.5rem}
-  .js .where-map{height:100%}
-  .js .where-dots{top:auto;right:auto;left:50%;bottom:calc(var(--under) + 2rem);translate:-50% 0;display:flex;padding:0 .25rem}
-  .js .how-stage{grid-template-columns:1fr;grid-template-rows:.52fr 1fr;padding:calc(var(--top) + .75rem) var(--gutter) calc(var(--under) + .75rem);gap:.75rem}
+  .js .where-map{align-self:start;height:min(100%,90vw)}
+  .where-at{bottom:auto;top:.75rem;left:.75rem}
+  .js .where-dots{top:auto;right:auto;left:50%;bottom:.6rem;translate:-50% 0;display:flex;padding:0 .25rem}
+  .js .how-stage{grid-template-columns:1fr;grid-template-rows:.4fr 1fr;padding:calc(var(--top) + .75rem) var(--gutter) calc(var(--under) + .75rem);gap:.75rem}
   .js .how-card{align-items:center}
   .js .how-card .label{top:1rem}
   .js .how-names{margin-top:1.5rem}
   .js .how-names button{font-size:min(6.6vw,3.3*var(--s));padding:.2em .5em}
-  .js .how-text{right:.75rem;bottom:.75rem;width:calc(100% - 1.5rem)}
-  .js .how .hold{right:calc(var(--gutter) + .75rem);top:calc(var(--top) + 1.25rem);background:var(--cream)}
+  .js .how-text{right:.75rem;bottom:.75rem;width:calc(100% - 1.5rem);display:grid;align-content:center;padding:.8rem 1.1rem}
+  .js .how-text p{font-size:1rem;line-height:1.4}
+  .js .how .hold.hold{right:calc(var(--gutter) + .6rem);top:calc(var(--top) + 1.35rem);background:var(--stone);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--deep)}
+  .js .how .hold::after{display:none}
 }
-@media (max-height:480px) and (orientation:landscape){.start{height:22rem}.start-in{padding-top:1.25rem}.start-lead p+p{display:none}.start-map{width:13rem;margin-right:4rem}.js .where-text{font-size:1rem;margin-top:.6rem}.js .how-text{width:18rem;padding:.9rem 1.1rem}.js .how-names{margin-top:1rem}}
-@media print{.js .rises{opacity:1!important;transform:none!important}}
+@media (max-height:480px) and (orientation:landscape){.start{height:max(22rem,var(--tall))}.start .hold.hold{grid-area:2/1}.start-lead span{display:none}.start-map{width:12rem;gap:.6rem;padding-bottom:.8rem}.js .where-text{font-size:1rem;margin-top:.6rem}.js .how-text{width:18rem;padding:.9rem 1.1rem}.js .how-names{margin-top:1rem}}
 
-/* the same ink, first light, then full: the words of the partner and of the hadith */
-.fill{color:transparent;background:linear-gradient(var(--deep),var(--deep)) no-repeat 0 0/calc(var(--p,1)*100%) 100%,linear-gradient(rgba(7,77,67,.3),rgba(7,77,67,.3));-webkit-background-clip:text;background-clip:text}
-.eats .fill{background-image:linear-gradient(#fff,#fff),linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45))}
+/* the hadith fills with white while it is read */
+.eats .fill{--lit:#fff;--dim:rgba(255,255,255,.5)}
 @media (forced-colors:active){.fill{color:CanvasText;background:none}}
-/* the wall, with motion */
+/* the gallery, with motion: every tile is as large as in the end, and the script moves the camera back from the middle one */
 @media (prefers-reduced-motion:no-preference){
-  .js .wall{height:calc(var(--full) + 200*var(--s));margin-top:0}
-  .js .wall-stage{position:sticky;top:0;height:var(--full);display:block;padding:0;overflow:hidden;overflow:clip;background:#fff}
-  .js .wall-tiles{position:absolute;inset:calc(var(--top) + 12px) var(--gutter) calc(var(--under) + 22px);height:auto;margin:0;gap:12px;grid-template-columns:1.05fr .95fr 2.4fr .95fr 1.05fr;grid-template-rows:repeat(12,minmax(0,1fr))}
-  .js .wall-tile{aspect-ratio:auto;will-change:transform}
-  .js .wall-main{grid-area:1/3/6/4;z-index:3;overflow:visible;background:none}
-  .js .wall-film{overflow:hidden;overflow:clip;inset:0 auto auto 0;transform-origin:0 0;will-change:transform}
-  .js .wall-film::after{content:"";position:absolute;inset:0;opacity:var(--shade,1);background:linear-gradient(20deg,rgba(5,34,20,.62),rgba(5,34,20,.3) 34%,rgba(5,34,20,0) 60%)}
-  .js .wall-a{grid-area:1/1/7/2}.js .wall-b{grid-area:7/1/13/2}.js .wall-c{grid-area:1/2/5/3}.js .wall-d{grid-area:5/2/13/3}.js .wall-e{grid-area:6/3/13/4}
-  .js .wall-f{grid-area:1/4/8/5}.js .wall-g{grid-area:8/4/13/5}.js .wall-h{grid-area:1/5/5/6}.js .wall-i{grid-area:5/5/13/6}.js .wall-j{display:none}
-  .js .wall-title{position:absolute;z-index:4;left:var(--side);bottom:calc(var(--under) + 8*var(--s));margin:0;padding:0;color:#fff;font-size:min(8.6vw,17*var(--s));max-width:7em;pointer-events:none}
-  .js.js .page-region .wall-title{color:#fff}
+  .js .wall{--d:1;height:calc(var(--full) + 210*var(--s) + 100*var(--l))}
+  .js .wall-stage{background:#0b2b26}
+  .js .wall-tile{border-radius:12px}.js .wall-tile button{border-radius:12px}
+  .js .wall-stage{position:sticky;top:0;height:var(--full);padding:0;overflow:hidden;overflow:clip}
+  .js .wall-tiles{position:absolute;inset:var(--top) 0 var(--under);display:block;margin:0;--g:5px}
+  .js .wall-tile{position:absolute;aspect-ratio:auto;width:calc(44% - 2*var(--g));height:calc(44% - 2*var(--g));left:calc(28% + var(--g));top:calc(28% + var(--g));will-change:transform}
+  .js .wall-main{z-index:3;overflow:visible;background:none}
+  .js .wall-film{inset:0 auto auto 0;transform-origin:0 0;will-change:transform}
+  .js :is(.wall-a,.wall-b,.wall-c,.wall-d){width:calc(52% - 2*var(--g))}
+  .js :is(.wall-a,.wall-c){left:calc(-2% + var(--g))}.js :is(.wall-b,.wall-d){left:calc(50% + var(--g))}
+  .js :is(.wall-a,.wall-b){top:calc(-16% + var(--g))}.js :is(.wall-c,.wall-d){top:calc(72% + var(--g))}
+  /* only the lower part of the upper photos can be seen, and the upper part of the lower ones: there stands the animal */
+  .js :is(.wall-a,.wall-b) img{height:142%}
+  .js :is(.wall-c,.wall-d) img{height:120%;position:relative;top:-20%}
+  .js .wall .hold{right:var(--gutter);top:auto;bottom:calc(var(--under) + 1.75rem)}
+  .js .wall-left{left:calc(-16% + var(--g))}.js .wall-right{left:calc(72% + var(--g))}
+  .js .wall-words{position:absolute;z-index:4;inset:var(--top) 0 var(--under);display:grid;place-items:center;pointer-events:none}
+  .js.js .wall-title{grid-area:1/1;max-width:11em;color:#fff;font-size:min(7.4vw,14*var(--s))}
+  .js.js .wall-title+.wall-title{max-width:7em}
 }
 @media (prefers-reduced-motion:no-preference) and (max-aspect-ratio:1/1){
-  .js .wall-tiles{gap:8px;height:auto;inset:calc(var(--top) + 8px) 8px calc(var(--under) + 14px);grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
-  .js .wall-tile,.js .wall-tile button{border-radius:18px}
-  .js .wall-main{grid-area:2/1/4/3}
-  .js .wall-a{grid-area:1/1}.js .wall-b{grid-area:1/2}.js .wall-c{grid-area:1/3}.js .wall-d{grid-area:2/3}.js .wall-e{grid-area:3/3}.js .wall-f{grid-area:4/1}.js .wall-g{grid-area:4/2}.js .wall-h{grid-area:4/3}.js :is(.wall-i,.wall-j){display:none}
-  .js .wall-title{font-size:min(17.5vw,11*var(--s));bottom:calc(var(--under) + 5*var(--s))}
+  .js .wall{height:calc(var(--full) + 170*var(--s) + 100*var(--l))}
+  .js .wall-tiles{--g:3px}
+  .js.js .wall-title{max-width:7em;font-size:min(13vw,8*var(--s))}
+  .js.js .wall-title+.wall-title{max-width:5.6em;font-size:min(10.6vw,6.6*var(--s))}
 }
+@media (forced-colors:active){.js .wall .letters i{opacity:1!important}}
 .page-region .how .label{line-height:1.45;letter-spacing:normal}
-.how-names button:not([aria-current]):hover{color:var(--deep)}
-.plant-add span:empty{display:none}
+.how-names button:not([aria-current]):hover{color:var(--ink)}
 .map-area.is-name{opacity:0}
 .map-area.is-name text{fill:var(--deep);stroke:#fff}
 /* the words of the hadith stay beside the bird */
-@media (min-aspect-ratio:11/10){.eats blockquote{max-width:min(24em,46vw);font-size:clamp(1.3rem,2.15vw,2.5rem)}.eats-photo::after{background:linear-gradient(90deg,rgba(6,34,27,.86),rgba(6,34,27,.6) 42%,rgba(6,34,27,0) 66%)}.eats{align-items:center}.eats-words{padding-block:6rem}}
-@media (max-width:39.99rem){.count{margin-inline:var(--gutter);padding-inline:.9rem}}
-@media (max-aspect-ratio:1/1){.start .hold{bottom:1.25rem}}
+@media (min-aspect-ratio:11/10){.eats blockquote{max-width:min(20em,45vw);font-size:clamp(1.3rem,2.5vw,3rem)}.eats{align-items:center}.eats-words{padding-block:6rem}}
 /* the films have a thin dark line at their edges: it stays outside */
-:is(.people-film,.people-shorts div,.how-cut)>video,:is(.people-film,.people-shorts div,.how-cut)>picture img{transform:scale(1.025)}
-.snap-title p{text-wrap:balance}
-/* on a phone the title of the opening stands on mist: one even shade across the full width keeps it easy to read */
-@media (max-aspect-ratio:1/1){.start-film::after{background:linear-gradient(rgba(7,40,32,.68),rgba(7,40,32,.6) 38%,rgba(7,40,32,.2) 60%,rgba(7,40,32,.72))}}
+:is(.people-film,.how-cut,.wall-left,.wall-right)>video,:is(.people-film,.how-cut,.wall-left,.wall-right)>picture img{transform:scale(1.025)}
+/* on a laptop the title of the snapshot stands still too, and the cards go by at its right, each a little further in or out */
+@media (min-aspect-ratio:1001/1000){
+  .snap-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(44vw,41rem));gap:2rem}
+  .snap-facts{padding:calc(66*var(--s)) 0 calc(16*var(--s))}
+  .snap-title{align-content:end;box-sizing:border-box;height:calc(100*var(--s));padding:0 0 clamp(2.5rem,7*var(--s),5rem)}
+  .js .snap-title{position:sticky;top:0}
+  .fact{max-width:100%;margin-left:max(0px,min(var(--in,0%),100% - var(--wide,21rem)))}.is-threats{align-self:auto}
+  .is-where{--in:18%;--wide:25rem}.is-trees{--in:18%}.is-threats{--in:46%}.is-people{--in:30%}.is-map{--in:18%;--wide:25rem}
+}
+@media (min-aspect-ratio:1001/1000) and (prefers-reduced-motion:no-preference){.js .snap-facts{padding-bottom:calc(16*var(--s) + 100*var(--l))}}
+@media (max-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference){.js .snap-title{position:sticky;top:0}.snap-facts{position:relative;z-index:1}.js .snap-facts{padding-bottom:calc(6rem + 100*var(--l))}}
+/* a gift in a low window: the two names need a line of their own, so everything else moves closer */
+@media (min-aspect-ratio:1001/1000) and (max-height:43rem){.is-gift.plant{padding-top:calc(var(--top) + .5rem);padding-bottom:calc(var(--under) + 1rem)}.is-gift .plant-card{gap:.65rem;padding-top:.8rem}.is-gift .plant-card .record-rows>div{padding:.3rem 0}.is-gift .plant-field input{height:48px}.is-gift .plant-add{height:56px}}
+@media (max-aspect-ratio:1/1) and (max-height:37rem){.is-gift .plant-card{gap:.5rem;padding:.6rem .7rem .4rem}.is-gift .plant-field input{height:46px}.is-gift .plant-gift{gap:.45rem}.is-gift .plant-card .record-rows>div{padding:.2rem 0}.is-gift .plant-add{height:50px}}
+/* on a tablet the leaves begin below the title */
+@media (min-width:40rem) and (max-width:63.99rem){.count{--hand:min(82vw,40rem)}}
