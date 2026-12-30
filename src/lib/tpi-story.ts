@@ -128,14 +128,14 @@ export const storyChips: Record<StoryBeatId, { label: string; href: string } | n
   opening: null,
   name: { label: "Plant a tree", href: "#plant" },
   plant: { label: "Plant a tree", href: "#plant" },
-  trace: { label: "See where it grows", href: "#where" },
+  trace: { label: "Plant a tree", href: "#plant" },
   grow: { label: "Open the dashboard", href: "#track" },
 };
 
 export const storyUi = {
   skip: "Skip story",
   skipShort: "Skip",
-  skipHref: "#where",
+  skipHref: "#platform",
   scroll: "Scroll",
   rail: "Chapters of the story",
   loading: "Loading the sapling",
@@ -161,8 +161,6 @@ export const traceCard = {
   title: "Trace",
   record: "Record",
   note: "Sample record",
-  toMap: "See it on the map",
-  toMapHref: "#where",
   pending: "Pending",
   rows: {
     id: "Tree",

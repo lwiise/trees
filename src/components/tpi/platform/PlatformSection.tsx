@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { brand } from "@/lib/tpi-brand";
-import { audiences, closing, footer, platform, platformUi as ui } from "@/lib/tpi-platform";
-import { Icon, LeafOutline, Logo } from "../brand";
-import { Letters, setLetters } from "../shell/Letters";
+import { audiences, footer, platform, platformUi as ui } from "@/lib/tpi-platform";
+import { Icon, Logo } from "../brand";
 import { scrollToTarget } from "../shell/store";
 import { useShellZone } from "../shell/zone";
 import { FootprintTile, FundraiseTile, GiftTile, PlantTile, TrackTile } from "./Tiles";
@@ -14,12 +13,6 @@ import { store, usePlatform, type AudienceId } from "./store";
 import "./platform.css";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const Arrow = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 8h10M9 4l4 4-4 4" />
-  </svg>
-);
 
 /** The heading with one phrase set in bold mid green. */
 function Heading() {
@@ -36,19 +29,14 @@ function Heading() {
 }
 
 /**
- * Section 4 of the Then Plant It page: the platform as five working previews,
- * then the closing band and the footer.
- *
- * `closingArt` is a slot for a transparent picture of the sapling: it stands on
- * the bottom edge of the closing band (right on wide screens, behind the words
- * on phones).
+ * The last section of the Then Plant It page: the platform as five working
+ * previews, then the footer.
  */
-export default function PlatformSection({ closingArt }: { closingArt?: ReactNode }) {
+export default function PlatformSection() {
   const s = usePlatform();
   const section = useRef<HTMLElement>(null);
   const bento = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  const band = useRef<HTMLDivElement>(null);
   const [plantOn, setPlantOn] = useState(false);
   const audience = audiences.find((a) => a.id === s.audience) ?? audiences[0];
 
@@ -67,7 +55,7 @@ export default function PlatformSection({ closingArt }: { closingArt?: ReactNode
     return () => io.disconnect();
   }, []);
 
-  // Tiles rise in once. The closing line appears letter by letter with the scroll.
+  // Tiles rise in once.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
@@ -81,19 +69,6 @@ export default function PlatformSection({ closingArt }: { closingArt?: ReactNode
           stagger: 0.1,
           clearProps: "opacity,transform",
           scrollTrigger: { trigger: grid, start: "top 82%", once: true },
-        });
-      }
-      const b = band.current;
-      const line = b?.querySelector<HTMLElement>(".tpp-close__line");
-      if (b && line) {
-        setLetters(line, 0, { from: 0.08 });
-        ScrollTrigger.create({
-          trigger: b,
-          start: "top 85%",
-          endTrigger: line,
-          end: "center 45%",
-          onUpdate: (self) => setLetters(line, self.progress, { from: 0.08 }),
-          onRefresh: (self) => setLetters(line, self.progress, { from: 0.08 }),
         });
       }
     });
@@ -172,34 +147,6 @@ export default function PlatformSection({ closingArt }: { closingArt?: ReactNode
       </section>
 
       <div ref={end} className="tpp tpp-end">
-        <div ref={band} className="tpp-close" data-tone="dark" data-art={closingArt ? "1" : undefined}>
-          <div className="tpp-close__leaves" aria-hidden="true">
-            <LeafOutline />
-            <LeafOutline />
-            <LeafOutline />
-          </div>
-          {closingArt ? (
-            <div className="tpp-close__art" aria-hidden="true">
-              {closingArt}
-            </div>
-          ) : null}
-          <div className="tpp-close__in">
-            <p className="tpi-tag">{brand.name}</p>
-            <Letters as="h2" text={closing.line} className="tpi-display tpp-close__line" />
-            <div className="tpp-close__row">
-              <p className="tpp-close__sub">{closing.sub}</p>
-              <div className="tpp-close__cta">
-                <a className="tpi-btn tpi-btn--primary" href={closing.primary.href}>
-                  {closing.primary.label} <Arrow />
-                </a>
-                <a className="tpi-btn tpi-btn--ghost" href={closing.secondary.href}>
-                  {closing.secondary.label}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <footer className="tpp-foot" data-tone="dark">
           <div className="tpp-foot__in">
             <div className="tpp-foot__brand">

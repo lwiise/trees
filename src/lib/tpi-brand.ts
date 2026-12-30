@@ -48,7 +48,6 @@ export const ongoingCharity = {
 export const nav = {
   links: [
     { label: "How it works", href: "#how" },
-    { label: "Where it grows", href: "#where" },
     { label: "Platform", href: "#platform" },
     { label: "Projects", href: "/projects/" },
   ],

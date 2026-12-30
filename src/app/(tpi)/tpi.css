@@ -568,8 +568,15 @@ html:has(.tpi) {
   position: relative;
   z-index: 3;
 }
+/* Where the map is left out, the platform slides up over the end of the story, as its texts leave. */
+.tpi-slide {
+  position: relative;
+  z-index: 2;
+  margin-top: -100vh;
+}
 @media (prefers-reduced-motion: reduce) {
-  .tpi-over {
+  .tpi-over,
+  .tpi-slide {
     margin-top: 0;
   }
 }

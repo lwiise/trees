@@ -164,7 +164,7 @@ export const tiles = {
 
 /** Small labels of the platform section. Everything with a figure in it is SAMPLE. */
 export const platformUi = {
-  tag: "04 · The platform",
+  tag: "03 · The platform",
   /** The phrase of the heading that is set in bold mid green. */
   headingEmphasis: "caring for our planet",
   sampleNote: "Sample data for this preview",
@@ -306,7 +306,6 @@ export const footer = {
       title: "Explore",
       links: [
         { label: "How it works", href: "#how" },
-        { label: "Where it grows", href: "#where" },
         { label: "Projects", href: "/projects/" },
         { label: "Calculate carbon footprint", href: "#footprint" },
       ],
@@ -321,5 +320,5 @@ export const footer = {
     },
   ],
   thanks:
-    "Other photographs: Pexels (Tom Fisk, Gizem Gökce, Tima Miroshnichenko). 3D textures: ambientCG and Poly Haven, CC0. Map: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.",
+    "Other photographs: Pexels (Tom Fisk, Gizem Gökce, Tima Miroshnichenko). 3D textures: ambientCG and Poly Haven, CC0.",
 };

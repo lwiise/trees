@@ -26,14 +26,7 @@ export default function PlatformLab() {
       >
         <p className="tpi-tag">Lab · the platform section alone · scroll down</p>
       </div>
-      <PlatformSection
-        closingArt={
-          <picture>
-            <source media="(max-width: 760px)" srcSet="/tpi/stills/grow-tall.webp" />
-            <img src="/tpi/stills/grow-wide.webp" alt="" loading="lazy" decoding="async" />
-          </picture>
-        }
-      />
+      <PlatformSection />
     </main>
   );
 }
