@@ -679,9 +679,6 @@ function Row({ row, open, onToggle }: { row: LedgerRow; open: boolean; onToggle:
               <dd className="tpp-row__ev">{row.evidence}</dd>
             </div>
           </dl>
-          <a href="#where" className="tpp-link">
-            {ui.track.onMap} <Arrow />
-          </a>
         </div>
       ) : null}
     </li>

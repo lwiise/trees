@@ -507,10 +507,6 @@ export default function Story({ reveal }: { reveal?: string }) {
               </div>
               <div className="tps-card__foot">
                 <p className="tps-note tps-k">{traceCard.note}</p>
-                <a className="tps-link tps-tomap" href={traceCard.toMapHref} onClick={(e) => go(e, traceCard.toMapHref)}>
-                  {traceCard.toMap}
-                  <Arrow />
-                </a>
               </div>
             </div>
           </article>

@@ -296,7 +296,6 @@ export function buildTimeline(ctx: TimelineCtx): gsap.core.Timeline {
     ["status", s4 + 11],
   ];
   for (const [row, at] of rows) fade(q(`.tps-rec dd[data-row="${row}"]`)[0], [0, 0], [at, 0], [at + 3, 1]);
-  alpha(".tps-tomap", [0, 0], [s4 + 11, 0], [s4 + 15, 1]);
   val(
     "traceLead",
     [0, 0],
