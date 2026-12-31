@@ -611,7 +611,7 @@ function showGoal(y){const t=(y-nTop)/H,end=goal.offsetHeight/H-1;if(t<-1.05||t>
 
 const other=$('.other'),lazy=all('.card img');let woke=false;$('.foot .home').innerHTML=$('header .home').innerHTML;
 all('.country').forEach(e=>{const c=e.querySelector('.cards'),[l,r]=e.querySelectorAll('.turn button'),go=d=>c.scrollBy({left:d*(c.firstElementChild.offsetWidth+parseFloat(getComputedStyle(c).columnGap)),behavior:calm?'auto':'smooth'}),tell=()=>{l.disabled=c.scrollLeft<4;r.disabled=c.scrollLeft>c.scrollWidth-c.clientWidth-4};l.onclick=()=>go(-1);r.onclick=()=>go(1);c.addEventListener('scroll',tell,{passive:true});new ResizeObserver(tell).observe(c)});
-function showEnd(y){if(!woke&&y>oTop-H*3){woke=true;lazy.forEach(i=>i.loading='eager')}}
+function showEnd(y){if(!woke&&y>oTop-H*7){woke=true;lazy.forEach(i=>i.loading='eager')}}
 
 wl.start();nl.start();
 const all2=l=>Promise.all(l.map(i=>i&&i.wait));
