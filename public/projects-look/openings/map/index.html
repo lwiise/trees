@@ -217,7 +217,7 @@ in vec2 a;void main(){gl_Position=vec4(a*2.-1.,0,1);}`));
   dg.attachShader(o,sh(dg.FRAGMENT_SHADER,`#version 300 es
 precision highp float;uniform vec2 res,org,mouse;uniform float s,al,t,step0;uniform sampler2D land;out vec4 c;
 float h(vec2 p){return sin(p.x*.11+t*.5)*sin(p.y*.17-t*.36+p.x*.05)*.5+.5;}
-void main(){vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float l=log2(s*8./step0),n=floor(l),f=l-n,d=8./exp2(n);vec2 m=(px-org)/s,k=floor(../m/d+.5),q=k*d;
+void main(){vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float l=log2(s*8./step0),n=floor(l),f=l-n,d=8./exp2(n);vec2 m=(px-org)/s,k=floor(m/d+.5),q=k*d;
 float old=1.-step(.5,max(mod(abs(k.x),2.),mod(abs(k.y),2.))),grow=max(old,smoothstep(0.,.55,f)),in_=smoothstep(.42,.6,textureLod(land,(q-vec2(-32,-42))/vec2(197,108),0.).r);
 vec2 at=org+q*s;float w=h(q),near=exp(-dot(at-mouse,at-mouse)/(step0*step0*180.)),r=step0*(.19+.08*w+.13*near)*grow*in_*(1.+f*.35),a=clamp(r-length(px-at)+.5,0.,1.)*step(.05,in_*grow)*(.66+.34*w+.4*near)*al*(1.-smoothstep(.56,.70,at.y/res.y));
 a=min(a,1.);c=vec4(vec3(.918,.894,.875)*a,a);}`));
