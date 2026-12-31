@@ -9,8 +9,8 @@
 <style>@font-face{font-family:Manrope;src:url(../manrope-wght.woff2) format("woff2");font-weight:200 800;font-display:block}
 :root{--ink:#1d1d1d;--sand:#eae4df;--tone:#d3cac3;--out:cubic-bezier(.16,1,.3,1);
   --u:min(.0694444vw,.1111111svh);--edge:calc(40*var(--u));--base:calc(54*var(--u));--small:max(16px,calc(17*var(--u)));
-  /* the glass of TopTier: white 14.9 %, blur 20, corner 16, room 24, no edge line, no shadow. The bars: white 20 %, corner 20 */
-  --glass:rgb(255 255 255/.149);--bar:rgb(255 255 255/.2);--blur:blur(20px);--room:max(20px,calc(24*var(--u)));
+  /* one glass for the menu, the boxes, the side bar and the cards, the same rule as on the region page: light, black words, it never changes while scrolling */
+  --glass:rgb(238 233 228/.58);--blur:blur(30px) saturate(.45) contrast(.6) brightness(1.32);--rim:inset 0 0 0 1px rgb(255 255 255/.3),inset 0 1px 0 rgb(255 255 255/.6);--room:max(20px,calc(24*var(--u)));
   /* one country = its name and three cards on one screen */
   --x:max(17vw,calc(var(--edge) + 176px));--name:min(15vw,25svh);--top:calc(80px + var(--name)*.98);--step:calc(92*var(--u));
   --ch:min(32vw,calc(100svh - var(--top) - var(--step) - 30px));--cw:max(calc(var(--ch)*.77),21.5vw);--row:min(calc(100vw - var(--x) - var(--edge)),calc(var(--cw)*3 + 300px))}
@@ -21,9 +21,9 @@ a{color:inherit;text-decoration:none}b,i,em,strong,cite{font-style:normal;font-w
 .quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .arr,.plus{width:max(20px,calc(22*var(--u)));height:max(20px,calc(22*var(--u)));flex:none;transition:translate .5s var(--out),rotate .6s var(--out)}
 
-/* ---------- the two bars of glass: white words over a picture, dark words over sand and map ---------- */
-header,.where{color:var(--ink);background:var(--bar);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:color .35s,background .35s,opacity .4s,visibility .4s}
-.lit header,.lit .where{color:#fff}.over header{background:rgb(255 255 255/.62)}
+/* ---------- the glass ---------- */
+header,.where,.pin,.say{color:var(--ink);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--rim)}
+header,.where{transition:opacity .4s,visibility .4s}
 header{position:fixed;z-index:5;inset:max(12px,calc(16*var(--u))) var(--edge) auto;display:flex;align-items:center;height:60px;padding:6px 6px 6px 20px;border-radius:20px}
 .home{display:flex;align-items:center;min-height:48px;margin-right:auto}.logo{height:calc(33*var(--u));min-height:28px;width:auto;transform:translateY(-8%)}
 .menu{display:flex;gap:calc(34*var(--u));margin-right:calc(32*var(--u))}.menu a{display:flex;align-items:center;min-height:48px;white-space:nowrap;text-decoration:underline transparent 1px;text-underline-offset:.42em;transition:text-decoration-color .3s}.menu a:hover,.menu [aria-current]{text-decoration-color:currentColor}
@@ -41,14 +41,14 @@ main{position:relative;z-index:1}.land{position:relative}.hold{position:relative
 .sea{position:absolute;inset:0;background:linear-gradient(#677b84 58%,#8699a3)}
 .chart{position:absolute;inset:0;width:100%;height:100%}
 .first .shade,.first .name.light,.first .fact{visibility:hidden}.first .full :is(.shade,.name.light,.fact){visibility:visible}.first .full :is(.chart,.sea){visibility:hidden}
-.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(20 20 20/.34),transparent 22%,transparent 48%,rgb(20 20 20/.52))}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 50%,rgb(20 20 20/.5))}
 .name{position:absolute;left:0;top:0;font-size:var(--name);font-weight:500;letter-spacing:-.06em;line-height:1;white-space:nowrap;margin-left:-.045em;padding-right:.1em;will-change:transform;pointer-events:none;transform:translateY(120svh)}.name.light{color:#fff}.name.probe{visibility:hidden;transform:none}
 .fact{position:absolute;right:var(--edge);bottom:calc(var(--base) + .1em);color:#fff;font-size:max(20px,calc(24*var(--u)));line-height:1.2;letter-spacing:-.035em;max-width:11.5em;opacity:0}
 /* the first words and the two boxes of glass on the sea */
 .intro{position:absolute;inset:0;z-index:2;pointer-events:none}
 .intro h1{position:absolute;left:var(--edge);bottom:calc(var(--base) - .13em);padding:0 .06em .04em 0;margin-left:-.045em;font-size:calc(207*var(--u));font-weight:500;letter-spacing:-.06em;line-height:1;white-space:nowrap;overflow:hidden}.intro h1 b{display:block;will-change:transform}
 .move .intro h1 b{animation:up 1.2s var(--out) .1s backwards}@keyframes up{from{transform:translateY(1.1em)}}
-.pin{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:calc(44*var(--u));min-width:calc(218*var(--u));padding:max(16px,calc(20*var(--u))) max(18px,calc(24*var(--u)));border-radius:16px;color:#fff;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);font-size:max(24px,calc(34*var(--u)));line-height:1.1;letter-spacing:-.045em;transition:background .4s}.pin:hover{background:rgb(255 255 255/.26)}.pin:hover .plus{rotate:90deg}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:calc(44*var(--u));min-width:calc(218*var(--u));padding:max(16px,calc(20*var(--u))) max(18px,calc(24*var(--u)));border-radius:16px;font-size:max(24px,calc(34*var(--u)));line-height:1.1;letter-spacing:-.045em;transition:background .4s}.pin:hover{background:rgb(238 233 228/.76)}.pin:hover .plus{rotate:90deg}
 
 /* ---------- the cards ---------- */
 .weave{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:0;pointer-events:none}
@@ -58,12 +58,11 @@ main{position:relative;z-index:1}.land{position:relative}.hold{position:relative
 .land{padding-bottom:calc(150*var(--u))}
 .card{position:relative;display:block;width:var(--cw);height:var(--ch);flex:none;border-radius:20px;overflow:hidden;color:#fff;background:#918270 center/cover;top:calc(var(--s,0)*var(--step));will-change:transform}
 .card img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;will-change:transform;transition:scale 1.2s var(--out)}
-.card::before{content:"";position:absolute;z-index:1;inset:40% 0 0;background:linear-gradient(transparent,rgb(20 20 20/.46))}
-.say{position:absolute;z-index:2;left:14px;right:14px;bottom:14px;padding:var(--room);border-radius:16px;color:#fff;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:background .4s}
+.say{position:absolute;z-index:2;left:14px;right:14px;bottom:14px;padding:var(--room);border-radius:16px;transition:background .4s}
 .say strong .arr{margin-top:.18em}.say strong{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;font-size:max(24px,calc(30*var(--u)));line-height:1.08;letter-spacing:-.045em}
 .say span,.say em{display:block;font-size:max(16px,calc(16*var(--u)));line-height:1.36;letter-spacing:-.022em;text-wrap:balance}.say span{margin-top:max(12px,calc(16*var(--u)))}.say em{margin-top:max(6px,calc(8*var(--u)))}
 .first-card{left:calc(var(--x) + 14px);right:auto;width:calc(var(--cw) - 28px);bottom:calc(100svh - var(--top) - var(--ch) + 14px);opacity:0;visibility:hidden}
-@media (hover:hover){.card:hover img{scale:1.04}:is(.card,.first-card):hover .arr{translate:5px 0}.card:hover .say,.first-card:hover{background:rgb(255 255 255/.22)}}
+@media (hover:hover){.card:hover img{scale:1.04}:is(.card,.first-card):hover .arr{translate:5px 0}.card:hover .say,.first-card:hover{background:rgb(238 233 228/.76)}}
 
 /* ---------- our goal (kept as it was) ---------- */
 .goal{position:relative;z-index:1;height:150svh}.goal .stage{color:#fff}.goal .all{position:absolute;inset:0;background:radial-gradient(80% 66% at 50% 50%,rgb(36 38 22/.66),rgb(36 38 22/.5) 58%,rgb(36 38 22/.22))}
@@ -89,12 +88,11 @@ footer{position:relative;z-index:1;display:flex;justify-content:space-between;al
   header{inset:max(12px,env(safe-area-inset-top)) calc(var(--edge) - 8px) auto;padding:0 6px 0 14px}.logo{height:calc(29*var(--u))}
   .menu{display:none;position:absolute;inset:calc(100% + 8px) 0 auto;margin:0;padding:12px 24px;flex-direction:column;gap:0;border-radius:20px;background:var(--sand);color:var(--ink);font-size:22px;letter-spacing:-.03em}.menu.on{display:flex}.menu a{min-height:60px}
   .plant{padding:0 max(16px,calc(16*var(--u)))}.more{display:grid;place-content:center;gap:6px;width:48px;height:48px;margin-left:2px}.more i{width:18px;height:2px;background:currentColor;transition:transform .4s var(--out)}.more[aria-expanded=true] i{transform:translateY(4px) rotate(45deg)}.more[aria-expanded=true] i+i{transform:translateY(-4px) rotate(-45deg)}
-  .over .where{background:rgb(255 255 255/.62)}
   .where{left:calc(var(--edge) - 8px);top:calc(max(12px,env(safe-area-inset-top)) + 68px);translate:0;display:flex;width:auto;padding:4px}.where::before{left:4px;right:50%;top:4px;height:44px;border-radius:16px;transform:translateX(calc(var(--at,0)*100%))}.where a{width:112px;height:44px;padding:0;justify-content:center;font-size:16px}
   .intro h1{font-size:21.4vw;line-height:.94;bottom:calc(var(--base) + 4px)}.intro h1 span{display:block}.pin{min-width:0;gap:18px;padding:14px 18px;font-size:22px}
   .fact{right:auto;left:var(--edge);bottom:calc(var(--base) + 24vw);font-size:19px}
   .hold+.row{margin-top:0}.hold+.row::before{content:none}.row,.row+.row{display:flex;flex-direction:column;gap:56px;height:auto;padding:56px var(--edge) 0;margin:0}
-  .card{width:84%;height:auto;aspect-ratio:1/1.16;top:0}.card.r{align-self:flex-end}.card::before{inset:34% 0 0}.say{left:10px;right:10px;bottom:10px}.first-card{left:calc(var(--x) + 10px);width:calc(var(--cw) - 20px);bottom:calc(100svh - var(--top) - var(--ch) + 10px)}
+  .card{width:84%;height:auto;aspect-ratio:1/1.16;top:0}.card.r{align-self:flex-end}.say{left:10px;right:10px;bottom:10px}.first-card{left:calc(var(--x) + 10px);width:calc(var(--cw) - 20px);bottom:calc(100svh - var(--top) - var(--ch) + 10px)}
   .land{padding-bottom:110px}.goal .all{background:linear-gradient(rgb(36 38 22/.34),rgb(36 38 22/.62) 38%,rgb(36 38 22/.62) 66%,rgb(36 38 22/.3))}
   .hadith{height:240svh;--r:calc(16*var(--u))}.calmly{padding-top:max(88px,calc(94*var(--u)))}.said,.src{position:static;font-size:max(16px,calc(16.5*var(--u)))}.src{margin-top:calc(10*var(--u))}.hadith blockquote{margin-top:calc(8*var(--u));font-size:calc(35*var(--u));line-height:1.08;letter-spacing:-.05em}.eats{bottom:calc(74*var(--u));height:calc(286*var(--u))}.credit{bottom:calc(20*var(--u));font-size:15px}
   .sky{object-position:50% 50%}.end .words{left:var(--edge);align-items:center;bottom:calc(var(--base) + 72*var(--u))}.end .logo{width:84vw}
@@ -185,7 +183,7 @@ function chart(p,ny){const e=calm?+(p>.45):smooth(R(p,.03,.95)),BIG=bit||(ok(L[0
   // Jambi opens
   const kj=R(e,.3,.5);if(kj){g.save();clipTo(geo.jambi);const l=Math.max(0,X(101.12)),t=Math.max(0,Y(.74)),r=Math.min(W,X(104.5)),b=Math.min(H,Y(2.78));g.globalAlpha=kj;if(ok(BIG))cover(BIG,l,t,r-l,b-t);g.restore();on(()=>{g.globalAlpha=kj*(1-R(e,.8,.96));g.strokeStyle='#eae4df';g.lineWidth=1.6/s;g.lineJoin='round';g.stroke(geo.jambi)})}
   // the photo's own shade grows in under the white letters
-  const ks=R(e,.62,1);if(ks){g.save();clipTo(geo.ind);const a=g.createLinearGradient(0,0,0,H);a.addColorStop(0,`rgba(20,20,20,${.34*ks})`);a.addColorStop(.22,'rgba(20,20,20,0)');a.addColorStop(.48,'rgba(20,20,20,0)');a.addColorStop(1,`rgba(20,20,20,${.52*ks})`);g.fillStyle=a;g.fillRect(0,0,W,H);g.restore()}
+  const ks=R(e,.62,1);if(ks){g.save();clipTo(geo.ind);const a=g.createLinearGradient(0,0,0,H);a.addColorStop(.5,'rgba(20,20,20,0)');a.addColorStop(1,`rgba(20,20,20,${.5*ks})`);g.fillStyle=a;g.fillRect(0,0,W,H);g.restore()}
   // the sign of TopTier: ring, dot, dashed line to the box of glass
   const al=1-R(e,.02,.12),ring=(q,al)=>{const r=sm?9:19*Math.max(u,.85);g.globalAlpha=al;g.strokeStyle=g.fillStyle='#fff';g.lineWidth=1.3;g.beginPath();g.arc(X(q[0]),Y(q[1]),r,0,7);g.stroke();g.beginPath();g.arc(X(q[0]),Y(q[1]),sm?2.6:4.6,0,7);g.fill();g.globalAlpha=1;return r};
   if(al>0&&boxes){g.strokeStyle='#1d1d1d';g.lineWidth=1.25;[ATL,JAM].forEach((q,i)=>{const r=ring(q,al),b=boxes[i],x0=X(q[0]),y0=Y(q[1]),x1=C(x0,b[0]+24,b[0]+b[2]-24),y1=b[1],d=Math.hypot(x1-x0,y1-y0);g.globalAlpha=al;g.strokeStyle='#1d1d1d';g.setLineDash([4,4]);g.beginPath();g.moveTo(x0+(x1-x0)/d*r,y0+(y1-y0)/d*r);g.lineTo(x1,y1);g.stroke();g.setLineDash([])});g.globalAlpha=1}
@@ -214,7 +212,7 @@ function weave(y){const i=y>=L[1].y-2?1:0,m=L[i],p=(y-m.y)/H,A=R(p,i?.3:1.0,m.pi
   b.globalAlpha=1}
 
 // ---------- the scroll ----------
-function scene(){if(!W)return;const y=scrollY;let bright=false;
+function scene(){if(!W)return;const y=scrollY;
   L.forEach((m,i)=>{const p=(y-m.y)/H;if(p<-1.1||p>m.pin+1.1){if(!i&&p>1)words(p,1);return}
     const t0=i?.32:1.06,shut=calm?+(p>t0+.3):io(R(p,t0,t0+.62)),come=i?C((p+1)/.55):1,rise=calm?(i?1:+(p>.3)):out(i?R(p,-.62,-.05):R(p,.12,.5));
     const h=m.h,foot=h-m.n-(sm?22:30*u)-(i?0:0),head=sm?132:80,ny=mix(mix(h*1.02,foot,rise),head,shut),nx=mix(edge,m.s[0],shut),e=i?1:chart(p,ny),tr=`translate(${nx}px,${ny}px)`;
@@ -222,15 +220,14 @@ function scene(){if(!W)return;const y=scrollY;let bright=false;
     clip(m.win,mix(g0,sy,q),mix(g0,W-sx-sw,q),mix(0,h-sy-sh,q),mix(g0,sx,q),mix(26*(1-come),20,q));
     const z=i?mix(1.12,1,C((p+1)/1.3)):1,s1=Math.max(sw/W,sh/h)*1.08;m.big.style.transform=`translate(${q*(sx+sw/2-W/2)}px,${q*(sy+sh/2-h/2)}px) scale(${mix(z,s1,q)})`;
     if(i)$('.shade',m.win).style.opacity=calm?1:R(p,-.45,-.02);const a=R(shut,.82,1);m.say.style.opacity=a;m.say.style.visibility=a?'visible':'hidden';if(!i){const f=$('.fact',m.win);f.style.opacity=R(p,.9,1.02)*(1-R(shut,.02,.3))}
-    if(e>.52&&shut<.16&&p<m.pin&&(i?p>-.06:1))bright=true});
+  });
   // the cards: the photo inside moves a little slower than its frame
-  let over=false;L.forEach(m=>{const a=m.y+m.pin*H+m.s[1]-y;if(y>m.y+m.pin*H&&a<62&&a+m.s[3]>20)over=true});
-  cards.forEach(c=>{const a=c.y-y;if(a<62&&a+c.h>20&&y>L[0].y+H)over=true;const t=(c.y-y+c.h/2)/H;if(t<-.6||t>1.6||calm)return;c.img.style.transform=`translateY(${C((t-.5)*-7,-5.5,5.5)}%)`});
+  cards.forEach(c=>{const t=(c.y-y+c.h/2)/H;if(t<-.6||t>1.6||calm)return;c.img.style.transform=`translateY(${C((t-.5)*-7,-5.5,5.5)}%)`});
   // our goal
-  {const p=(y-G[0].y)/H;if(p>-1.1&&p<1.6){const c=calm?1:out(C((p+1)/.6));clip(gwin,(1-c)*.06*W,(1-c)*.06*W,0,(1-c)*.06*W,26*(1-c));digits.forEach((d,i)=>{const k=calm?1:out(R(p,-.35+i*.05,.05+i*.05));d.style.opacity=k;d.style.transform=`translateY(${(k-1)*.18}em)`});if(p>-.05&&p<.45)bright=true}}
+  {const p=(y-G[0].y)/H;if(p>-1.1&&p<1.6){const c=calm?1:out(C((p+1)/.6));clip(gwin,(1-c)*.06*W,(1-c)*.06*W,0,(1-c)*.06*W,26*(1-c));digits.forEach((d,i)=>{const k=calm?1:out(R(p,-.35+i*.05,.05+i*.05));d.style.opacity=k;d.style.transform=`translateY(${(k-1)*.18}em)`});}}
   showHadith(y);
   {const p=(y-G[2].y)/H;if(p>-1.1){const c=calm?1:out(C((p+1)/.7));clip(ewin,(1-c)*.05*W,(1-c)*.05*W,0,(1-c)*.05*W,26*(1-c));sky.style.transform=`scale(${mix(1.2,1.06,out(C((p+1)/1)))})`}}
-  weave(y);root.classList.toggle('lit',bright);root.classList.toggle('over',over&&!bright);
+  weave(y);
   const two=y>L[1].y-H*.5;tabs.classList.toggle('on',y>L[0].y+1.5*H&&y<G[0].y-H*.6);tab[0].classList.toggle('now',!two);tab[1].classList.toggle('now',two);tabs.style.setProperty('--at',two?1:0)}
 
 // ---------- the hadith, as on the region page: it lights up letter by letter, and each one who eats opens his own picture ----------
