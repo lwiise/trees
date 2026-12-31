@@ -165,8 +165,8 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:32px;pa
 [data-look="80"]{--deep:36 44 34;--dusk:42 58 70;--shade:20 26 19;--accent:#d17443}
 html,body{background:rgb(var(--deep))}
 main{position:relative;z-index:1}.land .stage,.open.stage{background:none}
-[data-look="50"] .open{--first:url(m50/first.jpg);--last:url(m50/last.jpg)}[data-look="60"] .open{--first:url(m60/first.jpg);--last:url(m60/last.jpg)}
-[data-look="70"] .open{--first:url(m70/first.jpg);--last:url(m70/last.jpg)}[data-look="80"] .open{--first:url(m80/first.jpg);--last:url(m80/last.jpg)}
+[data-look="50"] .open{--first:url(m50/first.jpg),url(m50/first_s.jpg);--last:url(m50/last.jpg),url(m50/last_s.jpg)}[data-look="60"] .open{--first:url(m60/first.jpg),url(m60/first_s.jpg);--last:url(m60/last.jpg),url(m60/last_s.jpg)}
+[data-look="70"] .open{--first:url(m70/first.jpg),url(m70/first_s.jpg);--last:url(m70/last.jpg),url(m70/last_s.jpg)}[data-look="80"] .open{--first:url(m80/first.jpg),url(m80/first_s.jpg);--last:url(m80/last.jpg),url(m80/last_s.jpg)}
 .ground{position:fixed;left:0;top:0;width:100%;height:100lvh;overflow:hidden;z-index:0;background:rgb(var(--deep))}
 .side{position:absolute;inset:0;visibility:hidden}.side.on{visibility:visible}
 .soft{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;background:50% 30%/cover}
@@ -196,11 +196,12 @@ footer{position:relative;z-index:1}
 @media (max-width:700px),(max-aspect-ratio:4/5){.menu{color:var(--ink)}.where{background:rgb(var(--deep)/.62)}
   .sh i{background-size:auto 74%}.sh.b i{background-size:auto 60%;background-position:100% 62%}.sh.c i{background-size:auto 60%}.sh.a{--at:-20% 100%}.sh.b{--at:120% 80%}
   .sky{object-position:50% 50%}.end{align-items:center;padding-bottom:calc(var(--base) + 72*var(--u))}.end .logo{width:84vw}.end .plant{margin-top:24px}
-  [data-look="50"] .open{--first:url(m50/first_phone.jpg);--last:url(m50/last_phone.jpg)}[data-look="60"] .open{--first:url(m60/first_phone.jpg);--last:url(m60/last_phone.jpg)}
-  [data-look="70"] .open{--first:url(m70/first_phone.jpg);--last:url(m70/last_phone.jpg)}[data-look="80"] .open{--first:url(m80/first_phone.jpg);--last:url(m80/last_phone.jpg)}}
+  [data-look="50"] .open{--first:url(m50/first_phone.jpg),url(m50/first_phone_s.jpg);--last:url(m50/last_phone.jpg),url(m50/last_phone_s.jpg)}[data-look="60"] .open{--first:url(m60/first_phone.jpg),url(m60/first_phone_s.jpg);--last:url(m60/last_phone.jpg),url(m60/last_phone_s.jpg)}
+  [data-look="70"] .open{--first:url(m70/first_phone.jpg),url(m70/first_phone_s.jpg);--last:url(m70/last_phone.jpg),url(m70/last_phone_s.jpg)}[data-look="80"] .open{--first:url(m80/first_phone.jpg),url(m80/first_phone_s.jpg);--last:url(m80/last_phone.jpg),url(m80/last_phone_s.jpg)}}
 @media (prefers-reduced-motion:reduce){.sh i{animation:none}}
 header.bright{background:rgb(255 255 255/.5)}@media (max-width:700px),(max-aspect-ratio:4/5){header.bright{background:rgb(255 255 255/.72)}}
 @media (max-width:700px),(max-aspect-ratio:4/5){.foot{background:linear-gradient(transparent,rgb(var(--deep)/.74))}}
+.film{background-image:var(--first);background-position:var(--at);background-size:cover}@media (prefers-reduced-motion:reduce){.film{background-image:var(--last)}}
 </style>
 </head>
 <body>
@@ -347,10 +348,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#indones
 <div class="looks" role="group" aria-label="Colour strength"><button>50</button><button>60</button><button>70</button><button>80</button></div>
 <script>{const b=[...document.querySelectorAll('.looks button')],mark=k=>b.forEach(x=>x.setAttribute('aria-pressed',x.textContent===k)),load=u=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=u}),seen=e=>{const r=e.getBoundingClientRect();return r.bottom>-60&&r.top<innerHeight+60},nap=t=>new Promise(r=>setTimeout(r,t));let want=root.dataset.look;mark(want);
 // answers at once, waits only for the pictures on the screen, the rest follows while you look
-async function wear(k){want=k;mark(k);const w=document.querySelector('.looks');if(k===root.dataset.look)return w.classList.remove('busy');const s=phone.matches?'_phone':'',n=[...document.querySelectorAll('img[data-m]')].filter(e=>seen(e)&&e.currentSrc).map(e=>e.currentSrc.split('/').pop().split('?')[0]).concat(softs.map(v=>v.dataset.v+'.jpg'),'soft_mor.jpg','soft_mor2.jpg',two.filter(seen).map(v=>v.dataset.f+s+'.jpg'),scrollY<innerHeight*2.6?['first'+s+'.jpg','last'+s+'.jpg']:[]);w.classList.add('busy');await Promise.race([Promise.all(n.map(x=>load(MEDIA+k+'/'+x))),nap(3000)]);if(want!==k)return;w.classList.remove('busy');
+async function wear(k){want=k;mark(k);const w=document.querySelector('.looks');if(k===root.dataset.look)return w.classList.remove('busy');const s=phone.matches?'_phone':'',n=[...document.querySelectorAll('img[data-m]')].filter(e=>seen(e)&&e.currentSrc).map(e=>e.currentSrc.split('/').pop().split('?')[0]).concat(softs.map(v=>v.dataset.v+'.jpg'),'soft_mor.jpg','soft_mor2.jpg',two.filter(seen).map(v=>v.dataset.f+s+'.jpg'),scrollY<innerHeight*2.6?['first'+s+'_s.jpg','last'+s+'_s.jpg']:[]);w.classList.add('busy');await Promise.race([Promise.all(n.map(x=>load(MEDIA+k+'/'+x))),nap(3000)]);if(want!==k)return;w.classList.remove('busy');
   const f=()=>{root.dataset.look=k;dress();films(true);choose();scene()};document.startViewTransition&&!calm?document.startViewTransition(f):f();const u=new URL(location);u.searchParams.set('look',k);history.replaceState(null,'',u)}
 // the other strengths come in quietly, one picture at a time, so that the switch is instant
-addEventListener('load',async()=>{if(navigator.connection&&navigator.connection.saveData)return;await nap(3500);const s=phone.matches?'_phone':'',n=['last'+s,'first'+s,'soft_ind','soft_leaf','soft_mor','soft_mor2','young'+s,'hands'+s].map(x=>x+'.jpg').concat([...document.querySelectorAll('img[data-m]')].map(e=>(e.currentSrc||e.src).split('/').pop().split('?')[0]));for(const k of ['50','60','70','80'].filter(k=>k!==root.dataset.look))for(const x of n)await load(MEDIA+k+'/'+x)});
+addEventListener('load',async()=>{if(navigator.connection&&navigator.connection.saveData)return;await nap(2500);const s=phone.matches?'_phone':'',small=['last'+s+'_s','first'+s+'_s','soft_ind','soft_leaf','soft_mor','soft_mor2','young'+s,'hands'+s].map(x=>x+'.jpg'),cards=[...document.querySelectorAll('img[data-m]')].map(e=>(e.currentSrc||e.src).split('/').pop().split('?')[0]),rest=['50','60','70','80'].filter(k=>k!==root.dataset.look);for(const n of [small,cards])for(const k of rest)for(let i=0;i<n.length;i+=3)await Promise.all(n.slice(i,i+3).map(x=>load(MEDIA+k+'/'+x)))});
 {const w=document.querySelector('.looks'),low=()=>{const l=scrollY>innerHeight*.2;if(l!==w.classList.contains('tuck'))w.classList.toggle('tuck',l),w.classList.remove('open')};addEventListener('scroll',low,{passive:true});low();b.forEach(x=>x.onclick=()=>{const p=x.textContent===want;wear(x.textContent);w.classList.toggle('open',p&&!w.classList.contains('open'))})}addEventListener('keydown',e=>{if('5678'.includes(e.key)&&!e.ctrlKey&&!e.metaKey)wear(e.key+'0')})}</script>
 </body>
 </html>
