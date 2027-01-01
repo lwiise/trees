@@ -1,4 +1,4 @@
-# Opens the projects page with the dotted plant (preview) in WebKit, the engine of Safari, at the sizes of an iPhone and a Mac.
+# Opens the projects page (preview) in WebKit, the engine of Safari, and measures the glass boxes of the region cards.
 name: WebKit check
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
-      - run: node plant.mjs ${{ matrix.what }}
+      - run: node fit.mjs ${{ matrix.what }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.what }}", path: out, retention-days: 3 }
