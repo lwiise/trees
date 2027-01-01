@@ -1,4 +1,4 @@
-# Opens the four background sketches of the preview in WebKit, the engine of Safari, at the sizes of an iPhone and a Mac.
+# Opens the projects page with the dotted plant (preview) in WebKit, the engine of Safari, at the sizes of an iPhone and a Mac.
 name: WebKit check
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps webkit
-      - run: node tech.mjs ${{ matrix.what }}
+      - run: node plant.mjs ${{ matrix.what }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.what }}", path: out, retention-days: 3 }
