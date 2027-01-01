@@ -29,7 +29,7 @@ header,.where,.pin,.say,.points{color:#fff;background-color:rgb(255 255 255/.15)
 /* plain light sky behind the words needs a deeper pane */
 .deep .say{-webkit-backdrop-filter:blur(20px) contrast(1) brightness(.53) saturate(1.7);backdrop-filter:blur(20px) contrast(1) brightness(.53) saturate(1.7)}
 /* the list of the last section carries small words on a lighter strip */
-.points{-webkit-backdrop-filter:blur(20px) contrast(1) brightness(.5) saturate(1.3);backdrop-filter:blur(20px) contrast(1) brightness(.5) saturate(1.3)}
+.points{-webkit-backdrop-filter:blur(20px) contrast(1) brightness(.48) saturate(1.3);backdrop-filter:blur(20px) contrast(1) brightness(.48) saturate(1.3)}
 /* its edge is a fine line that catches the light in two corners */
 :is(header,.where,.pin,.say)::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgb(255 255 255/.4),rgb(255 255 255/.18) 34%,rgb(255 255 255/.16) 64%,rgb(255 255 255/.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* the menu and the side bar also cross the sand: there the pane is light and the words are black. page.js says what lies behind each of them (night = a full photo) */
