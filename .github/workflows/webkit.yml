@@ -16,6 +16,10 @@ jobs:
         include:
           - { what: real-chromium, run: "real.mjs chromium", browser: chromium }
           - { what: real-webkit, run: "real.mjs webkit lines blank", browser: webkit }
+          - { what: engine-private, run: "engine.mjs phone", browser: webkit }
+          - { what: engine-kept, run: "engine.mjs phone kept", browser: webkit }
+          - { what: loading-phone, run: "loading.mjs phone", browser: webkit }
+          - { what: loading-mac, run: "loading.mjs mac", browser: webkit }
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps ${{ matrix.browser }}
