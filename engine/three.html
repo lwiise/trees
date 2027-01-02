@@ -2,8 +2,9 @@
 @font-face{font-family:Count;src:url(data:font/woff2;base64,d09GMgABAAAAAAVQAA4AAAAACegAAAT7AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG4FsHFQGYD9TVEFUKgA0EQgKixiJbQE2AiQDQgssAAQgBVAHIBseCAiO0UuPVKZIyglMmhM8vWvkn2SyuweICkFhEUjhqqLsGXWqzIqer0XID++ZrzriD+aIeD4hR7VOdsmlo1WuN4Cf29Ka2gI7AFA1pqrG15gHSq9MFgfAbspPKCBSLPyEcnNyL9kSxErGTcz8/0EESKSJInRw9EQcClf1tNZD4brWShoKN5e2N0IhUoC/xZ6bKlsbIQIMEigDSiES+VE6ptQ6xyUEkLG9JZH1CPlIgZB6EkgjhyImMl8LNuCDBfyg7LyVyUGZ6F+Vrb8JmETKYAFQtw8QUT/5uf4LhmykQCEBiHQZZDBkAlKkt+xuJAuJMBtlbzZItml3Y0cDhRUUTmIlIPEIQPA+oLpO9AcHLlsPAFziWzFXocUMQClUOHbW6KRxcJMmsiP83w4gzYunaY3a5Tag8ukpvwLZ7vxixPuqa9pFcBEjkFC+IlfAdohJOo6WUg6g25jQ7T3Q5EvoldwCQWw/kgYIOQDQCJAFyGXAHAZoARgEpmUqEXM9pL9U6ThMZqZ9YJV7ZIWHfUCyC8PMWHrDBt5sFslOWCzOgyYT6HGjkRy0WIqm2ezEG3HY0WRydVwuKnfuoaguBU15wqkrTm28OcUTBhxGUiYTZVHjtF8W2ZbsJsqgotISXeYuSZVDzt2ukiSTRKLp2DA5D45QLCKL4363ebOGGyYh5yqSVAj80jy0YAaYhTOEU9q5b3LU3R2jDIXXmU55PKQ1tVgi31gsRfqag2k4wok3k9TFJWYk/TI5XJyYjJ58tQe5xr3fqMVfsCkUNsFDUAzZ5IIwJJcPGY+V24YUg7sIDkF4PJxAOEOTwHmEikQ4bsHw18PJ926br7ttPApuDFbBlaMFU8ZkqEZiExjNJIxkpk5kYOr4gPyBtZNnDb29j5g5CVxp+7hhXk9o2S7ILaKPT9YtCCjflRRUvrK6GOaJauJoZhq7fpsmbLK3JyH4vqLv7kJ2XzscMM/RtKPTwPF9BkM3/HZcttP/8Ldb1eadpUeWGv/lZY7QXtJ0bia7wa9mV7zn6JlVvVkjpgk4IuAULugRvJidXLM2N/aH27l/8riwGWXnt42iWEN/n5ll5tpeaGBvCfdMq3mz4PlyzYc3msVdd0pGzdB17OPGTS1eNANbQgbTBdMv0i2sUd5rZlnm8TM1s5vUo6hAkqheQElSQDE9SaCCgMGb8oq/83ZP2h2E/4UpJbyhseuqTt17vy9TXFSRRB9q6G3af7lYqQSMP6u3ofJAbUphX3r/A7Wu+6qxkdupWMPrmFW8SgnbMbrVvPxm49zGpian1NgwABh8LNS2n+WfajWvFz5frn7/Rruk807p6Om6jrPc+Ckli2aii8lgOn/6RbqVNcj7lqy0PVMpBRQjlomBVY+hwiZsuf4/Unvv3FJ21xDDa9AAW88U2qNwdSiwKMJviujQyxJKgLSPyETAproxiBGdIDsHZ/wbjfRbZ0E3cWfsX+kk/okWJTsLT+z8fP5FbkS391P+cAAB9MTYSfJxZcXued8iSfgS4P34Nh0AH5b8PwHTiUefAxBgABD4YSfdQ5WM1WTnRSVIVuz0UN8Q2zi6ldG2KmG67uDAVVs2YhXJsE4DNnyrlVMyHmLOcJaYEzzhIicQIIcMJI5fAJBg2dKomKEJGFJBChBIJpUfnlwIyhrWsYfNrGAn8wLY4LbWs5spCKtx2B62YCmF82toAQ==) format("woff2")}
 .open{display:none}.loading .open,.open.leaving{display:block;position:fixed;z-index:90;inset:0;width:100vw;overflow:hidden;color:#fff;touch-action:none;contain:strict;--t:clamp(78px,min(15.6svh,25.4vw),164px)}.open.leaving{pointer-events:none}
 .loading{overflow:hidden}
-/* browsers start photos near the screen by themselves. Those of the first section wait until the loading calls them, so the first screen has the line for itself */
-.loading .first img[loading=lazy]{display:none}
+/* browsers start photos near the screen by themselves. These wait until the loading calls them, so the first screen has the line for itself.
+   Only for photos that fill a box of their own: hiding them must not move anything. A page where all do says so with <main class="boxed"> */
+.loading :is(.first,.boxed) img[loading=lazy]{display:none}
 .open.wait>*{visibility:hidden}.open.wait{background:#eae4df}
 /* the first picture of the same colours, a few hundred bytes: it stands here until the moving ones are drawn, and wherever they cannot be drawn */
 .sea{position:absolute;inset:0;background:#75786f url(data:image/webp;base64,UklGRuwBAABXRUJQVlA4IOABAACwGACdASqAAFAAPjEWiUMiISETmq2MIAMEs4BfID1m/kv5s4ygnYD0mGDaWzX52dT2s3+WUcNy03+T8Bczs8cWb9kUG7UX3s80ltrE+zEPI1kWNET6/aYAj2Jxoh0Ny9vDi0L2ElynUxXd77k67Y/c0gE65lKB3bT6agfQMKqTIb2pVQTTUZM77NZeuPePPefad6T1jY+m7n1TNR7HsWPrGg+N4JWydQpEyCaPvuS8F6nc7ruycefg8s+kziOC1oqvwtwFStVhvJkgFlmaPAD9zjnUitX5G/qtID/jf2R9WkVThTUwDmawycFdi6gtXstr8cPKJqEk8EVuCS9a3Uy3J3zHpgvJ96NGDATVxxWu2wkO8pdTjBQuswsNv8hy9n4mDjbopUR87ETbQp7wGGtXAgp1IHpt4bGOUiFnlesLQRG9RxYa0u2wdWiCSGJcDfG1JsQx7rM1q0fWfayCaph/1fYAnt9HA+t9YhxHRuArrOPojBK2yYAnRbdFUsdNU2xzrYXojtzGyL6dL8tHkpdzNjRA8iaNsTpPuenwAl7pyc4SddVV8N7ripAhtnP+47I8pwoMalwqe/kxc7yjnzilWVqM6JmskzNkpQU8yvWvcyoRayoyDOfQOWjK1VIVwAA=) 50%/100% 100% no-repeat}@media (max-aspect-ratio:4/5){.sea{background-image:url(data:image/webp;base64,UklGRvQBAABXRUJQVlA4IOgBAAAQFwCdASpAAIsAPjEYiUOiIaESvq14IAMEs4BcUFEJsJdpA+gfMKa+X4A8GeiKzQC3jB5hAJTMxfuRBCCyWp2B6Do9yLa8gn5Y2sEAB5vHVCR3LZvnkAdh6wej2exPpU0t9orsYXLcDN1lV2UhuGIZtPns4bUGVNxWNBbYplKw5RcEnZ5AON8IxiKsfK4T+OH3vkejFARMkJmZyJt7jD0Qfx9UUOpi2CjjsLdMyeuB5pWhhpRa1tcnVVmDxztRtycAAP7mqHSGGKAPdL2frgLi4AP+N+TOrSX1GbeTs948EByx4+SJF+3J2DtMYE0dho6GjMYGr4Z9ZOXAwoO6hTOW/Cgz2HJEQZEaHI1ZQCxYt9Rtt6niAwnd+2lL51h3+fnVJCKAwCVyeUzJKsTwoYbNclva2m1Gfm/rs8fFhu5BsynNCrnrH1SE1FlPWynp1I7wN3uOuM/3p/nqxTJ9ByMfsC5MEad3BjewdkttESEqL9PQLXF2AD8UefTSDTZ62GkZalbFRo0m3oOalX3ixlioBhwdL7Gcmnx3W9PI/wEwpxZPz8aA7FUHSDZcsrrrLLcq9i3cYv0gqGq7u9N9eAYDdNfkZwl2yHEhlzAuheWUWtkgLZ04ypgzQQj/Z7Rfau03IAbPrKAAAA==)}}
@@ -27,12 +28,12 @@
 // 1 the first screen · 2 the rest of the page from top to bottom, four files at a time, eight on a fast line · 3 when all is quiet, the heavy files of the next pages, so those open at once
 // pictures: every <img> (loading="lazy" = not on the first screen) · films: <video data-src> · anything else: <link data-load href>
 window.LOAD=(()=>{const SIZE={"a5.png": 450, "a6.png": 450, "b2.png": 1026},NEXT=[],BUDGET=5,LAST=25,born=performance.now(),C=(v,a,b)=>Math.max(a,Math.min(b,v)),now=()=>(performance.now()-born)/1e3;
-const net=navigator.connection||{},thrifty=!!net.saveData||/2g/.test(net.effectiveType||'');let list=null,type=false,shown=0,speed=0,known=false,quiet=false;const log=[];
+const net=navigator.connection||{},thrifty=!!net.saveData||/2g/.test(net.effectiveType||'');let list=null,type=false,shown=0,speed=300,known=false,quiet=false;const log=[];
 const name=u=>u.split('/').pop().split('?')[0],size=u=>SIZE[name(u)]||80,sum=f=>list.reduce((a,x)=>a+f(x),0),sure=()=>sum(x=>x.here?x.kb:x.got);
 const chosen=i=>{const p=i.closest('picture'),s=p&&[...p.querySelectorAll('source')].find(s=>!s.media||matchMedia(s.media).matches);return s?s.srcset:i.getAttribute('src')||''};
-// a picture: the browser loads it itself, in the right size for this screen. The order is ours, so each one starts at full speed (an iPhone would otherwise take only two at a time). One that fails is asked for once more
-const picture=i=>{const u=chosen(i),x={kb:size(u),first:!!i.closest('.first')&&i.loading!=='lazy',on:i.loading!=='lazy',here:false,ok:false,got:0,start(){i.fetchPriority='high';i.loading='eager'}};let again=0;
-  const ok=()=>{done(x,x.first);if(x.first)i.decode().catch(()=>{}).then(()=>x.ok=true)},bad=()=>{if(again++)return done(x);setTimeout(()=>{i.closest('picture')?.querySelectorAll('source').forEach(s=>s.remove());i.src=u+'?'+Date.now()},500)};
+// a picture: the browser loads it itself, in the right size for this screen. The order is ours, so each one starts at full speed (an iPhone would otherwise take only two at a time). One that fails is asked for once more, one of the first screen again and again for six seconds: the line may just be gone for a moment
+const picture=i=>{const u=chosen(i),x={i,kb:size(u),first:!!i.closest('.first')&&i.loading!=='lazy',on:i.loading!=='lazy',here:false,ok:false,got:0,start(){i.fetchPriority='high';i.loading='eager'}};let again=0,soon=0;
+  const ok=()=>{done(x,x.first);if(x.first)i.decode().catch(()=>{}).then(()=>x.ok=true)},bad=()=>{if(x.here||soon)return;if(again++>(x.first?12:0))return done(x);soon=setTimeout(()=>{soon=0;if(x.here)return;i.closest('picture')?.querySelectorAll('source').forEach(s=>s.remove());i.src=u+'?'+Date.now()},500)};
   i.addEventListener('load',ok);i.addEventListener('error',bad);
   // Safari stops running downloads when the visitor leaves and says nothing when they come back
   addEventListener('pageshow',e=>{if(e.persisted&&x.on&&!x.here&&i.complete&&!i.naturalWidth){again=0;bad()}});if(i.complete&&u)i.naturalWidth?ok():bad();return x};
@@ -40,19 +41,20 @@ const picture=i=>{const u=chosen(i),x={kb:size(u),first:!!i.closest('.first')&&i
 const file=(u,e)=>{const x={kb:size(u),first:!!e.closest('.first'),on:false,here:false,ok:false,got:0};let again=0;const bad=()=>{if(!again++)return setTimeout(x.start,500);if(e.dataset.src)e.src=u;done(x)};
   x.start=()=>{const r=new XMLHttpRequest;r.open('GET',u);r.responseType='blob';r.onprogress=q=>x.got=Math.min(x.kb,q.loaded/1024);r.onerror=bad;r.onload=()=>{if(r.status>=400)return bad();if(e.dataset.src){e.addEventListener('error',()=>{e.src=u},{once:true});e.src=URL.createObjectURL(r.response);e.load()}done(x)};r.send()};return x};
 // the line never rests: on a good one the rest starts while the last file of the first screen is still on its way. On a slow one, and as long as nobody knows how fast it is, the first screen has it for itself
-const more=()=>{if(!list)return;const f=list.filter(x=>x.first&&!x.here).length;if(f>1||f&&(!known||speed<700))return;let n=list.filter(x=>x.on&&!x.here).length;for(const x of list)if(!x.on&&n<(speed>2500?8:4)){x.on=true;n++;x.start()}if(quiet&&!n)next()};
+const more=()=>{if(!list)return;const f=list.filter(x=>x.first&&!x.here).length;if(f>1||f&&(!known||speed<700||now()<1))return;let n=list.filter(x=>x.on&&!x.here).length;for(const x of list)if(!x.on&&!x.here&&n<(speed>2500?8:4)){x.on=true;n++;x.start()}if(quiet&&!n)next()};
 const done=(x,wait)=>{if(x.here)return;x.here=true;if(!wait)x.ok=true;const a=sure();if(a){log.push([Math.round(now()*1e3),Math.round(a)]);const v=a/(now()+.15);speed=known?Math.max(speed*.5,v):v;known=true}more()};
 // the next pages wait until nothing else is left to do, and never on a line where data is dear. On a slow line only the next page itself and its first picture. Whoever leaves stops it.
 // Pictures are asked for as pictures: a private window keeps those for the next page, anything else it would load twice
 let asked=false;const next=()=>{if(asked||thrifty||!NEXT.length)return;asked=true;const q=NEXT.slice(0,speed<900?2:99),stop=new AbortController,now=new Set,get=u=>/\.(jpe?g|png|webp|avif|gif|svg)(\?|$)/i.test(u)?new Promise(f=>{const i=new Image;now.add(i);i.fetchPriority='low';i.onload=i.onerror=()=>{now.delete(i);f()};i.src=u}):fetch(u,{priority:'low',signal:stop.signal}).then(r=>r.blob()),one=()=>{const u=q.shift();return u&&get(u).catch(()=>{}).then(one)};addEventListener('pagehide',()=>{q.length=0;stop.abort();now.forEach(i=>i.src='')},{once:true});(window.requestIdleCallback||(f=>setTimeout(f,1000)))(()=>{one();one()})};
-const begin=()=>{const n=performance.getEntriesByType('navigation')[0];if(n&&n.responseEnd>n.responseStart)speed=C((n.encodedBodySize||n.transferSize)/1024/((n.responseEnd-n.responseStart)/1e3),60,1500);
+const begin=()=>{const n=performance.getEntriesByType('navigation')[0];if(n&&n.responseEnd>n.responseStart)speed=C((n.encodedBodySize||n.transferSize)/1024/((n.responseEnd-n.responseStart)/1e3)||300,60,1500);
   if(thrifty)document.querySelectorAll('video[data-src]').forEach(v=>{v.preload='none';v.src=v.dataset.src;v.removeAttribute('data-src')});
   list=[];const all=[...document.querySelectorAll('img,video[data-src],link[data-load]')].map(e=>e.localName==='img'?picture(e):file(e.dataset.src||e.href,e));list=all;all.forEach(x=>{if(x.first&&!x.on){x.on=true;x.start()}});Promise.allSettled([...document.fonts].map(f=>f.load())).then(()=>type=true);more()};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',begin):begin();
 return{log,BUDGET,
-  first:()=>!!list&&type&&list.every(x=>x.ok||!x.first),
+  // a phone that is turned needs other pictures: then the browser says so itself (complete)
+  first:()=>!!list&&type&&list.every(x=>!x.first||x.ok&&(!x.i||x.i.complete)),
   // everything in, or the time is up and the first screen stands complete
-  ready:()=>!!list&&(type&&list.every(x=>x.ok)||now()>BUDGET&&type&&list.every(x=>x.ok||!x.first)||now()>LAST),
+  ready:()=>!!list&&(type&&list.every(x=>x.ok)||now()>BUDGET&&LOAD.first()||now()>LAST),
   // how much of what fits into the time is here, by weight. Between two files it goes on at the speed measured so far
   share(dt){if(!list)return .01;const a=sure();shown=Math.max(a,Math.min(Math.max(shown,a)+speed*dt,a+.9*sum(x=>x.on&&!x.here?x.kb-x.got:0)));const all=sum(x=>x.kb);return all?shown/C(speed*BUDGET,sum(x=>x.first?x.kb:0),all):1},
   behind(){quiet=true;more()}}})();
@@ -90,7 +92,7 @@ void main(){
  c=vec4(o,1.)*al;}
 `;
 function measure(){W=box.clientWidth||innerWidth;H=box.clientHeight||innerHeight;if(gl){k=Math.min(1,Math.sqrt(4e5/(W*H)))*(slow?.5:1);cv.width=Math.round(W*k);cv.height=Math.round(H*k);gl.viewport(0,0,cv.width,cv.height)}}
-function paint(){const g=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,powerPreference:'low-power'});if(!g)return;const par=g.getExtension('KHR_parallel_shader_compile'),o=g.createProgram();
+function paint(){const g=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,powerPreference:'low-power'});if(!g||g.isContextLost())return;const par=g.getExtension('KHR_parallel_shader_compile'),o=g.createProgram();
   for(const[t,s]of[[g.VERTEX_SHADER,V],[g.FRAGMENT_SHADER,F]]){const q=g.createShader(t);g.shaderSource(q,s);g.compileShader(q);g.attachShader(o,q)}g.bindAttribLocation(o,0,'a');g.linkProgram(o);
   const set=()=>{if(g.isContextLost())return;if(par&&!g.getProgramParameter(o,par.COMPLETION_STATUS_KHR))return setTimeout(set,16);if(!g.getProgramParameter(o,g.LINK_STATUS))return console.error(g.getProgramInfoLog(o));
     g.useProgram(o);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
@@ -115,7 +117,7 @@ function off(){go();LOAD.behind();const b4=root.clientWidth;root.classList.remov
 function frame(now){try{const dt=last?Math.min(90,now-last)/1e3:0;last=now;
   if(wait>0){if(LOAD.first()){end=now;return off()}wait-=dt;if(wait>0)return requestAnimationFrame(frame);box.classList.remove('wait');paint()}
   t+=dt;if(gl&&!slow&&seen<60&&++seen>8&&dt>.028&&++late>9){slow=1;measure()}
-  if(!end){const ok=LOAD.ready(),want=ok?1:Math.min(.97,LOAD.share(dt)),top=(calm?.9:1/LEAST)*soft(C(t/.6));p=Math.min(1,p+Math.min(top,Math.max(0,want-p)*3.4+(ok?.05:0))*dt);if(p>=1)end=now}
+  if(!end){const ok=LOAD.ready(),want=ok?1:Math.min(.97,LOAD.share(dt)||0),top=(calm?.9:1/LEAST)*soft(C(t/.6));p=Math.min(1,p+Math.min(top,Math.max(0,want-p)*3.4+(ok?.05:0))*dt);if(p>=1)end=now}
   else if(!leave(now))return off();
   if(window.HOLD!=null&&!end)p=Math.min(p,HOLD);
   s+=(p-s)*(1-Math.exp(-dt*2.4));draw();requestAnimationFrame(frame)}catch(x){console.error(x);off()}}
