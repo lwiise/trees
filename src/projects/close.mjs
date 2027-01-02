@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '../../out');
 const soon = join(out, 'projects/soon/index.html');
-const open = new Set(['projects', 'region-look', '_next']);
+const open = new Set(['projects', 'region-look', 'projects-look', '_next']);
 const pages = (dir) => readdirSync(join(out, dir), { withFileTypes: true }).flatMap((f) => {
   const at = dir ? `${dir}/${f.name}` : f.name;
   return f.isDirectory() ? (open.has(at) ? [] : pages(at)) : /\.(html|txt)$/.test(f.name) ? [at] : [];
