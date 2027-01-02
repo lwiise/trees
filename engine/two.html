@@ -34,9 +34,11 @@ window.LOAD=(()=>{const SIZE={"a3.png": 450, "a4.png": 450, "b1.png": 1026},NEXT
 const net=navigator.connection||{},thrifty=!!net.saveData||/2g/.test(net.effectiveType||'');let list=null,aim=null,type=false,shown=0,speed=300,known=false,quiet=false;const log=[];
 const name=u=>u.split('/').pop().split('?')[0],size=u=>SIZE[name(u)]||80,sum=f=>list.reduce((a,x)=>a+f(x),0),sure=()=>sum(x=>x.here?x.kb:x.got);
 const chosen=i=>{const p=i.closest('picture'),s=p&&[...p.querySelectorAll('source')].find(s=>!s.media||matchMedia(s.media).matches);return((s?s.srcset:i.getAttribute('src'))||i.srcset||'').trim().split(/,?\s/)[0]};
+// ask for a picture once more: a new address everywhere, so the browser chooses for this screen again
+const anew=i=>{const q='?'+Date.now();[...i.closest('picture')?.querySelectorAll('source')||[],i].forEach(e=>['srcset','src'].forEach(a=>{const v=e.getAttribute(a);if(v)e.setAttribute(a,v.replace(/(^|,\s*)([^\s,?]+)(\?[^\s,]*)?/g,'$1$2'+q))}))};
 // a picture: the browser loads it itself, in the right size for this screen. The order is ours, so each one starts at full speed (an iPhone would otherwise take only two at a time). One that fails is asked for once more, one of the first screen again and again for six seconds: the line may just be gone for a moment
 const picture=i=>{const u=chosen(i),x={i,kb:size(u),first:i===aim||i.loading!=='lazy',on:i.loading!=='lazy',here:false,ok:false,got:0,start(){i.fetchPriority='high';i.loading='eager'}};let again=0,soon=0;
-  const ok=()=>{done(x,x.first);if(x.first)i.decode().catch(()=>{}).then(()=>x.ok=true)},bad=()=>{if(x.here||soon)return;if(again++>(x.first?12:0))return done(x);soon=setTimeout(()=>{soon=0;if(x.here)return;i.closest('picture')?.querySelectorAll('source').forEach(s=>s.remove());i.removeAttribute('srcset');i.src=u+'?'+Date.now()},500)};
+  const ok=()=>{done(x,x.first);if(x.first)i.decode().catch(()=>{}).then(()=>x.ok=true)},bad=()=>{if(x.here||soon)return;if(again++>(x.first?12:0))return done(x);soon=setTimeout(()=>{soon=0;if(x.here)return;anew(i)},500)};
   i.addEventListener('load',ok);i.addEventListener('error',bad);
   // Safari stops running downloads when the visitor leaves and says nothing when they come back
   addEventListener('pageshow',e=>{if(e.persisted&&u&&!x.here&&i.complete){again=0;bad()}});if(i.complete&&u)i.naturalWidth?ok():bad();return x};
@@ -46,7 +48,7 @@ const file=(u,e)=>{const x={kb:size(u),first:e.hasAttribute('data-first'),on:fal
   // the visitor is already there and the film is not complete: then it plays while it loads, the usual way
   if(e.dataset.src)Promise.resolve(window.opening).then(()=>new IntersectionObserver((q,o)=>{if(!q.some(z=>z.isIntersecting))return;o.disconnect();if(x.here)return;x.on=true;r&&r.abort();e.src=u;done(x)}).observe(e));return x};
 // the line never rests: on a good one the rest starts while the last file of the first screen is still on its way. On a slow one, and as long as nobody knows how fast it is, the first screen has it for itself
-const more=()=>{if(!list)return;const f=list.filter(x=>x.first&&!x.here).length;if(f>1||f&&(!known||speed<700||now()<1))return;let n=list.filter(x=>x.on&&!x.here).length;for(const x of list)if(!x.on&&!x.here&&n<(speed>2500?8:4)){x.on=true;n++;x.start()}if(quiet&&!n)next()};
+const more=()=>{if(!list)return;const f=list.filter(x=>x.first&&!x.here);if(f[1]||f[0]&&(!known||speed<700||now()<1||f[0].kb-f[0].got>speed))return;let n=list.filter(x=>x.on&&!x.here).length;for(const x of list)if(!x.on&&!x.here&&n<(speed>2500?8:4)){x.on=true;n++;x.start()}if(quiet&&!n)next()};
 const done=(x,wait)=>{if(x.here)return;x.here=true;if(!wait)x.ok=true;const a=sure();if(a){log.push([Math.round(now()*1e3),Math.round(a)]);const v=a/(now()+.15);speed=known?Math.max(speed*.5,v):v;known=true}more()};
 // the next pages wait until nothing else is left to do, and never on a line where data is dear. On a slow line only the next page itself and its first picture. Whoever leaves stops it.
 // Pictures are asked for as pictures: a private window keeps those for the next page, anything else it would load twice.
@@ -61,7 +63,7 @@ return{log,BUDGET,
   // a phone that is turned needs other pictures: then the browser says so itself (complete)
   first:()=>!!list&&type&&list.every(x=>!x.first||x.ok&&(!x.i||x.i.complete)),
   // everything in, or the time is up and the first screen stands complete
-  ready:()=>now()>LAST||!!list&&(type&&list.every(x=>x.ok)||now()>BUDGET&&LOAD.first()),
+  ready:()=>now()>LAST||LOAD.first()&&(now()>BUDGET||list.every(x=>x.ok)),
   // how much of what fits into the time is here, by weight. Between two files it goes on at the speed measured so far
   share(dt){if(!list)return .01;const a=sure();shown=Math.max(a,Math.min(Math.max(shown,a)+speed*dt,a+.9*sum(x=>x.on&&!x.here?x.kb-x.got:0)));const all=sum(x=>x.kb);return all?shown/C(speed*BUDGET,sum(x=>x.first?x.kb:0),all):1},
   behind(){quiet=true;more()}}})();
