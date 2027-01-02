@@ -191,7 +191,7 @@ const picture=i=>{const u=chosen(i),x={i,kb:size(u),first:i===aim||i.loading!=='
   const ok=()=>{done(x,x.first);if(x.first)i.decode().catch(()=>{}).then(()=>x.ok=true)},bad=()=>{if(x.here||soon)return;if(again++>(x.first?12:0))return done(x);soon=setTimeout(()=>{soon=0;if(x.here)return;i.closest('picture')?.querySelectorAll('source').forEach(s=>s.remove());i.removeAttribute('srcset');i.src=u+'?'+Date.now()},500)};
   i.addEventListener('load',ok);i.addEventListener('error',bad);
   // Safari stops running downloads when the visitor leaves and says nothing when they come back
-  addEventListener('pageshow',e=>{if(e.persisted&&x.on&&!x.here&&i.complete&&!i.naturalWidth){again=0;bad()}});if(i.complete&&u)i.naturalWidth?ok():bad();return x};
+  addEventListener('pageshow',e=>{if(e.persisted&&u&&!x.here&&i.complete){again=0;bad()}});if(i.complete&&u)i.naturalWidth?ok():bad();return x};
 // a film or any other file: the browser collects it beside the page and tells how much is there. A film then plays from memory, without waiting. If a browser does not want that, it gets the normal address
 const file=(u,e)=>{const x={kb:size(u),first:e.hasAttribute('data-first'),on:false,here:false,ok:false,got:0};let again=0,r=null;const bad=()=>{if(!again++)return setTimeout(x.start,500);if(e.dataset.src)e.src=u;done(x)};
   x.start=()=>{if(x.here)return;r=new XMLHttpRequest;r.open('GET',u);r.responseType='blob';r.onprogress=q=>x.got=Math.min(x.kb,q.loaded/1024);r.onerror=bad;r.onload=()=>{if(r.status>=400)return bad();if(e.dataset.src){e.addEventListener('error',()=>{e.src=u},{once:true});e.src=URL.createObjectURL(r.response)}done(x)};r.send()};
