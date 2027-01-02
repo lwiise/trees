@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { what: cold-a, run: "real.mjs webkit cold", browser: webkit }
-          - { what: cold-b, run: "real.mjs webkit cold blank", browser: webkit }
+          - { what: real-chromium, run: "real.mjs chromium", browser: chromium }
+          - { what: real-webkit, run: "real.mjs webkit lines blank", browser: webkit }
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i playwright@1.66.1 --no-audit --no-fund && npx playwright install --with-deps ${{ matrix.browser }}
